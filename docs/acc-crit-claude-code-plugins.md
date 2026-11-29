@@ -1005,6 +1005,49 @@ review-tools CLI, graphify wiring in the devils-advocate reviewer and the measur
   - log: 2026-11-09T07:41:15Z @kj added
   - log: 2026-11-09T07:54:39Z @kj closed
   - log: 2026-11-09T07:56:20Z @kj edited test added "tests/test_adversarial_workflow_script.py::test_the_graph_gap_is_named"
+- [x] `ACC-REVIEW-285-SELF-CHALLENGE` **a lens challenges its own finding before reporting it** - HIGH; before reporting, a lens argues against each finding in the context of the whole project - who meets it, what the product loses when it stays unfixed; a finding that fails is not reported; each reported finding carries selfChallenge: the strongest counter-argument and why the finding survives it
+  - evidence: test_a_lens_challenges_its_finding_before_reporting_it passes; adversarial-loop.js:157 FINDINGS_SCHEMA requires selfChallenge; adversarial-reviewer.md:19 orders the lens to argue against each finding in the whole-project context and drop a finding that loses
+  - test: tests/test_adversarial_workflow_script.py::test_a_lens_challenges_its_finding_before_reporting_it
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-11-27T12:39:31Z @kj added
+  - log: 2026-11-29T19:03:41Z @kj edited test "tests/test_adversarial_workflow_script.py: reviewer prompt orders the self-challenge, findings schema requires selfChallenge" -> "tests/test_adversarial_workflow_script.py::test_a_lens_challenges_its_finding_before_reporting_it"
+  - log: 2026-11-29T19:03:42Z @kj closed
+  - log: 2026-11-29T19:41:51Z @kj owner decision 2026-11-29: args.findings rows from outside the lens panel are accepted without selfChallenge; lens findings still require it
+- [x] `ACC-REVIEW-286-LENS-CAUSE` **a lens reports the cause, not each symptom** - HIGH; small findings a lens traces to one cause are reported as one finding at the cause, with the symptoms as its evidence; a symptom is never reported beside its cause
+  - evidence: test_a_lens_reports_the_cause_with_its_symptoms_as_evidence passes; adversarial-reviewer.md:19 reports findings with one cause as one finding at the cause; adversarial-loop.js:164 the evidence field lists every symptom the cause produces
+  - test: tests/test_adversarial_workflow_script.py::test_a_lens_reports_the_cause_with_its_symptoms_as_evidence
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-11-27T12:39:31Z @kj added
+  - log: 2026-11-29T19:03:41Z @kj edited test "tests/test_adversarial_workflow_script.py: reviewer prompt orders one finding per cause with symptoms as evidence" -> "tests/test_adversarial_workflow_script.py::test_a_lens_reports_the_cause_with_its_symptoms_as_evidence"
+  - log: 2026-11-29T19:03:42Z @kj closed
+- [x] `ACC-REVIEW-287-COUNTERFACTUAL` **the adjudicator rules on the product without the finding and its fix** - HIGH; for every finding the adjudicator judges the final product with the report and the fix it would bring both removed; users no worse off -> refuted with that reason; the ruling records withoutFix per finding
+  - evidence: test_the_adjudicator_rules_on_the_product_without_the_finding_and_its_fix passes; adjudicator.md:19 step 0 judges the product with the report and its fix removed; adversarial-loop.js:194 schema requires withoutFix, :619 rulings keep it; LOOP_CONTRACT 6
+  - test: tests/test_adversarial_workflow_script.py::test_the_adjudicator_rules_on_the_product_without_the_finding_and_its_fix
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-11-27T12:39:32Z @kj added
+  - log: 2026-11-29T19:03:41Z @kj edited test "tests/test_adversarial_workflow_script.py: adjudication prompt orders the counterfactual, schema requires withoutFix, rulings keep it" -> "tests/test_adversarial_workflow_script.py::test_the_adjudicator_rules_on_the_product_without_the_finding_and_its_fix"
+  - log: 2026-11-29T19:03:42Z @kj closed
+- [x] `ACC-REVIEW-288-FIX-STACK` **no fix is planned on top of a fix** - HIGH; a change adding a case, guard or branch to a site that already holds a fix or special-case handling is not planned as another layer; the adjudicator rules on the whole stack - one central change replacing it, its removal, or a deferral - and names the existing layers
+  - evidence: test_no_fix_is_planned_on_top_of_a_fix passes; adjudicator.md:23 step 4 rules on the whole stack - one central change, removal or deferral; adversarial-loop.js:202 each change requires layers naming the existing fixes it replaces
+  - test: tests/test_adversarial_workflow_script.py::test_no_fix_is_planned_on_top_of_a_fix
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-11-27T12:39:32Z @kj added
+  - log: 2026-11-29T19:03:41Z @kj edited test "tests/test_adversarial_workflow_script.py: adjudication prompt and adjudicator.md carry the stack rule; a change names the layers it replaces" -> "tests/test_adversarial_workflow_script.py::test_no_fix_is_planned_on_top_of_a_fix"
+  - log: 2026-11-29T19:03:42Z @kj closed
+- [x] `ACC-REVIEW-289-CENTRAL-CAUSE` **symptoms across the loop are joined to one central cause** - HIGH; the adjudicator tests this round's findings together with prior rulings, closures, deferrals and refuted findings for one larger shared cause; found -> centralCauses entry {cause, site, symptoms} and one change at the cause or one deferral with ownerDecision; no symptom patch is planned
+  - evidence: test_symptoms_across_the_loop_join_one_central_cause passes; adjudicator.md:21 step 2 tests findings with prior rulings, closures, deferrals and refuted findings for one cause; adversarial-loop.js:194 schema requires centralCauses, :619 rulings keep them
+  - test: tests/test_adversarial_workflow_script.py::test_symptoms_across_the_loop_join_one_central_cause
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-11-27T12:39:32Z @kj added
+  - log: 2026-11-29T19:03:42Z @kj edited test "tests/test_adversarial_workflow_script.py: schema carries centralCauses, prompt lists prior rulings, deferrals and refuted findings" -> "tests/test_adversarial_workflow_script.py::test_symptoms_across_the_loop_join_one_central_cause"
+  - log: 2026-11-29T19:03:43Z @kj closed
+- [x] `ACC-REVIEW-290-EVIDENCE-CHAIN` **a ruling connects its evidence** - HIGH; every planned change, refutation and central cause cites the findings, prior rulings and code sites it rests on; the adjudicator call runs at the highest reasoning effort
+  - evidence: test_a_ruling_connects_its_evidence passes; adjudicator.md:20 step 1 cites findings, prior rulings and file:line sites; adversarial-loop.js:210 each change requires evidence; :590 the adjudicator runs at effort 'max'
+  - test: tests/test_adversarial_workflow_script.py::test_a_ruling_connects_its_evidence
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-11-27T12:39:32Z @kj added
+  - log: 2026-11-29T19:03:42Z @kj edited test "tests/test_adversarial_workflow_script.py: schema requires the cited evidence per item, the adjudicator agent call sets effort" -> "tests/test_adversarial_workflow_script.py::test_a_ruling_connects_its_evidence"
+  - log: 2026-11-29T19:03:43Z @kj closed
 
 ## pm-tools soft lock `PMLOCK`
 

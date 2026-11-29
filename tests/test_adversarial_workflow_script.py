@@ -463,11 +463,16 @@ def test_method_is_not_stated_in_both_the_script_and_an_agent_file():
             "contested semantics",
             "Technical truth is not materiality",
             "Common sense",
+            "judge the final product with the report",
+            "Rule on the whole stack",
+            "Test this round's findings together with the prior record",
         ),
         "adversarial-reviewer": (
             "Materiality before severity",
             "who alone decides what blocks",
             "Common sense",
+            "Challenge each finding before you report it",
+            "a symptom is never reported beside its cause",
         ),
     }
     offenders = []
@@ -546,7 +551,7 @@ def test_state_carries_the_loop_contract():
     block = t[t.index("const stateOut = () => ({") :]
     keys = re.findall(r"^\s+(\w+)[,:]", block[: block.index("})")], re.M)
     assert (contract, keys) == (
-        5,
+        6,
         [
             "contract",
             "round",
@@ -593,13 +598,22 @@ def _finding(title: str, file: str, line: int) -> dict:
         "evidence": "e",
         "material": True,
         "materiality": "m",
+        "selfChallenge": "c",
         "remedy": "r",
     }
 
 
 def _ruling(*answers: str) -> dict:
     changes = [
-        {"answers": [a], "site": a, "change": "edit", "radius": "one file", "newMechanism": False}
+        {
+            "answers": [a],
+            "site": a,
+            "change": "edit",
+            "radius": "one file",
+            "newMechanism": False,
+            "layers": [],
+            "evidence": "e",
+        }
         for a in answers
     ]
     return {
@@ -613,6 +627,8 @@ def _ruling(*answers: str) -> dict:
         "fanoutTotal": 1,
         "trajectory": "converging",
         "trajectoryReason": "shrinking",
+        "withoutFix": [],
+        "centralCauses": [],
     }
 
 
@@ -633,9 +649,9 @@ def _invoke(tmp_path: Path, args: dict, replies: dict) -> dict:
 
 
 def _state(**overrides) -> dict:
-    """A contract 5 loop state as stateOut writes it, for re-invocation tests."""
+    """A contract 6 loop state as stateOut writes it, for re-invocation tests."""
     return {
-        "contract": 5,
+        "contract": 6,
         "round": 1,
         "history": [],
         "deferred": [],
@@ -801,7 +817,7 @@ def test_invocations_read_patches_skip_ruled_sites_and_ship_on_a_clean_round(tmp
             "adjudicate": [_ruling("a breaks")],
         },
     )
-    assert one["result"]["status"] == "PLAN" and one["result"]["state"]["contract"] == 5
+    assert one["result"]["status"] == "PLAN" and one["result"]["state"]["contract"] == 6
 
     fix_a = [
         {
@@ -1019,6 +1035,7 @@ def test_a_merged_finding_keeps_every_lens_evidence_and_remedy(tmp_path):
         **_finding("Leaks the socket on error ", "/repo/src/a.py", 40),
         "evidence": "bug-hunter reproduced it with curl",
         "remedy": "defer the close to a context manager",
+        "selfChallenge": "a context manager already owns every other socket",
     }
     out = _invoke(
         tmp_path,
@@ -1034,11 +1051,13 @@ def test_a_merged_finding_keeps_every_lens_evidence_and_remedy(tmp_path):
             "lens": "bug-hunter",
             "evidence": "bug-hunter reproduced it with curl",
             "remedy": "defer the close to a context manager",
+            "selfChallenge": "a context manager already owns every other socket",
         }
     ]
     adjudication = next(p for p in out["prompts"] if p.startswith("You adjudicate"))
     assert "bug-hunter reproduced it with curl" in adjudication
     assert "defer the close to a context manager" in adjudication
+    assert "a context manager already owns every other socket" in adjudication
 
 
 MECHANISM = "a special case for one input (a regex arm, word-list entry or threshold)"
@@ -1238,7 +1257,7 @@ def test_rows_pass_the_materiality_cap_and_the_settled_record_but_not_the_pin_fi
     assert capped[0]["cappedFrom"] == "MAJOR"
 
     state = {
-        "contract": 5,
+        "contract": 6,
         "round": 1,
         "history": [],
         "deferred": [],
@@ -1291,9 +1310,9 @@ def test_a_clean_panel_with_a_row_runs_the_adjudicator(tmp_path):
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not on PATH")
 def test_rows_are_accepted_after_a_plan_and_on_the_ship_confirmation_round(tmp_path):
-    """ACC-REVIEW-264: a contract 5 state in the shape written before
+    """ACC-REVIEW-264: a contract 6 state in the shape written before
     args.findings existed is accepted with rows after a PLAN and on both kinds
-    of confirmation round after SHIP; every return keeps contract 5."""
+    of confirmation round after SHIP; every return keeps contract 6."""
     base = {
         "target": "src",
         "bar": BAR,
@@ -1301,7 +1320,7 @@ def test_rows_are_accepted_after_a_plan_and_on_the_ship_confirmation_round(tmp_p
         "findings": [_row("b row", "src/z.py", 3)],
     }
     planned = {
-        "contract": 5,
+        "contract": 6,
         "round": 1,
         "history": [
             {
@@ -1345,7 +1364,7 @@ def test_rows_are_accepted_after_a_plan_and_on_the_ship_confirmation_round(tmp_p
             {stage: [{"findings": []}], "adjudicate": [_ruling()]},
         )
         assert out["result"]["status"] == "SHIP", out
-        assert out["result"]["state"]["contract"] == 5
+        assert out["result"]["state"]["contract"] == 6
         assert "b row" in _adjudication(out)
 
 
@@ -1723,3 +1742,337 @@ def test_the_graph_gap_is_named(tmp_path):
     assert "symbols, files and call edges" in graph_row and "`graphGap`" in graph_row
     inv3 = next(ln for ln in spec.splitlines() if ln.startswith("3. "))
     assert "`graphGap`" in inv3
+
+
+# ---------------------------------------------------------------------------
+# Lens self-challenge and adjudicator pruning (ACC-REVIEW-285..290)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not on PATH")
+def test_a_lens_challenges_its_finding_before_reporting_it(tmp_path):
+    """ACC-REVIEW-285-SELF-CHALLENGE: a lens argues against each finding in the
+    context of the whole project before it reports it. The findings schema
+    requires selfChallenge, the reviewer prompt names it, the adjudicator
+    receives it, and an args.findings row without one is accepted."""
+    t = text()
+    required = re.search(r"required: \[('severity'[^\]]*)\]", t).group(1)
+    assert "'selfChallenge'" in required
+    assert "in the context of the whole project" in t
+    rev = agent("adversarial-reviewer")
+    for part in (
+        "Challenge each finding before you report it",
+        "is not reported",
+        "`selfChallenge`",
+    ):
+        assert part in rev, part
+
+    base = {"target": "src", "bar": BAR, "lenses": ["architect"]}
+    finding = {
+        **_finding("a breaks", "src/a.py", 10),
+        "selfChallenge": "only a pasted table reaches it, and pasting tables is the product",
+    }
+    out = _invoke(
+        tmp_path, base, {"discover": [{"findings": [finding]}], "adjudicate": [_ruling()]}
+    )
+    adjudication = _adjudication(out)
+    assert '"selfChallenge"' in adjudication and finding["selfChallenge"] in adjudication
+
+    row = {k: v for k, v in _row("a breaks", "src/a.py", 10).items() if k != "selfChallenge"}
+    accepted = _invoke(
+        tmp_path,
+        {**base, "findings": [row]},
+        {"discover": [{"findings": []}], "adjudicate": [_ruling()]},
+    )
+    assert "error" not in accepted and row["title"] in _adjudication(accepted)
+
+    inv8 = next(ln for ln in SPEC.read_text(encoding="utf-8").splitlines() if ln.startswith("8. "))
+    assert "`selfChallenge`" in inv8
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not on PATH")
+def test_a_lens_reports_the_cause_with_its_symptoms_as_evidence(tmp_path):
+    """ACC-REVIEW-286-LENS-CAUSE: a lens reports one finding at the cause with
+    the symptoms as its evidence, never a symptom beside its cause. Two lenses
+    reporting one cause under one title still merge by title into one row that
+    keeps both symptom lists."""
+    rev = agent("adversarial-reviewer")
+    assert "one finding at the cause" in rev
+    assert "a symptom is never reported beside its cause" in rev
+    assert "a finding at a cause lists here every symptom it produces" in text()
+
+    base = {"target": "src", "bar": BAR, "lenses": ["architect", "ux-designer"]}
+    architect = {
+        **_finding("the tile width is fixed in px", "src/tile.css", 4),
+        "evidence": "the value wraps at 320px; the unit drops to a second line",
+    }
+    ux = {
+        **_finding("The tile width is fixed in px ", "src/tile.css", 4),
+        "evidence": "the label truncates at 200% zoom; the count overlaps the icon",
+    }
+    out = _invoke(
+        tmp_path,
+        base,
+        {"discover": [{"findings": [architect]}, {"findings": [ux]}], "adjudicate": [_ruling()]},
+    )
+    rows = out["result"]["openFindings"]
+    assert len(rows) == 1 and rows[0]["evidence"] == architect["evidence"]
+    assert rows[0]["also"][0]["evidence"] == ux["evidence"]
+
+    inv8 = next(ln for ln in SPEC.read_text(encoding="utf-8").splitlines() if ln.startswith("8. "))
+    assert "one finding at a cause" in inv8
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not on PATH")
+def test_the_adjudicator_rules_on_the_product_without_the_finding_and_its_fix(tmp_path):
+    """ACC-REVIEW-287-COUNTERFACTUAL: step 0 judges the final product with the
+    report and its fix both removed and refutes a finding nobody is worse off
+    without. The ruling records withoutFix per finding, the next adjudication
+    reads it, and a contract 5 state is refused."""
+    base = {"target": "src", "bar": BAR, "lenses": ["architect"]}
+    without = [
+        {"finding": "a breaks", "worseOff": "a user pasting a table loses its header row"},
+        {"finding": "b drifts", "worseOff": "nobody - the drift is in a debug log"},
+    ]
+    one = _invoke(
+        tmp_path,
+        base,
+        {
+            "discover": [
+                {
+                    "findings": [
+                        _finding("a breaks", "src/a.py", 10),
+                        _finding("b drifts", "src/b.py", 20),
+                    ]
+                }
+            ],
+            "adjudicate": [
+                {
+                    **_ruling("a breaks"),
+                    "withoutFix": without,
+                    "refuted": [
+                        "b drifts: nobody is worse off without it - src/b.py:20 is a debug log"
+                    ],
+                }
+            ],
+        },
+    )
+    result = one["result"]
+    assert result["status"] == "PLAN"
+    assert result["state"]["rulings"][0]["withoutFix"] == without
+
+    fix = {
+        "site": "src/a.py",
+        "summary": "kept the header row",
+        "files": ["src/a.py"],
+        "patch": "/tmp/r1.patch",
+    }
+    two = _invoke(
+        tmp_path,
+        {**base, "state": result["state"], "appliedFixes": [fix]},
+        {
+            "confirm": [{"findings": [_finding("a still breaks", "src/a.py", 11)]}],
+            "adjudicate": [_ruling()],
+        },
+    )
+    assert "round 1 a breaks: a user pasting a table loses its header row" in _adjudication(two)
+
+    stale = {**result["state"], "contract": 5}
+    stale_out = _invoke(tmp_path, {**base, "state": stale, "appliedFixes": [fix]}, {})
+    assert "loop contract 5" in stale_out["error"]
+
+    t = text()
+    assert "required: ['finding', 'worseOff']" in t
+    assert "'withoutFix'" in re.search(r"required: \[('ruling'[^\]]*)\]", t).group(1)
+    adj = agent("adjudicator")
+    for part in (
+        "judge the final product with the report and the fix it would bring both removed",
+        "`withoutFix`",
+        "`selfChallenge` are claims",
+        "Materiality triage",
+        "refute it as immaterial",
+    ):
+        assert part in adj, part
+    inv8 = next(ln for ln in SPEC.read_text(encoding="utf-8").splitlines() if ln.startswith("8. "))
+    assert "`withoutFix`" in inv8
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not on PATH")
+def test_no_fix_is_planned_on_top_of_a_fix(tmp_path):
+    """ACC-REVIEW-288-FIX-STACK: a change at a site that already holds a fix
+    names the layers it replaces, and the applied layer it replaces leaves
+    through a revert verdict instead of staying under another case."""
+    base = {"target": "src", "bar": BAR, "lenses": ["architect"]}
+    closure = {
+        "round": 1,
+        "site": "src/tile.css",
+        "summary": "clipped the tile label",
+        "files": ["src/tile.css"],
+        "patch": "/tmp/r1.patch",
+    }
+    layers = ["round 1 src/tile.css: clipped the tile label"]
+    change = {
+        "answers": ["the count wraps"],
+        "site": "src/tile.css",
+        "change": "size the tile from its content",
+        "radius": "src/tile.css",
+        "newMechanism": False,
+        "layers": layers,
+        "evidence": "round 1 closure; src/tile.css:12",
+    }
+    verdict = {
+        "fix": "src/tile.css",
+        "verdict": "revert",
+        "reason": "the central change replaces the clip",
+    }
+    out = _invoke(
+        tmp_path,
+        {**base, "state": _state(round=1, closures=[closure], shipped=True)},
+        {
+            "confirm": [{"findings": [_finding("the count wraps", "src/tile.css", 12)]}],
+            "adjudicate": [{**_ruling(), "changes": [change], "fixVerdicts": [verdict]}],
+        },
+    )
+    result = out["result"]
+    assert result["status"] == "PLAN" and result["plan"][0]["layers"] == layers
+    assert result["reverts"] == [
+        {
+            "mechanism": "clipped the tile label",
+            "site": "src/tile.css",
+            "dissolves": [],
+            "defers": [],
+        }
+    ]
+    prompt = _adjudication(out)
+    assert "round 1 src/tile.css: clipped the tile label" in prompt
+
+    t = text()
+    assert (
+        "required: ['answers', 'site', 'change', 'radius', 'newMechanism', 'layers', 'evidence']"
+        in t
+    )
+    adj = agent("adjudicator").splitlines()
+    step4 = next(ln for ln in adj if ln.startswith("4. "))
+    for part in ("Rule on the whole stack", "special-case handling", "`layers`"):
+        assert part in step4, part
+    assert "one more layer on a stack (step 4)" in next(ln for ln in adj if ln.startswith("5. "))
+    inv9 = next(ln for ln in SPEC.read_text(encoding="utf-8").splitlines() if ln.startswith("9. "))
+    assert "`changes[].layers`" in inv9 and "not planned as another layer" in inv9
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not on PATH")
+def test_symptoms_across_the_loop_join_one_central_cause(tmp_path):
+    """ACC-REVIEW-289-CENTRAL-CAUSE: the adjudicator sees prior rulings,
+    refutations and deferrals beside this round's findings, joins them in a
+    centralCauses entry answered by one change at the cause, and the entry is
+    persisted in rulings and reaches the next adjudication."""
+    base = {"target": "src", "bar": BAR, "lenses": ["architect"]}
+    one = _invoke(
+        tmp_path,
+        base,
+        {
+            "discover": [
+                {
+                    "findings": [
+                        _finding("a copies twice", "src/tile.ts", 30),
+                        _finding("b speaks three leaves", "src/tile.ts", 29),
+                    ]
+                }
+            ],
+            "adjudicate": [
+                {
+                    **_ruling(),
+                    "refuted": ["a copies twice: nobody is worse off - src/tile.ts:30"],
+                    "deferred": [
+                        {
+                            "finding": "b speaks three leaves",
+                            "reason": "one root cause with a",
+                            "ownerDecision": "",
+                        }
+                    ],
+                }
+            ],
+        },
+    )["result"]
+    assert one["status"] == "SHIP"
+
+    cause = {
+        "cause": "the split count renders the value twice",
+        "site": "src/tile.ts:28",
+        "symptoms": [
+            "round 1 refuted: a copies twice (src/tile.ts:30)",
+            "round 1 deferred: b speaks three leaves (src/tile.ts:29)",
+            "round 2: c pastes twice (src/tile.ts:31)",
+        ],
+    }
+    at_cause = {**_ruling("c pastes twice")["changes"][0], "site": "src/tile.ts:28"}
+    two = _invoke(
+        tmp_path,
+        {**base, "state": one["state"]},
+        {
+            "discover": [{"findings": [_finding("c pastes twice", "src/tile.ts", 31)]}],
+            "adjudicate": [{**_ruling(), "changes": [at_cause], "centralCauses": [cause]}],
+        },
+    )
+    assert two["result"]["status"] == "PLAN"
+    prompt = _adjudication(two)
+    for part in (
+        "a copies twice: nobody is worse off",
+        "b speaks three leaves",
+        "round 1 PROCEED",
+    ):
+        assert part in prompt, part
+    assert two["result"]["state"]["rulings"][1]["centralCauses"] == [cause]
+
+    fix = {
+        "site": "src/tile.ts:28",
+        "summary": "rendered the split count once",
+        "files": ["src/tile.ts"],
+        "patch": "/tmp/r2.patch",
+    }
+    three = _invoke(
+        tmp_path,
+        {**base, "state": two["result"]["state"], "appliedFixes": [fix]},
+        {
+            "confirm": [{"findings": [_finding("d selects twice", "src/tile.ts", 32)]}],
+            "adjudicate": [_ruling()],
+        },
+    )
+    prompt = _adjudication(three)
+    assert "Central causes found in earlier rounds:" in prompt
+    assert (
+        "round 2 the split count renders the value twice at src/tile.ts:28 - symptoms: " in prompt
+    )
+
+    t = text()
+    assert "required: ['cause', 'site', 'symptoms']" in t
+    step2 = next(ln for ln in agent("adjudicator").splitlines() if ln.startswith("2. "))
+    for part in (
+        "Test this round's findings together with the prior record",
+        "`centralCauses`",
+        "no change at a symptom",
+    ):
+        assert part in step2, part
+    inv3 = next(ln for ln in SPEC.read_text(encoding="utf-8").splitlines() if ln.startswith("3. "))
+    assert "one larger shared cause" in inv3
+
+
+def test_a_ruling_connects_its_evidence():
+    """ACC-REVIEW-290-EVIDENCE-CHAIN: every change, refutation and central
+    cause cites the findings, prior rulings and code sites it rests on, and the
+    adjudicator spawn runs at the highest reasoning effort."""
+    t = text()
+    assert (
+        "evidence: { type: 'string', description: 'the findings, prior rulings (round and entry) "
+        "and code sites (file:line) this change rests on' }" in t
+    )
+    assert "the refutation rests on" in t and "its round and prior ruling" in t
+    call = t[t.index("const adj = await agent(") : t.index("if (!adj)")]
+    assert "effort: 'max'" in call
+    step1 = next(ln for ln in agent("adjudicator").splitlines() if ln.startswith("1. "))
+    assert "cites the findings, prior rulings and code sites" in step1
+    spec = SPEC.read_text(encoding="utf-8")
+    inv3 = next(ln for ln in spec.splitlines() if ln.startswith("3. "))
+    assert "highest reasoning effort" in inv3 and "`effort: 'max'`" in inv3
+    freedom = next(ln for ln in spec.splitlines() if ln.startswith("- **Budget and scale**"))
+    assert "`effort` per stage except the adjudicator's" in freedom

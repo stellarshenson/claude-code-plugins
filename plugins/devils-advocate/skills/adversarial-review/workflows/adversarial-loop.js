@@ -93,7 +93,7 @@ if (typeof args.bar !== 'object' || !args.bar.purpose || !args.bar.inputs || !ar
 // The shape of `state` and `appliedFixes` this script reads. Bump it whenever
 // either changes, so a state written by another version - or this script run
 // from a stale copy - is refused instead of misread (DEF-ADVR-66).
-const LOOP_CONTRACT = 5
+const LOOP_CONTRACT = 6
 if (args.state) {
   if (args.state.contract !== LOOP_CONTRACT) {
     throw new Error(`args.state was written under loop contract ${args.state.contract} and this script reads contract ${LOOP_CONTRACT} - the state and the script come from different versions; run the installed adversarial-loop.js and start the review again`)
@@ -154,20 +154,21 @@ const FINDINGS_SCHEMA = {
       type: 'array',
       items: {
         type: 'object',
-        required: ['severity', 'title', 'file', 'evidence', 'material', 'materiality', 'remedy'],
+        required: ['severity', 'title', 'file', 'evidence', 'material', 'materiality', 'selfChallenge', 'remedy'],
         properties: {
           severity: { type: 'string', enum: ['CRITICAL', 'MAJOR', 'MINOR'] },
           taste: { type: 'boolean' },
           title: { type: 'string' },
           file: { type: 'string' },
           line: { type: 'integer' },
-          evidence: { type: 'string', description: 'what was observed or reproduced, with the exact input' },
+          evidence: { type: 'string', description: 'what was observed or reproduced, with the exact input; a finding at a cause lists here every symptom it produces' },
           material: { type: 'boolean', description: 'true ONLY when a user on the primary path, with an input inside the input universe, is harmed; false for a technically true defect on an input the product is not for' },
           materiality: { type: 'string', description: 'who is harmed, doing what the product is for, on which input - or NONE and why' },
+          selfChallenge: { type: 'string', description: 'the strongest argument against this finding in the context of the whole project - who meets it, what the product loses while it stays unfixed - and why the finding survives it' },
           remedy: { type: 'string', description: 'smallest EDIT that removes the cause, or DEFER; a remedy that would add a pass, plugin, branch, helper, guard, data shape, or a special case for one input (a regex arm, word-list entry or threshold) - or any rule that hides, clips or makes content unreachable (an overflow/clip pairing, clip-path, visibility: hidden, aria-hidden) - opens with NEW MECHANISM, and the clip or hide must name what becomes unreachable and the finding that justifies it' },
           outOfBar: { type: 'boolean', description: 'true when the input class sits outside the stated bar' },
           research: { type: 'string', description: 'one-line best-practice, paradigm or pattern question this finding rests on that no research file carries; empty otherwise' },
-          closure: { type: 'string', description: 'confirming rounds only: the closure this finding fails, quoted from the closure list - a closure that is NOT closed, or the closure whose change caused a regression elsewhere (a broken caller or test in a file the change did not touch); empty only for a regression inside the closure\'s own files' },
+          closure: { type: 'string', description: 'confirming rounds only: the closure this finding fails, quoted from the closure list - a closure that is NOT closed, or the closure whose change caused a regression elsewhere (a broken caller or test in a file the change did not touch); empty only when `file` is one of the closure\'s own files' },
         },
       },
     },
@@ -177,7 +178,10 @@ const FINDINGS_SCHEMA = {
 
 // args.findings is checked here, after the schema it is checked against, and
 // before any agent spawns: a refused row names its index and its field.
-const ROW = FINDINGS_SCHEMA.properties.findings.items
+// selfChallenge is a lens's argument against its own finding, so a row from
+// outside the panel is accepted without it; one it carries must be a string.
+const ROW = { ...FINDINGS_SCHEMA.properties.findings.items }
+ROW.required = ROW.required.filter((k) => k !== 'selfChallenge')
 const ROWS = args.findings === undefined ? [] : args.findings
 if (!Array.isArray(ROWS)) throw new Error('args.findings must be an array of rows, each with source plus the panel finding fields')
 ROWS.forEach((f, i) => {
@@ -190,7 +194,7 @@ ROWS.forEach((f, i) => {
 
 const ADJUDICATION_SCHEMA = {
   type: 'object',
-  required: ['ruling', 'changes', 'reverts', 'fixVerdicts', 'fanoutTraced', 'fanoutTotal', 'trajectory', 'trajectoryReason', 'graphGap'],
+  required: ['ruling', 'changes', 'reverts', 'fixVerdicts', 'fanoutTraced', 'fanoutTotal', 'trajectory', 'trajectoryReason', 'graphGap', 'withoutFix', 'centralCauses'],
   properties: {
     ruling: { type: 'string', enum: ['PROCEED', 'PROCEED_WITH_DEFERRALS', 'STOP'] },
     changes: {
@@ -198,13 +202,15 @@ const ADJUDICATION_SCHEMA = {
       description: 'the change plan, ranked by the materiality of what each answers; EMPTY when no finding warrants a change - that rules the round clean',
       items: {
         type: 'object',
-        required: ['answers', 'site', 'change', 'radius', 'newMechanism'],
+        required: ['answers', 'site', 'change', 'radius', 'newMechanism', 'layers', 'evidence'],
         properties: {
           answers: { type: 'array', items: { type: 'string' }, description: 'finding titles this change closes' },
           site: { type: 'string' },
           change: { type: 'string' },
           radius: { type: 'string', description: 'what it stays inside and what it could break' },
           newMechanism: { type: 'boolean', description: 'true when the change adds a pass, plugin, branch, helper, guard, data shape, or a special case for one input (a regex arm, word-list entry or threshold) that did not exist - new review surface; also true for any rule that hides, clips or makes content unreachable (an overflow/clip pairing, clip-path, visibility: hidden, aria-hidden), whose change must name what becomes unreachable and the finding that justifies it' },
+          layers: { type: 'array', items: { type: 'string' }, description: 'the fixes and special-case handling already at this site that this change replaces or removes - an applied change as listed under CHANGES APPLIED, or file:line of handling already in the code; EMPTY when the site holds none' },
+          evidence: { type: 'string', description: 'the findings, prior rulings (round and entry) and code sites (file:line) this change rests on' },
         },
       },
     },
@@ -248,12 +254,14 @@ const ADJUDICATION_SCHEMA = {
         },
       },
     },
-    refuted: { type: 'array', items: { type: 'string' }, description: 'findings refuted, each with the evidence - immaterial findings land here' },
+    refuted: { type: 'array', items: { type: 'string' }, description: 'findings refuted, each with the findings, prior rulings and code sites (file:line) the refutation rests on - immaterial findings land here with their withoutFix judgment' },
     fanoutTraced: { type: 'integer', description: 'how many of this round\'s findings sit in code a previous plan\'s applied fix introduced' },
     fanoutTotal: { type: 'integer' },
     trajectory: { type: 'string', enum: ['converging', 'spiralling'], description: 'your judgment of the loop from the prior rulings and this round: converging when the delta shrinks, the worst severity falls and the plan edits what exists; spiralling when findings sit in mechanisms a previous plan added and the plan enlarges or refines them, or severity holds or rises across rounds; the judgment covers the plan and the invocation\'s applied delta, and the reason is persisted in the ruling' },
     trajectoryReason: { type: 'string', description: 'one line saying why - the evidence weighed, fanoutTraced/fanoutTotal and this invocation\'s appliedFixes included' },
     graphGap: { type: 'string', description: 'the layer the graph did not cover that the adjudicated findings turn on (CSS rules and rendered geometry, lint config, test bodies, the accessibility tree, browser behaviour, rendered layout); empty only when the graph held a node for every adjudicated finding\'s file and symbol; "no instrument was supplied" when no graph was given' },
+    withoutFix: { type: 'array', description: 'one entry per adjudicated finding: the final product with the report and the fix it would bring both removed', items: { type: 'object', required: ['finding', 'worseOff'], properties: { finding: { type: 'string', description: 'the finding title' }, worseOff: { type: 'string', description: 'who is worse off without the report and its fix - who, doing what, on which input - or nobody' } } } },
+    centralCauses: { type: 'array', description: 'each larger cause shared by this round\'s findings and the prior record (rulings, closures, deferrals, refuted findings); EMPTY when no shared cause is found', items: { type: 'object', required: ['cause', 'site', 'symptoms'], properties: { cause: { type: 'string' }, site: { type: 'string', description: 'file:line of the cause' }, symptoms: { type: 'array', items: { type: 'string' }, description: 'each finding this cause produces - its title, its round and prior ruling (planned, closed, deferred or refuted) and its file:line' } } } },
     research: {
       type: 'array',
       description: 'the reviewer research requests you approve; EMPTY when none is approved',
@@ -318,7 +326,7 @@ const mergeFindings = (perLens) => {
       if (hit) {
         // The first row's fields stay primary and every merged lens's text is
         // kept in `also`, so the adjudicator sees all of it (DEF-ADVR-80).
-        ;(hit.also = hit.also || []).push({ lens: LENSES[i], evidence: f.evidence, remedy: f.remedy })
+        ;(hit.also = hit.also || []).push({ lens: LENSES[i], evidence: f.evidence, remedy: f.remedy, selfChallenge: f.selfChallenge })
         hit.lenses.push(LENSES[i])
         // A CRITICAL from a lens that marked the finding immaterial never lifts
         // the row - the cap reads only the primary row's material (DEF-ADVR-91).
@@ -463,6 +471,10 @@ const priorRecord = () =>
           .map((r) => r.fixVerdicts.map((v) => `round ${r.round} ${v.fix}: ${v.verdict} - ${v.reason}`).join('; '))
           .join('; ')
       : '(none)',
+    `Without-fix judgments:`,
+    rulings.flatMap((r) => (r.withoutFix || []).map((w) => `round ${r.round} ${w.finding}: ${w.worseOff}`)).join('; ') || '(none)',
+    `Central causes found in earlier rounds:`,
+    rulings.flatMap((r) => (r.centralCauses || []).map((c) => `round ${r.round} ${c.cause} at ${c.site} - symptoms: ${c.symptoms.join(' | ')}`)).join('; ') || '(none)',
   ].join('\n')
 
 // A confirm runs only on a re-invocation. After a PLAN the contract check
@@ -577,7 +589,7 @@ if (findings.length) {
     ]
       .filter(Boolean)
       .join('\n\n'),
-    { label: `adjudicate:r${round}`, phase: 'Adjudicate', schema: ADJUDICATION_SCHEMA, agentType: 'devils-advocate:adjudicator' }
+    { label: `adjudicate:r${round}`, phase: 'Adjudicate', schema: ADJUDICATION_SCHEMA, agentType: 'devils-advocate:adjudicator', effort: 'max' }
   )
   if (!adj)
     return { status: 'ADJUDICATOR_DIED', round, history, findings, closures, deferred: allDeferred, refuted: allRefuted, research, state: stateOut() }
@@ -606,7 +618,7 @@ if (findings.length) {
   findings
     .filter((f) => !answered.has(f.title.toLowerCase().trim()))
     .forEach((f) => settled.push({ round, file: f.file, line: f.line, title: f.title }))
-  rulings.push({ round, ruling: adj.ruling, changes: adj.changes.length, reverts: reverts.length, fixVerdicts, fanout: `${adj.fanoutTraced}/${adj.fanoutTotal}`, trajectory: adj.trajectory, trajectoryReason: adj.trajectoryReason, appliedDelta: newDelta.length, graphGap: adj.graphGap })
+  rulings.push({ round, ruling: adj.ruling, changes: adj.changes.length, reverts: reverts.length, fixVerdicts, fanout: `${adj.fanoutTraced}/${adj.fanoutTotal}`, trajectory: adj.trajectory, trajectoryReason: adj.trajectoryReason, appliedDelta: newDelta.length, graphGap: adj.graphGap, withoutFix: adj.withoutFix, centralCauses: adj.centralCauses })
   log(`round ${round} adjudicated: ${adj.ruling}, ${adj.changes.length} changes, ${reverts.length} reverts, fanout ${adj.fanoutTraced}/${adj.fanoutTotal}, ${adj.trajectory} - ${adj.trajectoryReason}`)
   const mechanisms = adj.changes.filter((c) => c.newMechanism)
   if (mechanisms.length) log(`round ${round}: ${mechanisms.length} change(s) add a NEW MECHANISM - veto at PLAN unless each answers a material CRITICAL/MAJOR: ${mechanisms.map((m) => m.site).join(' | ')}`)

@@ -598,7 +598,7 @@ REVIEW_ARGS = {
 CONFIRM_ARGS = {
     **REVIEW_ARGS,
     "state": {
-        "contract": 5,
+        "contract": 6,
         "round": 1,
         "history": [],
         "deferred": [],
@@ -705,6 +705,9 @@ def test_prompt_blocks_are_verbatim_from_the_script_and_name_every_finding_field
         assert static in js, f"not in the script: {static[:60]!r}"
     fields = re.search(r"required: \[('severity'.*?)\]", js).group(1)
     assert all(f"'{f}'" in fields or f"{f}:" in js for f in FINDING_FIELDS)
+    # and the other direction: every schema field is named, in the schema's order
+    schema = js[js.index("const FINDINGS_SCHEMA") : js.index("const ROW =")]
+    assert tuple(re.findall(r"^ {10}(\w+): \{", schema, re.M)) == FINDING_FIELDS
     assert prompt.endswith(", ".join(FINDING_FIELDS) + ".")
 
 

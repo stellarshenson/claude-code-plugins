@@ -1198,7 +1198,7 @@ def cmd_research_search(args: argparse.Namespace) -> int:
 # The shape of `state` and `appliedFixes` the workflow script reads; the same
 # number as the script's LOOP_CONTRACT, so a state from another version is
 # refused here as it is there.
-LOOP_CONTRACT = 5
+LOOP_CONTRACT = 6
 
 # The finding fields of the script's FINDINGS_SCHEMA, in its order. A hand
 # spawn has no structured-output tool, so the prompt ends by naming them.
@@ -1211,6 +1211,7 @@ FINDING_FIELDS = (
     "evidence",
     "material",
     "materiality",
+    "selfChallenge",
     "remedy",
     "outOfBar",
     "research",
