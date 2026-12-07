@@ -1883,6 +1883,7 @@ Writing the prose under a category heading
   - log: 2026-10-23T11:16:49Z @kj edited evidence "functional tests/test_pm_tools_functional.py::test_a_refused_category_rename_writes_nothing[old] pass; uv run --extra dev pytest -q 1613 passed, 2 skipped" -> "functional tests/test_pm_tools_functional.py::test_a_refused_category_rename_writes_nothing[old], [old-beside] pass; uv run --extra dev pytest -q 1613 passed, 2 skipped"
   - log: 2026-10-23T11:31:20Z @kj edited evidence "functional tests/test_pm_tools_functional.py::test_a_refused_category_rename_writes_nothing[old], [old-beside] pass; uv run --extra dev pytest -q 1613 passed, 2 skipped" -> "functional tests/test_pm_tools_functional.py::test_a_refused_category_rename_writes_nothing[old], [old-beside] pass; uv run --extra dev pytest -q 1649 passed, 2 skipped"
 - [x] `ACC-PMCAT-235-REFUSE-GRAMMAR` **Refuse: NEW outside the code grammar** - HIGH; NEW that is not two to six uppercase letters is refused; no tracker is written
+  - overridden-by: ACC-PMCAT-291-LONG-ACCEPT
   - evidence: functional tests/test_pm_tools_functional.py::test_a_refused_category_rename_writes_nothing[lower], [short], [long] and [digit] pass; uv run --extra dev pytest -q 1649 passed, 2 skipped
   - test: NEW `ab`, `A` and `ABCDEFG`; assert refusal and every tracker unchanged each time
   - test-tags: UNIT, FUNCTIONAL
@@ -1890,6 +1891,7 @@ Writing the prose under a category heading
   - log: 2026-10-23T06:37:27Z @kj closed
   - log: 2026-10-23T11:16:49Z @kj edited evidence "functional tests/test_pm_tools_functional.py::test_a_refused_category_rename_writes_nothing[lower], [short] and [long] pass; uv run --extra dev pytest -q 1613 passed, 2 skipped" -> "functional tests/test_pm_tools_functional.py::test_a_refused_category_rename_writes_nothing[lower], [short], [long] and [digit] pass; uv run --extra dev pytest -q 1613 passed, 2 skipped"
   - log: 2026-10-23T11:31:20Z @kj edited evidence "functional tests/test_pm_tools_functional.py::test_a_refused_category_rename_writes_nothing[lower], [short], [long] and [digit] pass; uv run --extra dev pytest -q 1613 passed, 2 skipped" -> "functional tests/test_pm_tools_functional.py::test_a_refused_category_rename_writes_nothing[lower], [short], [long] and [digit] pass; uv run --extra dev pytest -q 1649 passed, 2 skipped"
+  - log: 2026-12-07T16:00:11Z @kj grammar is now two or more uppercase letters per owner order 2026-12-07; a code longer than six letters is accepted with a warning: ACC-PMCAT-291-LONG-ACCEPT, ACC-PMCAT-292-LONG-CHECK, ACC-PMCAT-293-LONG-READ
 - [x] `ACC-PMCAT-236-REFUSE-SAME` **Refuse: NEW equals OLD** - MEDIUM; NEW equal to OLD is refused; no tracker is written
   - evidence: functional tests/test_pm_tools_functional.py::test_a_refused_category_rename_writes_nothing[same] pass; uv run --extra dev pytest -q 1649 passed, 2 skipped
   - test: rename OLD to OLD; assert refusal and every tracker unchanged
@@ -2049,6 +2051,25 @@ Writing the prose under a category heading
   - test-tags: UNIT, FUNCTIONAL
   - log: 2026-10-23T21:41:35Z @kj added
   - log: 2026-10-23T22:23:47Z @kj closed
+- [x] `ACC-PMCAT-291-LONG-ACCEPT` **A category code longer than six letters is accepted with a warning** - HIGH; add, rename-category --to and upgrade --code accept two or more uppercase letters; a code longer than six letters is written and prints one stderr warning naming the code, its length and that three to five letters is the recommendation
+  - evidence: functional tests/test_pm_tools_functional.py::test_add_writes_a_long_category_code_with_one_warning, ::test_rename_category_writes_a_long_code_with_one_warning and ::test_upgrade_code_writes_a_long_category_code_with_one_warning pass; uv run pytest -q 1802 passed, 2 skipped
+  - overrides: ACC-PMCAT-235-REFUSE-GRAMMAR
+  - test: write a seven-letter code through each of the three; assert the write and one warning; a six-letter code prints none
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-12-07T16:00:07Z @kj added
+  - log: 2026-12-07T16:30:29Z @kj closed
+- [x] `ACC-PMCAT-292-LONG-CHECK` **check warns on each long category code** - HIGH; check prints one warning per category whose code is longer than six letters, and exits as it does for any warning
+  - evidence: functional tests/test_pm_tools_functional.py::test_check_warns_once_per_long_category_code passes; uv run pytest -q 1802 passed, 2 skipped
+  - test: two long categories and one six-letter category; assert two warnings and the warning exit code
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-12-07T16:00:08Z @kj added
+  - log: 2026-12-07T16:30:30Z @kj closed
+- [x] `ACC-PMCAT-293-LONG-READ` **An id with a long category code is read everywhere** - HIGH; an id whose category code is longer than six letters is read as an item, a relation link, a base id, by refs and report, and by the pm_guard prompt match
+  - evidence: functional tests/test_pm_tools_functional.py::test_an_id_with_a_long_category_code_is_read_everywhere and tests/test_pm_guard.py::test_a_tracker_prompt_is_told_to_load_the_skill[is ACC-PARSERS-12 done?] pass; uv run pytest -q 1802 passed, 2 skipped
+  - test: relate, resolve a base id, refs and report over a seven-letter-code id; the hook matches it in a prompt
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-12-07T16:00:08Z @kj added
+  - log: 2026-12-07T16:30:30Z @kj closed
 
 ## pm-tools coded ids `PMCODE`
 

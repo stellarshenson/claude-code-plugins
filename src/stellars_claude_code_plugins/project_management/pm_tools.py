@@ -252,10 +252,11 @@ prose, never a level.
           finishes the rename: when no heading of FILE's prefix carries OLD, items
           still do and FILE's NEW heading holds the earlier rename's record, it
           renames those items, refused when an id one would take exists, and
-          rewrites each OLD mention of an id now carrying NEW. Refused, with
-          nothing written: OLD not a category in FILE; NEW not 2-6 uppercase
-          letters, equal to OLD, a category code in a tracker of FILE's prefix, or
-          the segment of an id with that prefix anywhere in the store; two renamed
+          rewrites each OLD mention of an id now carrying NEW. A NEW longer than six
+          letters is written with a warning. Refused, with nothing written: OLD not a
+          category in FILE; NEW not two or more uppercase letters, equal to OLD, a
+          category code in a tracker of FILE's prefix, or the segment of an id with
+          that prefix anywhere in the store; two renamed
           roots sharing a base id; a handle off the roster of a tracker it writes
 
 Query paths are files or dirs (a dir is scanned for acc-crit*.md and defects*.md);
@@ -279,26 +280,29 @@ CBOX = re.compile(r"^\s*- \[[^\]]{0,3}\](?:\s|$)")
 # An id is `PREFIX-CAT-N[-CODE][-REGR]`. CODE is one or two hyphen-separated
 # segments, each starting with a letter; a trailing all-digit segment is the
 # regression ordinal, read from the right, so a code can never end in one.
+# CAT is the category code grammar every pattern and check below reads: two or more
+# uppercase letters; longer than six is accepted with a warning (long_cat)
+CAT = r"[A-Z]{2,}"
 IDTOK = re.compile(
-    r"^`(?P<prefix>ACC|DEF)-(?P<cat>[A-Z]{2,6})-(?P<num>\d+)"
+    rf"^`(?P<prefix>ACC|DEF)-(?P<cat>{CAT})-(?P<num>\d+)"
     r"(?:-(?P<code>[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)?))?"
     r"(?:-(?P<regr>\d+))?`\s+(?P<body>.*)$"
 )
 LEGACY = re.compile(r"^`(ACC|DEF)-(\d+)(?:-(\d+))?`\s+(.*)$")  # pre-category id, upgrade only
 IDREF = re.compile(
-    r"\b(?P<prefix>ACC|DEF)-(?P<cat>[A-Z]{2,6})-(?P<num>\d+)"
+    rf"\b(?P<prefix>ACC|DEF)-(?P<cat>{CAT})-(?P<num>\d+)"
     r"(?:-(?P<code>[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)?))?"
     r"(?:-(?P<regr>\d+))?\b"
 )
 # an id-shaped backticked token whose tail IDTOK refused, so check can name the
 # malformed code rather than call the whole id missing
-IDBAD = re.compile(r"^`(?P<tok>(?:ACC|DEF)-[A-Z]{2,6}-\d+(?:-[^`]*))`")
+IDBAD = re.compile(rf"^`(?P<tok>(?:ACC|DEF)-{CAT}-\d+(?:-[^`]*))`")
 # the item code grammar, and the base id a mapping file names
 CODE = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)?")
-BASEID = re.compile(r"(?:ACC|DEF)-[A-Z]{2,6}-\d+")
+BASEID = re.compile(rf"(?:ACC|DEF)-{CAT}-\d+")
 # what follows an id that sits inside a file path: `DEF-LNCH-3-slug.md`, `DEF-LNCH-3/notes`
 PATHTAIL = re.compile(r"[\w-]*(?:[/\\]|\.[A-Za-z])")
-CATCODE = re.compile(r"^(.*?)\s*`([A-Z]{2,6})`$")
+CATCODE = re.compile(rf"^(.*?)\s*`({CAT})`$")
 BOLD = re.compile(r"\*\*([^*]+)\*\*")
 # any all-caps token used as a severity, so upgrade can name what it cannot map
 SEVWORD = re.compile(r"^([A-Z][A-Z0-9-]{0,11})\s*[;:,]")
@@ -2389,6 +2393,16 @@ def _valid_stamp(s):
         return False
 
 
+def long_cat(code):
+    """The warning for a category code longer than six letters, None for a shorter one.
+    The user may choose a long code; add, rename-category, upgrade and check print this."""
+    if len(code) > 6:
+        return (
+            f"category code {code} is {len(code)} letters; "
+            f"three to five letters is the recommendation"
+        )
+
+
 def check_findings(files):
     """(file, errors, warnings) per file, each a sorted list of (line, message) - what
     check prints, and what every other command sums up on stderr after it runs."""
@@ -2481,6 +2495,8 @@ def check_findings(files):
                 )
             else:
                 codes[s["code"]] = s["line"]
+            if s["code"] and (msg := long_cat(s["code"])):
+                w.append((s["line"], msg))
             if s["code"] and not s["desc"]:
                 w.append(
                     (
@@ -2986,15 +3002,17 @@ def cmd_add(
     if prefix == "ACC" and not importance:
         raise SystemExit("a criterion must be rated; pass --importance " + "|".join(IMPS))
     cat = cat.upper()
-    if not re.fullmatch(r"[A-Z]{2,6}", cat):
+    if not re.fullmatch(CAT, cat):
         raise SystemExit(
-            f"category code {cat!r} must be 2-6 uppercase letters; "
-            f"three to five is the normal range, six the ceiling"
+            f"category code {cat!r} must be two or more uppercase letters; "
+            f"three to five letters is the recommendation"
         )
     code = norm_code(code)
     sec, lines = section_for(sections, cat, name, desc, lines)
     if all(s is not sec for s in sections):
         category_record(file, lines, sec["line"] - 1, who, "category created")
+        if msg := long_cat(cat):
+            print(f"warning: {msg}", file=sys.stderr)
     beside = [
         b
         for f in siblings(file)[1:]
@@ -3887,6 +3905,8 @@ def cmd_upgrade(file, overrides, apply, author):
             codes[id(s)] = None
             continue
         code = overrides.get(key, s["code"])
+        if key in overrides and (msg := long_cat(code)):
+            print(f"warning: {msg}", file=sys.stderr)
         if not code:
             code = propose_code(s["name"], taken)
             plan.append(f"line {s['line']}: category '{s['name']}' -> code `{code}`")
@@ -4323,8 +4343,8 @@ def rename_plan(file, old, new, name, who):
     """Validate a category rename and compute, writing nothing, the new content of every
     store file it changes. Returns ({file: (lines, renamed items, mentions rewritten)},
     [(file, line, id, why)] for each mention left as written). A refusal raises."""
-    if not re.fullmatch(r"[A-Z]{2,6}", new):
-        raise SystemExit(f"category code {new!r} must be 2-6 uppercase letters")
+    if not re.fullmatch(CAT, new):
+        raise SystemExit(f"category code {new!r} must be two or more uppercase letters")
     if new == old:
         raise SystemExit(f"--to {new} is the code the category already carries")
     store = siblings(file)
@@ -4454,6 +4474,8 @@ def cmd_rename_category(file, old, new, name, author):
         print(f"{f}: {mentions} mention(s) rewritten")
     for f, n, rid, why in kept:
         print(f"{f}:{n}: {rid} left as written in {why}", file=sys.stderr)
+    if msg := long_cat(new):
+        print(f"warning: {msg}", file=sys.stderr)
     return 0
 
 
@@ -4854,7 +4876,10 @@ def main(argv: list[str] | None = None) -> int:
     srn.add_argument("file")
     srn.add_argument("--category", required=True, metavar="OLD", help="the code to rename")
     srn.add_argument(
-        "--to", required=True, metavar="NEW", help="the new code, 2-6 uppercase letters"
+        "--to",
+        required=True,
+        metavar="NEW",
+        help="the new code, two or more uppercase letters; three to five recommended",
     )
     srn.add_argument("--name", type=oneline, help="a new name for every renamed heading")
     srn.add_argument("--author", required=True, metavar="@xx", help="signs every log line written")
@@ -5044,7 +5069,12 @@ def dispatch(a, sub, queries):
             k, _, v = spec.partition("=")
             if not v:
                 raise SystemExit(f"--code needs Section=CODE, got {spec!r}")
-            ov[k.strip().lower()] = v.strip().upper()
+            v = v.strip().upper()
+            if not re.fullmatch(CAT, v):
+                raise SystemExit(
+                    f"--code {spec!r}: category code {v!r} must be two or more uppercase letters"
+                )
+            ov[k.strip().lower()] = v
         return cmd_upgrade(a.file, ov, a.apply, a.author)
     if a.cmd == "migrate-codes":
         return cmd_migrate_codes(a.file, a.map, a.author)

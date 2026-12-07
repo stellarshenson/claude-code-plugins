@@ -43,7 +43,7 @@ PM_TOOLS = re.compile(
 )
 PROMPT = re.compile(
     r"\bacc[\s_-]?crits?\b|\bacceptance[\s_-]+criteri(?:a|on)\b|\bdefects?\b"
-    r"|\b(?:bug|issue)[\s_-]+(?:tracker|list)\b|\b(?:ACC|DEF)-[A-Z]{2,6}-\d+|\bpm-tools\b",
+    r"|\b(?:bug|issue)[\s_-]+(?:tracker|list)\b|\b(?:ACC|DEF)-[A-Z]{2,}-\d+|\bpm-tools\b",
     re.I,
 )
 HAND_EDITS = "pm-hand-edits.md"  # beside the tracker; pm-tools ack writes it

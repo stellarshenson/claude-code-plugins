@@ -60,7 +60,7 @@ Consequences, stated once:
 `ACC-SVG-1-CONSTRUCT`, `DEF-LNCH-3-PARSER`. Type prefix, category code, number, then the item code.
 
 - **Type prefix** - `ACC` criterion, `DEF` defect; fixed by the discipline
-- **Category code** - uppercase mnemonic, declared once as inline code at the end of the `##` heading, never re-derived per item. Three to five letters, six the ceiling; it must read as a word, so lengthen the tool's proposal whenever a letter or two spells the actual thing - `FRONT` over `FRON`, `GUARD` over `GUAR` - and never shrink it to bare initials
+- **Category code** - uppercase mnemonic, declared once as inline code at the end of the `##` heading, never re-derived per item. Three to five letters recommended, six the usual ceiling; longer is accepted with a warning when the user chooses it, and `check` warns on it while it stands, so `--strict` fails; rename it only when the user asks. It must read as a word, so lengthen the tool's proposal whenever a letter or two spells the actual thing - `FRONT` over `FRON`, `GUARD` over `GUAR` - and never shrink it to bare initials
 - **Number** - unique across the whole document, not per category; `add` takes one past the highest in the file or in a sibling tracker for the same prefix and category
 - **Item code** - one or two hyphen-separated uppercase segments naming what the item is about (`PARSER`, `RETRY-LOOP`), required on `add --code` and read from the id everywhere. It names the item's subject at the id, and it is what `--code`, the `code` column and `pivot --rows code` read
 - **Permanent once assigned** - an item that moves category keeps its id, and `edit` / `amend` never drop the code. The category segment records where it was born; the `##` section it sits under is the live truth. `check` deliberately does not compare the two. The one exception is `rename-category`, which renames a category code in every id that carries it (Category)
@@ -215,7 +215,7 @@ Every entry is authored. The handle sits on the log line between the stamp and t
 
 Four line kinds: `related`, `blocked-by`, and the pair `overrides` / `overridden-by`.
 
-- **Free text is welcome around the ids** - the parser anchors on the id shape `(ACC|DEF)-[A-Z]{2,6}-<N>[-<CODE>]`, so `- related: DEF-LNCH-3 - the race this covers` reads as both a link and a sentence; a base id resolves to the coded item
+- **Free text is welcome around the ids** - the parser anchors on the id shape `(ACC|DEF)-[A-Z]{2,}-<N>[-<CODE>]`, so `- related: DEF-LNCH-3 - the race this covers` reads as both a link and a sentence; a base id resolves to the coded item
 - **`relate` writes the full id** - a base id in the value is written as the full id it names and the call prints the code it added (`DEF-LNCH-3 -> DEF-LNCH-3-PARSER, added code PARSER`); a full id and the text around the ids are written as typed
 - **Cross-type** - a criterion may cite a defect and the other way round
 - **One line per `relate` call** - lines are never merged, because a merge would bury a new id inside the previous line's prose; `check` and `refs` union them

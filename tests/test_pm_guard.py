@@ -219,6 +219,7 @@ def test_reads_pm_tools_and_other_files_pass(tracker: Path, command: str) -> Non
         "file a defect for the crash",
         "DEF-LNCH-3 is back",
         "is ACC-AUTH-102 done?",
+        "is ACC-PARSERS-12 done?",  # ACC-PMCAT-293: a code longer than six letters
         "what is on the bug tracker",
     ],
 )

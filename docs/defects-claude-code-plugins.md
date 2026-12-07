@@ -396,6 +396,12 @@ pm-tools parser, edit, upgrade and reports
   - test-tags: UNIT, FUNCTIONAL
   - log: 2026-10-24T00:33:50Z @kj added
   - log: 2026-10-24T00:56:08Z @kj closed: fixed: edit --test on ACC-PMCAT-254-NOTE-NUMBER now describes the functional test
+- [x] `DEF-PMGT-94-UPGRADE-CODE` **upgrade --code writes a category code outside the grammar** - MINOR; upgrade --code Section=CODE stores CODE unchecked; A1 writes ACC-A1-1 ids no reader reads and check reports errors; add and rename-category refuse such a code; `pm_tools.py` main upgrade branch
+  - evidence: test_upgrade_code_refuses_a_category_code_outside_the_grammar passes; suite 1804 passed, 2 skipped in 267.90s (0:04:27)
+  - repro: pm-tools upgrade FILE --code 'Authentication=A1' --author @kj --apply; check FILE
+  - test-tags: FUNCTIONAL
+  - log: 2026-12-07T16:59:53Z @kj added
+  - log: 2026-12-07T17:14:52Z @kj closed
 
 ## hypothesis-tools `HYPO`
 

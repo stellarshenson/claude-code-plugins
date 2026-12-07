@@ -477,12 +477,14 @@ def test_check_warns_on_a_missing_code(tmp_path: Path, capsys):
     assert run("check", str(f), "--strict") == 1
 
 
-def test_check_errors_on_a_malformed_code(tmp_path: Path, capsys):
-    body = UNCODED_ITEM.replace("`DEF-LNCH-1`", "`DEF-LNCH-1-parser`")
+@pytest.mark.parametrize("cat", ["LNCH", "LAUNCHER"])
+def test_check_errors_on_a_malformed_code(tmp_path: Path, capsys, cat):
+    """ACC-PMCAT-293: the malformed-code check reads a category code past six letters."""
+    body = UNCODED_ITEM.replace("LNCH", cat).replace(f"`DEF-{cat}-1`", f"`DEF-{cat}-1-parser`")
     f = coded_file(tmp_path, "defects-malformed", body)
     assert run("check", str(f)) == 1
     out = capsys.readouterr().out
-    assert "ERROR malformed code in id `DEF-LNCH-1-parser`" in out
+    assert f"ERROR malformed code in id `DEF-{cat}-1-parser`" in out
     assert "item has no" not in out, "the code is named, not the whole id called missing"
 
 
@@ -674,10 +676,12 @@ def test_migrate_codes_appends_the_code_to_every_item_sharing_a_base_id(tmp_path
     assert run("check", str(f)) == 0
 
 
-def test_migrate_codes_is_idempotent(tmp_path: Path, capsys):
-    """The second run writes nothing: same ids, same log, byte-identical file."""
-    f = coded_file(tmp_path, "defects-migration", MIGRATION_UNCODED)
-    m = migration_map(tmp_path, "DEF-LNCH-1 TOKEN\nDEF-LNCH-2 RENDER\n")
+@pytest.mark.parametrize("cat", ["LNCH", "LAUNCHER"])
+def test_migrate_codes_is_idempotent(tmp_path: Path, capsys, cat):
+    """The second run writes nothing: same ids, same log, byte-identical file.
+    ACC-PMCAT-293: a mapping base id under a category code past six letters is read."""
+    f = coded_file(tmp_path, "defects-migration", MIGRATION_UNCODED.replace("LNCH", cat))
+    m = migration_map(tmp_path, f"DEF-{cat}-1 TOKEN\nDEF-{cat}-2 RENDER\n")
     assert run("migrate-codes", str(f), "--map", str(m), "--author", "@kj") == 0
     once = f.read_text(encoding="utf-8")
     capsys.readouterr()

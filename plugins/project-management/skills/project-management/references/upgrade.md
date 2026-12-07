@@ -2,7 +2,7 @@
 
 Old acc-crit and defects documents predate ids and category codes. `pm-tools upgrade` rebuilds one in place: it assigns ids, puts a code on every category, converts dated notes to `log:` lines, canonicalises severities and upper-cases `test-tags:` lines, and drops the hand-kept `## Contents`.
 
-`--apply` never refuses on content. Every safe rewrite lands and the command exits 0; every content problem - a missing roster, a missing `--author`, an unrated criterion, an untriaged defect, a missing description, hint or evidence line, a nested sub-item, an item above the first heading - prints as a `HINT` line on stderr carrying the exact command that fixes it. Non-zero exit means an I/O error or a file whose type cannot be read, nothing else.
+`--apply` never refuses on content. Every safe rewrite lands and the command exits 0; every content problem - a missing roster, a missing `--author`, an unrated criterion, an untriaged defect, a missing description, hint or evidence line, a nested sub-item, an item above the first heading - prints as a `HINT` line on stderr carrying the exact command that fixes it. Non-zero exit means an I/O error, a file whose type cannot be read, or a `--code` that is not `Section=CODE` with CODE two or more uppercase letters, nothing else.
 
 ## Procedure
 

@@ -2561,10 +2561,9 @@ KJ = ("--author", "@kj")
             "\n## Streams `STR`\n\nStreaming\n",
             "unknown category code STR",
         ),
-        (("--category", "OLD", "--to", "ab", *KJ), None, "", "'ab' must be 2-6 uppercase"),
-        (("--category", "OLD", "--to", "A", *KJ), None, "", "'A' must be 2-6 uppercase"),
-        (("--category", "OLD", "--to", "ABCDEFG", *KJ), None, "", "'ABCDEFG' must be 2-6"),
-        (("--category", "OLD", "--to", "A1", *KJ), None, "", "'A1' must be 2-6 uppercase"),
+        (("--category", "OLD", "--to", "ab", *KJ), None, "", "'ab' must be two or more"),
+        (("--category", "OLD", "--to", "A", *KJ), None, "", "'A' must be two or more"),
+        (("--category", "OLD", "--to", "A1", *KJ), None, "", "'A1' must be two or more"),
         (("--category", "OLD", "--to", "OLD", *KJ), None, "", "--to OLD is the code the"),
         (
             (*OLD_NEW, *KJ),
@@ -2594,7 +2593,6 @@ KJ = ("--author", "@kj")
         "old-beside",
         "lower",
         "short",
-        "long",
         "digit",
         "same",
         "taken",
@@ -2619,6 +2617,101 @@ def test_a_refused_category_rename_writes_nothing(
     assert r.returncode != 0
     assert said in r.stderr, r.stderr
     assert read(*store) == before
+
+
+# --- A category code longer than six letters (ACC-PMCAT-291, 292, 293) ---
+
+
+def warned(r: subprocess.CompletedProcess, code: str) -> int:
+    """How many long-code warnings for code stderr carries; asserts no other one."""
+    said = r.stderr.count("three to five letters is the recommendation")
+    mine = r.stderr.count(f"warning: category code {code} is {len(code)} letters; ")
+    assert said == mine, r.stderr
+    return mine
+
+
+@pytest.mark.parametrize("cat, warns", [("PARSERS", 1), ("PARSER", 0)])
+def test_add_writes_a_long_category_code_with_one_warning(criteria: Path, cat, warns):
+    """ACC-PMCAT-291: add writes a seven-letter code and warns once; six letters is silent."""
+    r = pm(
+        "add",
+        criteria,
+        *("--category", cat, "--code", "EMPTY", "--name", "Parsers", "--description", "Parsing"),
+        *("--importance", "HIGH", "--title", "empty input", "--text", "an empty file parses"),
+        *("--test", "parse an empty file", *KJ),
+    )
+    assert r.returncode == 0, r.stderr
+    assert warned(r, cat) == warns
+    body = criteria.read_text(encoding="utf-8")
+    assert f"## Parsers `{cat}`\n" in body and f"- [ ] `ACC-{cat}-1-EMPTY` **empty input**" in body
+
+
+@pytest.mark.parametrize("new, warns", [("PARSERS", 1), ("PARSER", 0)])
+def test_rename_category_writes_a_long_code_with_one_warning(store, new, warns):
+    """ACC-PMCAT-291: rename-category --to a seven-letter code renames and warns once."""
+    r = pm("rename-category", store[0], "--category", "OLD", "--to", new, *KJ)
+    assert r.returncode == 0, r.stderr
+    assert warned(r, new) == warns
+    body = store[0].read_text(encoding="utf-8")
+    assert f"## Parser `{new}`\n" in body and f"`ACC-{new}-5-PARSER`" in body
+
+
+@pytest.mark.parametrize("code, warns", [("AUTHENTIC", 1), ("AUTHEN", 0)])
+def test_upgrade_code_writes_a_long_category_code_with_one_warning(tmp_path: Path, code, warns):
+    """ACC-PMCAT-291: upgrade --code Section=CODE with a nine-letter code writes it and
+    warns once."""
+    f = tmp_path / "acc-crit-legacy.md"
+    f.write_text(LEGACY, encoding="utf-8")
+    ok("author", f, "--handle", "@kj", "--name", "Konrad Jelen")
+    r = pm("upgrade", f, "--code", f"Authentication={code}", *KJ, "--apply")
+    assert r.returncode == 0, r.stderr
+    assert warned(r, code) == warns
+    body = f.read_text(encoding="utf-8")
+    assert f"## Authentication `{code}`\n" in body and f"`ACC-{code}-1`" in body
+
+
+@pytest.mark.parametrize("code", ["A1", "A"])
+def test_upgrade_code_refuses_a_category_code_outside_the_grammar(tmp_path: Path, code):
+    """DEF-PMGT-94-UPGRADE-CODE: upgrade --code Section=CODE with a code that is not two or
+    more uppercase letters exits non-zero, says why and writes nothing."""
+    f = tmp_path / "acc-crit-legacy.md"
+    f.write_text(LEGACY, encoding="utf-8")
+    ok("author", f, "--handle", "@kj", "--name", "Konrad Jelen")
+    before = read(f)
+    r = pm("upgrade", f, "--code", f"Authentication={code}", *KJ, "--apply")
+    assert r.returncode != 0
+    assert f"category code {code!r} must be two or more uppercase letters" in r.stderr, r.stderr
+    assert read(f) == before
+
+
+def test_check_warns_once_per_long_category_code(criteria: Path):
+    """ACC-PMCAT-292: two long codes and one of six letters give two warnings; check
+    exits as for any warning - 0, and non-zero under --strict."""
+    for cat in ("PARSERS", "LEXERS", "RENDERER"):
+        write_a_criterion(criteria, "t", "x", category=cat)
+    r = pm("check", criteria)
+    assert r.returncode == 0, r.stdout
+    said = [ln for ln in r.stdout.splitlines() if "three to five letters" in ln]
+    assert len(said) == 2, r.stdout
+    assert "PARSERS is 7 letters" in said[0] and "RENDERER is 8 letters" in said[1]
+    assert pm("check", criteria, "--strict").returncode != 0
+
+
+def test_an_id_with_a_long_category_code_is_read_everywhere(docs: Path, defects: Path):
+    """ACC-PMCAT-293: items under an eight-letter code are read; relate resolves a base
+    id to the full id; refs and report name them; check finds no dangling link."""
+    file_a_defect(defects, "token race", category="LAUNCHER", code="TOKEN")
+    file_a_defect(defects, "splash hang", category="LAUNCHER", code="SPLASH")
+    out = ok("relate", defects, "--id", "DEF-LAUNCHER-1", "--blocked-by", "DEF-LAUNCHER-2")
+    assert "DEF-LAUNCHER-2 -> DEF-LAUNCHER-2-SPLASH, added code SPLASH" in out
+    assert "  - blocked-by: DEF-LAUNCHER-2-SPLASH\n" in defects.read_text(encoding="utf-8")
+    refs = json.loads(ok("refs", docs, "--id", "DEF-LAUNCHER-2", "--json"))
+    assert refs["id"] == "DEF-LAUNCHER-2-SPLASH"
+    assert [x["id"] for x in refs["inbound"]] == ["DEF-LAUNCHER-1-TOKEN"]
+    report = ok("report", docs, "--plain")
+    assert "`DEF-LAUNCHER-1-TOKEN`" in report and "`DEF-LAUNCHER-2-SPLASH`" in report
+    r = pm("check", docs)
+    assert r.returncode == 0, r.stdout
 
 
 def test_a_category_rename_clears_expired_locks_and_warns_on_a_held_one(store):
