@@ -69,6 +69,10 @@ So a panel does not return one finding three times:
 
 Voice is free - `data-scientist` is a caveman-voiced method-shaman, `popular-science` a magazine editor with a blue pencil. A distinctive register sharpens the lens; it must never soften the output contract.
 
+## A custom adversary at review time
+
+A caller may bring an expert the roster does not ship for one review: `custom:<name>` in `args.lenses`, with the caller's own words as the brief in `args.customAdversaries`. The reviewer refines that brief into the same tagged contract above - PERSONA, STAKES, INCENTIVE, CHALLENGE, METHODOLOGY, CONSTRAINTS, OUTPUT FORMAT with the signal standard, QUALITY CONTROL, TASK - in memory, and reviews from it. Nothing is written to `adversaries/` and the roster table gains no row: the persona is per-review only. The rule lives in `agents/adversarial-reviewer.md`; a missing or unusable brief, or a name that is a shipped lens under another name, is named and stops the review.
+
 ## After adding one
 
 1. Add a row to the SKILL.md roster table - short "catches" clause plus mode, NOT a restatement of the lens

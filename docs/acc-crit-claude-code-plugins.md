@@ -1048,6 +1048,35 @@ review-tools CLI, graphify wiring in the devils-advocate reviewer and the measur
   - log: 2026-11-27T12:39:32Z @kj added
   - log: 2026-11-29T19:03:42Z @kj edited test "tests/test_adversarial_workflow_script.py: schema requires the cited evidence per item, the adjudicator agent call sets effort" -> "tests/test_adversarial_workflow_script.py::test_a_ruling_connects_its_evidence"
   - log: 2026-11-29T19:03:43Z @kj closed
+- [x] `ACC-REVIEW-294-CUSTOM-LENS` **a custom adversary runs beside the standard panel** - HIGH; A custom adversary supplied in the caller's prompt runs in addition to the standard lens panel, named `custom:<name>` in args.lenses with its brief in args.customAdversaries, in every round; it counts toward the panel cap of 3.
+  - evidence: test_a_custom_lens_with_a_brief_reaches_the_reviewer_as_custom (loop script) and test_the_skill_and_command_state_the_custom_rules pass; suite green 1810 passed, 2 skipped in 248.00s, exit 0 (04-gate)
+  - test: tests/test_adversarial_workflow_script.py::test_a_custom_lens_with_a_brief_reaches_the_reviewer_as_custom; tests/test_review_tools.py::test_reviewer_prompt_carries_a_custom_adversary_brief
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-12-08T18:20:37Z @kj added
+  - log: 2026-12-08T18:25:21Z @kj edited test "tests/test_adversarial_workflow_script.py: test_custom_lens_with_brief_carries_brief_in_reviewer_prompt; tests/test_review_tools.py: test_reviewer_prompt_carries_custom_brief" -> "tests/test_adversarial_workflow_script.py::test_a_custom_lens_with_a_brief_reaches_the_reviewer_as_custom; tests/test_review_tools.py::test_reviewer_prompt_carries_a_custom_adversary_brief"
+  - log: 2026-12-08T20:27:31Z @kj closed
+- [x] `ACC-REVIEW-295-CUSTOM-REFINE` **the reviewer refines the custom brief into a full persona** - HIGH; The adversarial-reviewer agent refines the brief into the full authoring-contract persona and reviews from it; it writes no file and the shipped roster does not grow.
+  - evidence: test_the_reviewer_agent_refines_a_custom_brief_and_stops_without_one passes; suite green 1810 passed, 2 skipped in 248.00s, exit 0 (04-gate)
+  - test: tests/test_adversarial_workflow_script.py::test_the_reviewer_agent_refines_a_custom_brief_and_stops_without_one
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-12-08T18:20:40Z @kj added
+  - log: 2026-12-08T18:25:22Z @kj edited test "tests/test_adversarial_workflow_script.py: test_agent_file_states_custom_refinement_and_stop_rule" -> "tests/test_adversarial_workflow_script.py::test_the_reviewer_agent_refines_a_custom_brief_and_stops_without_one"
+  - log: 2026-12-08T20:27:35Z @kj closed
+- [x] `ACC-REVIEW-296-CUSTOM-STATED` **every surface states the adversary is custom** - HIGH; Every surface states the adversary is custom - the `custom:` lens name, the spawn label `<stage>:custom:<name>`, the findings rows and merged table, and the prose report line `CUSTOM ADVERSARY: <name> - refined from the caller's brief, not a shipped lens`.
+  - evidence: test_a_custom_lens_with_a_brief_reaches_the_reviewer_as_custom and test_reviewer_prompt_carries_a_custom_adversary_brief (CLI) pass; suite green 1810 passed, 2 skipped in 248.00s, exit 0 (04-gate)
+  - test: tests/test_adversarial_workflow_script.py::test_the_skill_and_command_state_the_custom_rules, test_the_reviewer_agent_refines_a_custom_brief_and_stops_without_one
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-12-08T18:20:43Z @kj added
+  - log: 2026-12-08T18:25:22Z @kj edited test "tests/test_adversarial_workflow_script.py: test_skill_and_command_state_custom_rules, test_agent_file_states_custom_refinement_and_stop_rule" -> "tests/test_adversarial_workflow_script.py::test_the_skill_and_command_state_the_custom_rules, test_the_reviewer_agent_refines_a_custom_brief_and_stops_without_one"
+  - log: 2026-12-08T20:27:26Z @kj owner decision 2026-12-08: on a `claude -p` hand spawn the prompt's first block ('a CUSTOM adversary supplied by the caller, not a shipped lens') satisfies the custom statement; the `CUSTOM ADVERSARY: <name> - refined from the caller's brief, not a shipped lens` line is required on the agent path
+  - log: 2026-12-08T20:27:39Z @kj closed
+- [x] `ACC-REVIEW-297-CUSTOM-ASK` **an unclear or ambiguous custom adversary is a question, a missing brief a refusal** - HIGH; An unclear custom adversary, or one whose name is a shipped lens under another name, is a question to the caller before spawning; a `custom:` lens without a non-empty brief is refused by adversarial-loop.js and by `review-tools prompt`, never reviewed.
+  - evidence: test_a_custom_lens_with_no_brief_is_refused_before_any_spawn and test_a_custom_lens_without_a_brief_is_refused pass; suite green 1810 passed, 2 skipped in 248.00s, exit 0 (04-gate)
+  - test: tests/test_adversarial_workflow_script.py::test_a_custom_lens_with_no_brief_is_refused_before_any_spawn; tests/test_review_tools.py::test_a_custom_lens_without_a_brief_is_refused
+  - test-tags: UNIT, FUNCTIONAL
+  - log: 2026-12-08T18:20:45Z @kj added
+  - log: 2026-12-08T18:25:22Z @kj edited test "tests/test_adversarial_workflow_script.py: test_custom_lens_without_brief_is_refused; tests/test_review_tools.py: test_custom_lens_without_brief_raises" -> "tests/test_adversarial_workflow_script.py::test_a_custom_lens_with_no_brief_is_refused_before_any_spawn; tests/test_review_tools.py::test_a_custom_lens_without_a_brief_is_refused"
+  - log: 2026-12-08T20:27:43Z @kj closed
 
 ## pm-tools soft lock `PMLOCK`
 

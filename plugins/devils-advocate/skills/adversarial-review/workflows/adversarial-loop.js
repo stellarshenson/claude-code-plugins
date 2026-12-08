@@ -90,6 +90,23 @@ if (typeof args.bar !== 'object' || !args.bar.purpose || !args.bar.inputs || !ar
   throw new Error('args.bar must be an object with purpose, inputs and primaryPath - an output-only bar gives reviewers nothing to test materiality against')
 }
 
+// A custom adversary is the caller's, not the roster's: `custom:<name>` in
+// args.lenses carries its brief in args.customAdversaries. A custom lens with
+// no non-empty brief is refused before any spawn, so no reviewer reviews from
+// a bare name.
+const CUSTOM = args.customAdversaries === undefined ? {} : args.customAdversaries
+if (typeof CUSTOM !== 'object' || CUSTOM === null || Array.isArray(CUSTOM)) {
+  throw new Error('args.customAdversaries must be an object mapping a custom adversary name to its brief, e.g. {"db-migration": "an expert on schema migrations, locks and rollbacks"}')
+}
+args.lenses.forEach((lens) => {
+  if (!lens.startsWith('custom:')) return
+  const name = lens.slice('custom:'.length)
+  const brief = CUSTOM[name]
+  if (typeof brief !== 'string' || !brief.trim()) {
+    throw new Error(`lens ${lens} has no brief - a custom adversary is refused without one; pass args.customAdversaries.${name} as a non-empty string describing the expert`)
+  }
+})
+
 // The shape of `state` and `appliedFixes` this script reads. Bump it whenever
 // either changes, so a state written by another version - or this script run
 // from a stale copy - is refused instead of misread (DEF-ADVR-66).
@@ -370,9 +387,14 @@ const barBlock = [
   .filter(Boolean)
   .join('\n')
 
+const customLens = (lens) => lens.startsWith('custom:')
+const customBrief = (lens) => CUSTOM[lens.slice('custom:'.length)]
+
 const reviewerPrompt = (lens, body, confirming) =>
   [
-    `Adversary lens: ${lens}. Adopt that persona file exactly.`,
+    customLens(lens)
+      ? `Adversary lens: ${lens} - a CUSTOM adversary supplied by the caller, not a shipped lens. Adopt that persona exactly, refined from the brief below.`
+      : `Adversary lens: ${lens}. Adopt that persona file exactly.`,
     confirming
       ? `TARGET (reviewed in full in round 1 - orientation only; do not re-read it): ${TARGET}`
       : `TARGET: ${TARGET}`,
@@ -381,6 +403,7 @@ const reviewerPrompt = (lens, body, confirming) =>
     graphBlock,
     researchBlock,
     body,
+    customLens(lens) ? `CUSTOM ADVERSARY BRIEF: ${customBrief(lens)}` : null,
     `Return your findings through the structured output tool; no prose report.`,
   ]
     .filter(Boolean)

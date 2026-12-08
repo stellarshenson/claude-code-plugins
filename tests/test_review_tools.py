@@ -731,3 +731,38 @@ def test_prompt_cli_refuses_the_script_refusals(tmp_path: Path, capsys: pytest.C
     assert "Adversary lens: architect." in text
     assert "- b.py:2: s2 [b.py] patch: /tmp/r2.patch" in text
     assert "OUT OF SCOPE (explicitly): hand-edited files" in text
+
+
+CUSTOM_ARGS = {
+    **REVIEW_ARGS,
+    "lenses": ["architect", "custom:db-migration"],
+    "customAdversaries": {"db-migration": "an expert on schema migrations, locks and rollbacks"},
+}
+
+
+def test_reviewer_prompt_carries_a_custom_adversary_brief():
+    """ACC-REVIEW-294-CUSTOM-LENS, ACC-REVIEW-296-CUSTOM-STATED: the CLI prompt for a
+    `custom:` lens calls it a CUSTOM adversary supplied by the caller and carries the
+    brief under CUSTOM ADVERSARY BRIEF:, instead of the persona file line."""
+    prompt = reviewer_prompt(CUSTOM_ARGS, "custom:db-migration")
+    assert (
+        "Adversary lens: custom:db-migration - a CUSTOM adversary supplied by the caller" in prompt
+    )
+    assert "CUSTOM ADVERSARY BRIEF: an expert on schema migrations, locks and rollbacks" in prompt
+    assert "Adopt that persona file exactly" not in prompt
+
+
+def test_a_custom_lens_without_a_brief_is_refused(tmp_path: Path, capsys: pytest.CaptureFixture):
+    """ACC-REVIEW-297-CUSTOM-ASK: the CLI applies the script's custom-brief rule - the
+    same ValueError wording from `validate_review_args`, and exit 2 from `prompt`."""
+    args = {**REVIEW_ARGS, "lenses": ["custom:db-migration"]}
+    with pytest.raises(ValueError) as exc:
+        reviewer_prompt(args, "custom:db-migration")
+    assert "lens custom:db-migration has no brief" in str(exc.value)
+    assert "args.customAdversaries.db-migration" in str(exc.value)
+    path = tmp_path / "args.json"
+    path.write_text(json.dumps(args), encoding="utf-8")
+    assert main(["prompt", str(path), "--lens", "custom:db-migration"]) == 2
+    err = capsys.readouterr().err
+    assert "lens custom:db-migration has no brief" in err
+    assert "args.customAdversaries.db-migration" in err

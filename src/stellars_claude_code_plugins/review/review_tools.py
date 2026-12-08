@@ -1235,6 +1235,21 @@ def validate_review_args(args: dict) -> None:
             "args.bar must be an object with purpose, inputs and primaryPath - an output-only "
             "bar gives reviewers nothing to test materiality against"
         )
+    custom = args.get("customAdversaries", {})
+    if not isinstance(custom, dict):
+        raise ValueError(
+            "args.customAdversaries must be an object mapping a custom adversary name to its brief"
+        )
+    for lens in lenses:
+        if not lens.startswith("custom:"):
+            continue
+        name = lens[len("custom:") :]
+        brief = custom.get(name)
+        if not isinstance(brief, str) or not brief.strip():
+            raise ValueError(
+                f"lens {lens} has no brief - a custom adversary is refused without one; pass "
+                f"args.customAdversaries.{name} as a non-empty string describing the expert"
+            )
     state = args.get("state")
     if state:
         if state.get("contract") != LOOP_CONTRACT:
@@ -1314,6 +1329,7 @@ def reviewer_prompt(args: dict, lens: str) -> str:
     structured output.
     """
     validate_review_args(args)
+    validate_review_args({**args, "lenses": [*args["lenses"], lens]})
     state = args.get("state")
     fixes = args.get("appliedFixes") or []
     # No closure means no change was ever applied: the first round, or a
@@ -1326,8 +1342,12 @@ def reviewer_prompt(args: dict, lens: str) -> str:
     else:
         body = "This is a discovery round: the full scope against the bar."
     graph = args.get("graph")
+    custom = lens.startswith("custom:")
     blocks = [
-        f"Adversary lens: {lens}. Adopt that persona file exactly.",
+        f"Adversary lens: {lens} - a CUSTOM adversary supplied by the caller, not a shipped lens. "
+        "Adopt that persona exactly, refined from the brief below."
+        if custom
+        else f"Adversary lens: {lens}. Adopt that persona file exactly.",
         f"TARGET (reviewed in full in round 1 - orientation only; do not re-read it): {args['target']}"
         if confirming
         else f"TARGET: {args['target']}",
@@ -1340,6 +1360,9 @@ def reviewer_prompt(args: dict, lens: str) -> str:
         if research and research.get("allowed") is False
         else None,
         body,
+        f"CUSTOM ADVERSARY BRIEF: {args['customAdversaries'][lens.removeprefix('custom:')]}"
+        if custom
+        else None,
         "Return your findings in the adversary file's output format, one finding per entry with: "
         + ", ".join(FINDING_FIELDS)
         + ".",

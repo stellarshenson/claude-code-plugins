@@ -130,6 +130,10 @@ One self-contained persona prompt per expert in `adversaries/*.md`. The `lens:` 
 
 Which lens owns an overlap: Boundaries between lenses in `references/authoring-an-adversary.md`.
 
+### A caller's custom adversary
+
+A caller may name an expert the roster does not ship, `custom:<name>` (lowercase-hyphen) in `args.lenses`, with the caller's words as its brief in `args.customAdversaries` - an object mapping `<name>` to a non-empty string. It runs in addition to the standard lens panel, never instead of it, and counts toward the panel cap of 3 like any lens; the caller may explicitly ask for more. A custom lens with no brief is refused before any spawn: the script throws and `review-tools prompt` exits 2. The reviewer refines the brief into the full tagged persona of `references/authoring-an-adversary.md` and reviews from it, writing no file; the roster does not grow. Every surface states it is custom - the `custom:` lens name, the `<stage>:custom:<name>` spawn label, the findings rows, the merged table - and a prose report carries `CUSTOM ADVERSARY: <name> - refined from the caller's brief, not a shipped lens` under its VERDICT. A vague brief, or a name that is a shipped lens under another name, is a question to the caller before spawning, offering the closest shipped lenses - never a guess or silent substitution.
+
 ### Spawn path
 
 One agent serves every adversary: `devils-advocate:adversarial-reviewer` loads the persona for the lens named in the prompt.
@@ -137,14 +141,14 @@ One agent serves every adversary: `devils-advocate:adversarial-reviewer` loads t
 - **Never review with `general-purpose`** - no lens returns a fluent summary that reads like assurance
 - **Hand spawns carry the script's context** - `review-tools prompt <args.json> --lens <name>` prints the prompt the workflow would send (target, scope, bar, graph, closures with patch paths) from the same args object; the agent stops on a prompt with no bar or a confirming prompt with no closures
 - **Label every spawn `<stage>:<lens>`** - `discover:bug-hunter`, `confirm:architect`. The harness records the label beside the transcript, and it is the only thing that says which adversary spent which minutes and tokens; without it a finished review is a heap of agent ids
-- **Name the adversary explicitly** - unnamed or misspelled, the agent lists the roster and stops. Caller named none → state the inferred target, recommend a lens, wait
+- **Name the adversary explicitly** - a custom adversary is `custom:<name>` with its brief in `args.customAdversaries`; a shipped lens unnamed or misspelled, the agent lists the roster and stops. Caller named none → state the inferred target, recommend a lens, wait
 - **Tools are least-privilege, not a sandbox** - `Read, Grep, Glob, Bash`, no `Write`/`Edit`, no MCP; `Bash` still writes, so critique-only stays the persona's rule
 - **Two lenses degrade here** - `popular-science` wants no tools + a reference figure; `ux-designer` a rendered pixel. Route through `claude -p` when the visual bar decides the verdict
 - Pick the mode by where the defect lives, not by the adversary
 
 ### Add your own expert
 
-Drop `adversaries/<name>.md` with `name`/`lens`/`default-mode` frontmatter, add a table row above and triggers to the `description`; no wiring. Authoring contract: `references/authoring-an-adversary.md`.
+Drop `adversaries/<name>.md` with `name`/`lens`/`default-mode` frontmatter, add a table row above and triggers to the `description`; no wiring. That file is a persistent roster lens; a per-review adversary is `custom:<name>` with a brief, described above, and writes no file. Authoring contract: `references/authoring-an-adversary.md`.
 
 ## After the review
 

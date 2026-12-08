@@ -70,7 +70,7 @@ The mode is the HOW; an **adversary** is the WHO - the expert lens the reviewer 
 
 One plugin agent serves them all - name the lens in the prompt and it loads that persona: `Agent(subagent_type: "devils-advocate:adversarial-reviewer", prompt: "Adversary: architect. ...")`. Never review with `general-purpose`: it carries no lens, so it returns a fluent summary where an adversary returns findings and a verdict.
 
-The file IS the plugin - drop a new `adversaries/<name>.md` and it works, no registry, no wiring, no agent file to pair with it (contract in `skills/adversarial-review/references/authoring-an-adversary.md`).
+The file IS the plugin - drop a new `adversaries/<name>.md` and it works, no registry, no wiring, no agent file to pair with it (contract in `skills/adversarial-review/references/authoring-an-adversary.md`). A caller may also add a custom adversary to a single review as `custom:<name>` with a brief; it runs beside the standard panel and is always reported as custom.
 
 **The panel caps at 3** unless you ask for more: triage, not the spawn, is the bottleneck, and five lenses buy a backlog you abandon rather than five times the signal. If you do not name an adversary, the skill asks before spawning - the wrong lens returns a fluent review of a risk your target does not have.
 

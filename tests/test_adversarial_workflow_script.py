@@ -158,7 +158,8 @@ def test_gates_present():
         "highFanoutStreak" not in t and "fanout > 0.5" not in t
     )  # no ratio gate or ratio log left
     assert (
-        "r.trajectory === 'spiralling' && (r.changes > 0 || r.reverts > 0 || r.appliedDelta > 0)" in t
+        "r.trajectory === 'spiralling' && (r.changes > 0 || r.reverts > 0 || r.appliedDelta > 0)"
+        in t
     )  # a spiralling round counts while it orders changes or reverts, or carries an applied delta
     assert "devils-advocate:adjudicator" in t and "devils-advocate:adversarial-reviewer" in t
 
@@ -577,14 +578,16 @@ const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
 const run = new AsyncFunction('args', 'budget', 'agent', 'parallel', 'pipeline', 'phase', 'log', 'workflow', body)
 const logs = []
 const prompts = []
+const labels = []
 const agent = async (prompt, opts) => {
   prompts.push(prompt)
+  labels.push(opts.label)
   return scenario.replies[opts.label.split(':')[0]].shift()
 }
 const parallel = (thunks) => Promise.all(thunks.map((thunk) => thunk()))
 run(scenario.args, null, agent, parallel, null, () => {}, (line) => logs.push(line), null).then(
-  (result) => console.log(JSON.stringify({ result, logs, prompts })),
-  (error) => console.log(JSON.stringify({ error: error.message, logs, prompts }))
+  (result) => console.log(JSON.stringify({ result, logs, prompts, labels })),
+  (error) => console.log(JSON.stringify({ error: error.message, logs, prompts, labels }))
 )
 """
 
@@ -787,7 +790,12 @@ def test_a_settled_title_at_a_file_a_fix_touched_is_judged(tmp_path):
             {"round": 1, "file": "src/b.py", "line": 40, "title": "a stale name"},
         ]
     )
-    fix = {"site": "src/a.py", "summary": "fixed a", "files": ["src/a.py"], "patch": "/tmp/r1.patch"}
+    fix = {
+        "site": "src/a.py",
+        "summary": "fixed a",
+        "files": ["src/a.py"],
+        "patch": "/tmp/r1.patch",
+    }
     out = _invoke(
         tmp_path,
         {**base, "state": state, "appliedFixes": [fix]},
@@ -1425,14 +1433,21 @@ def test_a_fix_that_changes_a_bar_guarantee_must_carry_it_into_the_bar(tmp_path)
     assert replacement in _adjudication(out)  # priorRecord carries the persisted change
 
     unchanged = _invoke(
-        tmp_path, {**base, "bar": {**BAR, "guarantees": old}, "state": _state(), "appliedFixes": [fix]}, {}
+        tmp_path,
+        {**base, "bar": {**BAR, "guarantees": old}, "state": _state(), "appliedFixes": [fix]},
+        {},
     )
     assert "args.appliedFixes[0]" in unchanged["error"] and "barGuarantee" in unchanged["error"]
     assert unchanged["prompts"] == []
 
     non_string = _invoke(
         tmp_path,
-        {**base, "bar": updated_bar, "state": _state(), "appliedFixes": [{**fix, "barGuarantee": 7}]},
+        {
+            **base,
+            "bar": updated_bar,
+            "state": _state(),
+            "appliedFixes": [{**fix, "barGuarantee": 7}],
+        },
         {},
     )
     assert "barGuarantee" in non_string["error"] and non_string["prompts"] == []
@@ -1462,9 +1477,7 @@ def test_a_clip_is_a_new_mechanism():
     assert "what becomes unreachable and the finding that justifies it" in t
     adj = agent("adjudicator")
     assert "clip-path" in adj and "what becomes unreachable" in adj
-    inv9 = next(
-        ln for ln in SPEC.read_text(encoding="utf-8").splitlines() if ln.startswith("9. ")
-    )
+    inv9 = next(ln for ln in SPEC.read_text(encoding="utf-8").splitlines() if ln.startswith("9. "))
     assert "clip-path" in inv9 and "what becomes unreachable" in inv9
     # a class of change, never a numeric threshold on it
     assert not re.search(r"clip[^'\n]*\d", t)
@@ -1506,7 +1519,12 @@ def test_deferred_entries_carry_the_open_owner_decision(tmp_path):
     )
     assert second["result"]["status"] == "PLAN"
     prompt = _adjudication(second)
-    for part in ("OWNER DECISION OPEN", deferred["ownerDecision"], deferred["finding"], deferred["reason"]):
+    for part in (
+        "OWNER DECISION OPEN",
+        deferred["ownerDecision"],
+        deferred["finding"],
+        deferred["reason"],
+    ):
         assert part in prompt, part
 
     stale = {**first["state"], "contract": 4}
@@ -1517,9 +1535,7 @@ def test_deferred_entries_carry_the_open_owner_decision(tmp_path):
     adj = agent("adjudicator")
     assert "Every deferral is `{finding, reason, ownerDecision}`" in adj
     assert "A change whose cause depends on an open `ownerDecision` is not planned" in adj
-    inv3 = next(
-        ln for ln in SPEC.read_text(encoding="utf-8").splitlines() if ln.startswith("3. ")
-    )
+    inv3 = next(ln for ln in SPEC.read_text(encoding="utf-8").splitlines() if ln.startswith("3. "))
     assert "open owner decision" in inv3 and "graphGap" in inv3
 
 
@@ -1537,7 +1553,11 @@ def test_a_verdict_on_every_closure(tmp_path):
         "files": ["src/tile.css"],
         "patch": "/tmp/r1.patch",
     }
-    verdict = {"fix": "src/tile.css", "verdict": "revert", "reason": "it caused this round's finding"}
+    verdict = {
+        "fix": "src/tile.css",
+        "verdict": "revert",
+        "reason": "it caused this round's finding",
+    }
     first = _invoke(
         tmp_path,
         {**base, "state": _state(round=1, closures=[closure], shipped=True)},
@@ -1626,7 +1646,9 @@ def test_a_verdict_on_every_closure(tmp_path):
         },
     )
     assert ambiguous["result"]["status"] == "PLAN"
-    assert ambiguous["result"]["reverts"] == []  # two closures share the site - nothing synthesized
+    assert (
+        ambiguous["result"]["reverts"] == []
+    )  # two closures share the site - nothing synthesized
     assert any(
         "revert verdict" in line and "src/tile.css" in line and "2" in line
         for line in ambiguous["logs"]
@@ -1641,9 +1663,7 @@ def test_a_verdict_on_every_closure(tmp_path):
     adj = agent("adjudicator")
     assert "a fix that answered a finding the prior record refuted" in adj
     assert "every applied change in `fixVerdicts`" in adj
-    inv9 = next(
-        ln for ln in SPEC.read_text(encoding="utf-8").splitlines() if ln.startswith("9. ")
-    )
+    inv9 = next(ln for ln in SPEC.read_text(encoding="utf-8").splitlines() if ln.startswith("9. "))
     assert "keep, revert or refine verdict" in inv9 and "`fixVerdicts`" in inv9
 
 
@@ -1694,7 +1714,10 @@ def test_the_trajectory_window_counts_an_applied_delta(tmp_path):
     result = second["result"]
     assert result["status"] == "FANOUT_STOP"
     assert [r["appliedDelta"] for r in result["state"]["rulings"]] == [0, 1]
-    assert result["state"]["rulings"][1]["trajectoryReason"] == "the finding sits in the applied guard"
+    assert (
+        result["state"]["rulings"][1]["trajectoryReason"]
+        == "the finding sits in the applied guard"
+    )
     assert "one mechanism added" in _adjudication(second)
 
 
@@ -1708,7 +1731,9 @@ def test_the_graph_gap_is_named(tmp_path):
         tmp_path,
         {**base, "graph": "tmp/graph.json"},
         {
-            "discover": [{"findings": [_finding("the strip clips its arrow", "src/header.css", 10)]}],
+            "discover": [
+                {"findings": [_finding("the strip clips its arrow", "src/header.css", 10)]}
+            ],
             "adjudicate": [
                 {**_ruling(), "graphGap": "rendered geometry - the graph holds no CSS nodes"}
             ],
@@ -1728,7 +1753,9 @@ def test_the_graph_gap_is_named(tmp_path):
         tmp_path,
         base,
         {
-            "discover": [{"findings": [_finding("the strip clips its arrow", "src/header.css", 10)]}],
+            "discover": [
+                {"findings": [_finding("the strip clips its arrow", "src/header.css", 10)]}
+            ],
             "adjudicate": [{**_ruling(), "graphGap": "no instrument was supplied"}],
         },
     )
@@ -2076,3 +2103,75 @@ def test_a_ruling_connects_its_evidence():
     assert "highest reasoning effort" in inv3 and "`effort: 'max'`" in inv3
     freedom = next(ln for ln in spec.splitlines() if ln.startswith("- **Budget and scale**"))
     assert "`effort` per stage except the adjudicator's" in freedom
+
+
+CUSTOM_BRIEF = "an expert on schema migrations, locks and rollbacks"
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not on PATH")
+def test_a_custom_lens_with_no_brief_is_refused_before_any_spawn(tmp_path):
+    """ACC-REVIEW-297-CUSTOM-ASK: a `custom:` lens without a non-empty brief is
+    refused before any agent spawns, and the error names the lens and the brief."""
+    reply = {"discover": [{"findings": []}]}
+    base = {"target": "src", "bar": BAR, "lenses": ["custom:db-migration"]}
+    absent = _invoke(tmp_path, base, reply)
+    assert "error" in absent and "lens custom:db-migration has no brief" in absent["error"]
+    assert "args.customAdversaries.db-migration" in absent["error"]
+    assert absent["prompts"] == []
+    empty = _invoke(tmp_path, {**base, "customAdversaries": {"db-migration": ""}}, reply)
+    assert "error" in empty and "custom:db-migration has no brief" in empty["error"]
+    assert empty["prompts"] == []
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not on PATH")
+def test_a_custom_lens_with_a_brief_reaches_the_reviewer_as_custom(tmp_path):
+    """ACC-REVIEW-294-CUSTOM-LENS, ACC-REVIEW-296-CUSTOM-STATED: the caller's brief
+    reaches the reviewer under CUSTOM ADVERSARY BRIEF:, the prompt calls the lens a
+    CUSTOM adversary, and the spawn label reads discover:custom:<name>."""
+    out = _invoke(
+        tmp_path,
+        {
+            "target": "src",
+            "bar": BAR,
+            "lenses": ["custom:db-migration"],
+            "customAdversaries": {"db-migration": CUSTOM_BRIEF},
+        },
+        {"discover": [{"findings": []}]},
+    )
+    assert out["result"]["status"] == "SHIP"
+    assert out["labels"] == ["discover:custom:db-migration"]
+    reviewer = out["prompts"][0]
+    assert f"CUSTOM ADVERSARY BRIEF: {CUSTOM_BRIEF}" in reviewer
+    assert "CUSTOM adversary supplied by the caller, not a shipped lens" in reviewer
+
+
+def test_the_reviewer_agent_refines_a_custom_brief_and_stops_without_one():
+    """ACC-REVIEW-295-CUSTOM-REFINE, ACC-REVIEW-296-CUSTOM-STATED: the agent refines
+    the brief into the authoring contract, writes no file, states the prose line
+    under the verdict, stops on a missing or unusable brief, and scopes the
+    roster-stop rule to lenses without the custom prefix."""
+    body = agent("adversarial-reviewer")
+    assert "CUSTOM ADVERSARY BRIEF:" in body
+    assert "references/authoring-an-adversary.md" in body
+    assert "Write no file" in body
+    assert "CUSTOM ADVERSARY: <name> - refined from the caller's brief, not a shipped lens" in body
+    assert "names what is missing and STOP without reviewing" in body
+    assert "A lens without the `custom:` prefix that names no shipped adversary" in body
+
+
+def test_the_skill_and_command_state_the_custom_rules():
+    """ACC-REVIEW-294-CUSTOM-LENS, ACC-REVIEW-296-CUSTOM-STATED, ACC-REVIEW-297-CUSTOM-ASK:
+    the command and skill state beside-the-panel and the ask rule, and the skill also
+    states the custom name and brief and the stated-custom line."""
+    skill = (PLUGIN / "skills/adversarial-review/SKILL.md").read_text(encoding="utf-8")
+    command = (PLUGIN / "commands/adversarial-review.md").read_text(encoding="utf-8")
+    assert "in addition to the standard lens" in command
+    assert "question to the caller before spawning" in command
+    assert "custom:<name>" in skill and "args.customAdversaries" in skill
+    assert "in addition to the standard lens" in skill
+    assert "panel cap of 3" in skill
+    assert "refused before any spawn" in skill
+    assert (
+        "CUSTOM ADVERSARY: <name> - refined from the caller's brief, not a shipped lens" in skill
+    )
+    assert "question to the caller before spawning" in skill
