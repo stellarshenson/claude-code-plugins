@@ -2727,7 +2727,7 @@ def test_check_warns_when_an_open_item_is_blocked_by_a_still_open_one(defects: P
     assert close_with(defects, "DEF-LNCH-1", "fixed on 414") == 0
 
 
-def test_a_cross_file_blocker_resolves_only_when_the_directory_is_scanned(tmp_path: Path, capsys):
+def test_a_cross_file_blocker_resolves_when_one_file_is_checked(tmp_path: Path, capsys):
     docs = tmp_path / "docs"
     docs.mkdir()
     d, c = docs / "defects-app.md", docs / "acc-crit-app.md"
@@ -2741,8 +2741,9 @@ def test_a_cross_file_blocker_resolves_only_when_the_directory_is_scanned(tmp_pa
     capsys.readouterr()
     assert run("check", str(docs)) == 0
     capsys.readouterr()
-    assert run("check", str(c)) != 0
-    assert "not found in the scanned files" in capsys.readouterr().out
+    assert run("check", str(c)) == 0
+    out = capsys.readouterr().out
+    assert "ERROR" not in out and "not found in the scanned files" not in out
     run("list", str(docs), "--blocked")
     assert "ACC-AUTH-1" in capsys.readouterr().out
 
@@ -2813,7 +2814,7 @@ def test_check_errors_on_an_id_duplicated_across_files(tmp_path: Path, capsys):
     assert run("check", str(docs)) != 0
     out = capsys.readouterr().out
     assert re.search(rf"{b}:\d+: ERROR duplicate id DEF-LAD-1 \(first at {a}:\d+\)", out)
-    assert run("check", str(a)) == 0
+    assert run("check", str(a)) != 0
 
 
 def coded_defect_file(f: Path, ident: str, title: str) -> None:
@@ -5242,8 +5243,9 @@ def test_json_stdout_stays_pure_while_the_notices_go_to_stderr(defects: Path, ca
 def test_a_link_into_the_sibling_tracker_resolves_when_one_file_is_named(
     defects: Path, criteria: Path, capsys
 ):
-    """ACC-PMREL-278-CHECK-ALWAYS. `check FILE` alone reports the link into the sibling
-    as not found; the summary scans the directory. Without the change stderr is empty."""
+    """ACC-PMREL-278-CHECK-ALWAYS. `check FILE` scans the trackers beside it, so a
+    link into the sibling resolves; the list summary scans the directory too. Without
+    the change stderr is empty."""
     two_authors_two_defects(defects, capsys)
     add_criterion(criteria, "password policy")  # ACC-AUTH-1
     relate(defects, "DEF-LNCH-1", related="ACC-AUTH-1")
@@ -5254,6 +5256,22 @@ def test_a_link_into_the_sibling_tracker_resolves_when_one_file_is_named(
     assert err.count("not found in the scanned files") == 1 and "ACC-AUTH-99" in err
     assert "ACC-AUTH-1-TEST" not in err
     assert f"check: 1 error(s), 0 warning(s) - run pm-tools check {defects.parent}\n" in err
+
+
+def test_check_on_one_file_scans_the_sibling_trackers(defects: Path, criteria: Path, capsys):
+    """A named file is checked with the trackers beside it: a cross-file relation
+    resolves, and a dangling one still fails the check."""
+    add_defect(defects, "token race")
+    add_criterion(criteria, "password policy")
+    relate(defects, "DEF-LNCH-1", related="ACC-AUTH-1")
+    capsys.readouterr()
+    assert run("check", str(defects)) == 0
+    assert run("check", str(criteria)) == 0
+    add_defect(defects, "splash hang")
+    relate(defects, "DEF-LNCH-2", related="ACC-AUTH-99")
+    capsys.readouterr()
+    assert run("check", str(defects)) != 0
+    assert "ACC-AUTH-99" in capsys.readouterr().out
 
 
 def test_an_unreadable_sibling_tracker_adds_no_failure(defects: Path, capsys):

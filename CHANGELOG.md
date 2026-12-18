@@ -34,6 +34,7 @@ One synced version for the library and the seven plugins. Entries summarise; the
 
 ### Fixed
 
+- **project-management** - `pm-tools check FILE` now scans the tracker files beside FILE in the same directory, so cross-file `related`, `blocked-by` and override links resolve and a named file agrees with its directory; it had checked the named file alone and failed on every link into the sibling tracker
 - **devils-advocate** - `review-tools dossier` found no subcommands on Python 3.12: the help probe parsed argparse's invalid-choice error for quoted names, and 3.12.13 prints the list bare (`choose from run, fly`) where 3.11 and 3.13 quote it. The probe now reads both shapes; a test feeds it each one. CI's 3.12 matrix entry had been red since v1.7.15 on the two dossier tests
 - **repository** - the root README's showcase link points at `docs/showcase/`, where the v1.7.15 cleanup moved the directory; the link-checker job had failed on it since
 - **project-management** - `report` no longer mixes status with level on one SUMMARY row (DEF-PMGT-51). The grid is two grids, one per axis: status - `| Category | Open | Fixed | Rejected | Total |` (`Done` on criteria, `Worked on` after Open when an item is locked) - then the open items by level under `Open by severity` or `Open by importance`, ending in the Open count they sum to; the level grid is printed only when something is open. The seven header assertions in `tests/test_pm_tools*.py` follow the new shape; `--json` is unchanged

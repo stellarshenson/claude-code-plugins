@@ -23,10 +23,10 @@ and so does `reopen` on a criterion, while on a closed defect `reopen` mints the
 regression instead and the closure keeps its proof. check
 fails on a relation to an id that is not in the scanned files, on a blocked-by or
 override cycle and on an override written on one item only, and warns when an open
-item is blocked by one that is closed or rejected, or is overridden; scan the
-directory, not one file, so cross-file links resolve. It also warns on a base id
-written on an item's line or a sub-line other than log: and attachment:, naming the
-full id to write: `DEF-LNCH-3 has no code; write DEF-LNCH-3-PARSER`.
+item is blocked by one that is closed or rejected, or is overridden; a named file is
+checked with the trackers beside it, so cross-file links resolve. It also warns on a
+base id written on an item's line or a sub-line other than log: and attachment:,
+naming the full id to write: `DEF-LNCH-3 has no code; write DEF-LNCH-3-PARSER`.
 
 Every command reads the trackers beside the file it names, or in the directory it
 names. Before it runs, it prints one line per expired lock in them (the lock line is
@@ -4985,6 +4985,8 @@ def dispatch(a, sub, queries):
             if not IDREF.fullmatch(rid):
                 raise SystemExit(f"--id takes an id like DEF-LNCH-3, got {a.id!r}")
             return cmd_refs(files, rid, a.json)
+        if a.cmd == "check":
+            files = sorted({f for path in files for f in siblings(path)})
         return cmd_check(files, a.strict)
 
     gate_writeups(sub.choices[a.cmd], a)
