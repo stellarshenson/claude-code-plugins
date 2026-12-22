@@ -25,7 +25,7 @@ Reaching for `Edit` on `JOURNAL.md` without first invoking `/journal:update` →
 
 New entry → APPENDED at end of file. New numbers above old numbers = monotonicity break = process bug. Re-read last entry, append after its full body.
 
-**Pre-flight install (MANDATORY, no asking, every plugin CLI)** → before invoking any `stellars-claude-code-plugins` CLI (`journal-tools`, `orchestrate`, `svg-infographics`, `render-png`, `document-processing`), always run:
+**Pre-flight install (MANDATORY, no asking, every plugin CLI)** → before invoking any `stellars-claude-code-plugins` CLI (`svg-infographics`, `journal-tools`, `hypothesis-tools`, `pm-tools`, `render-png`, `document-processing`, `review-tools`), always run:
 
 ```bash
 python3 -m pip install --user --upgrade stellars-claude-code-plugins 2>&1 | tail -1
@@ -45,10 +45,10 @@ Same rule for `/release-plugin` step 5 - invokes `/journal:update`. Never inline
 
 ## Project context
 
-This repo is the `stellars-claude-code-plugins` marketplace - a multi-plugin distribution that publishes both a PyPI Python package (deterministic CLIs in `src/stellars_claude_code_plugins/`) and seven Claude Code plugins under `plugins/` (`autobuild`, `datascience`, `devils-advocate`, `document-processing`, `journal`, `project-management`, `svg-infographics`). The library and all plugins share ONE synced version. The library leads: `pyproject.toml` `version` is the source of truth, and the 22 plugin strings (seven `plugin.json` + seven `kimi.plugin.json` + `marketplace.json` metadata + 7 entries) are set to match it.
+This repo is the `stellars-claude-code-plugins` marketplace - a multi-plugin distribution that publishes both a PyPI Python package (deterministic CLIs in `src/stellars_claude_code_plugins/`) and six Claude Code plugins under `plugins/` (`datascience`, `devils-advocate`, `document-processing`, `journal`, `project-management`, `svg-infographics`). The library and all plugins share ONE synced version. The library leads: `pyproject.toml` `version` is the source of truth, and the 32 plugin strings (six `.claude-plugin/plugin.json` + six `.codex-plugin/plugin.json` + six `kimi.plugin.json` + one top-level version and six entries in each of `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`) are set to match it.
 
-When releasing, follow `/release-plugin` exactly: lint+format → tests → `make publish` (library leads - bumps `pyproject.toml` PATCH + uploads to PyPI; that number is `vN`) → sync the 22 plugin strings to `vN`, derived from the tree by grepping the previous version rather than hand-counted (NEVER publish the library by hand with `uv build`/`twine` - always `make publish`) → `/journal:update` → commit specific files (never `git add -A`) → push. The PyPI/library version and the plugin version are the same number. Do NOT run `/increment-plugin-version` during release (it bumps only the plugin strings, leaving the library behind).
+When releasing, follow `/release-plugin` exactly: lint+format → tests → `make publish` (library leads - bumps `pyproject.toml` PATCH + uploads to PyPI; that number is `vN`) → sync the 32 plugin strings to `vN`, derived from the tree by grepping the previous version rather than hand-counted (NEVER publish the library by hand with `uv build`/`twine` - always `make publish`) → `/journal:update` → commit specific files (never `git add -A`) → push. The PyPI/library version and the plugin version are the same number. Do NOT run `/increment-plugin-version` during release (it bumps only the plugin strings, leaving the library behind).
 
 ## Testing code that spawns `claude -p`
 
-CI cannot run the `claude` binary. Subprocess spawn tests (standardize ACP loop, autobuild gatekeeper/readback gates) replay real recorded responses through a cassette layer at `tests/cassettes/claude_p/<hash>.json`. Re-record via `uv run python tests/record_claude_cassettes.py` (manual, requires `claude` on PATH). Full contract + scenarios in `docs/testing_claude_cassettes.md`. Default replay mode raises on missing cassettes - never silently fall back.
+CI cannot run the `claude` binary. Subprocess spawn tests (standardize ACP loop, toolchain-gate comprehension pair) replay real recorded responses through a cassette layer at `tests/cassettes/claude_p/<hash>.json`. Re-record via `uv run python tests/record_claude_cassettes.py` (manual, requires `claude` on PATH). Full contract + scenarios in `docs/testing_claude_cassettes.md`. Default replay mode raises on missing cassettes - never silently fall back.

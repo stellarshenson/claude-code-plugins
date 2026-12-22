@@ -1,5 +1,5 @@
 ---
-description: Fix issues in SVG infographics. Argument describes what to fix (layout / style / contrast / connectors / all). Dispatches the svg-infographics umbrella skill - an in-session fork by default. Triggers - "fix svg", "fix layout", "fix style", "fix contrast", "fix connectors", "fix infographic".
+description: Use when an existing SVG has something wrong that has to be repaired in the file - text runs out of its box or over a line, an arrow hits a card or ends in empty space, uneven spacing, text too pale or unreadable in dark mode, or a checker printed HARD or SOFT findings ("fix svg", "fix layout", "fix contrast", "fix connectors"). To only learn what is wrong use svg-infographics:validate, to make a correct graphic richer svg-infographics:beautify, for a new one svg-infographics:create.
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, Agent, AskUserQuestion, Skill, TaskCreate, TaskUpdate]
 argument-hint: "SVG file path + optional intent (e.g. 'docs/fig.svg overlaps' or 'docs/*.svg style')"
 ---

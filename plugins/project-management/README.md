@@ -6,9 +6,11 @@ Everything stays in the repository and the agent does the editing. Ids survive a
 
 ## Installation
 
+Run in a terminal, then restart Claude Code or run `/reload-plugins`:
+
 ```bash
-/plugin marketplace add https://github.com/stellarshenson/claude-code-plugins.git
-/plugin install project-management@stellarshenson-marketplace
+claude plugin marketplace add https://github.com/stellarshenson/claude-code-plugins.git
+claude plugin install project-management@stellarshenson-marketplace
 ```
 
 The `pm-tools` CLI ships as part of the shared Python package:
@@ -34,7 +36,7 @@ All five carry the toolchain gate and refuse to run against a mismatched CLI.
 
 | Skill | Triggers when |
 |-------|--------------|
-| `project-management` | Any of the phrases above, plus "bug tracker", "issue tracker", "document the dataset of defects", "what is still open" - carries the id scheme, the line format, the three states, authoring, relations and the CLI surface |
+| `project-management` | Tracker repairs and changes across items - a git conflict or two items with one id, an id to rename, items to link, block, override or lock, a category note, a new author handle, a refused hand edit - and questions about what the ids and boxes mean; the phrases above go to the same-named skills of the commands - carries the id scheme, the line format, the three states, authoring, relations and the CLI surface |
 
 ## Philosophy
 
@@ -193,10 +195,12 @@ A question the report does not answer is still a computed table. `list` prints o
 
 ## Documentation
 
-- `skills/project-management/SKILL.md` - ids, line format, three states, authoring, relations, the CLI surface
+- `skills/project-management/SKILL.md` - ids, line format, wording, three states, authoring, the lock, the CLI surface
 - `skills/project-management/references/acceptance-criteria.md` - writing criteria, the test hint, the API section, the regime matrix
 - `skills/project-management/references/defect-tracking.md` - writing defects, the triage rubric, the repro line, details documents
 - `skills/project-management/references/reports.md` - section shapes, filter semantics, `--detail`
 - `skills/project-management/references/upgrade.md` - migrating a legacy document
+- `skills/project-management/references/relations.md` - links, overrides, cycles
+- `skills/project-management/references/categories.md` - category notes, renaming a category code
 - `skills/project-management/references/conflicts.md` - resolving a merge on a shared file
 - `references/papers/` - digests of the six papers cited in Philosophy

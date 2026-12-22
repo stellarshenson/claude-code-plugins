@@ -777,7 +777,7 @@ review-tools CLI, graphify wiring in the devils-advocate reviewer and the measur
   - log: 2026-08-29T15:57:37Z @kj closed
   - log: 2026-10-18T15:14:44Z @kj coded PROMPT-DATA
   - log: 2026-10-19T14:47:54Z @kj related ACC-REVIEW-72-INSTRUMENTS removed, line read "ACC-REVIEW-72" - recode: base-id link rewritten to the full coded id ACC-REVIEW-72-INSTRUMENTS
-- [x] `ACC-REVIEW-63-SKILL-SIZE` **SKILL.md as a lightweight guide under 2200 words** - MEDIUM; The manual rounds protocol and Remedy discipline move to references/; capitalised MUST/NEVER emphasis is dropped where the sentence already states the rule; the toolchain-gate section stays byte-identical; every moved section is pointed to from where it stood; SKILL.md body is under 2200 words
+- [x] `ACC-REVIEW-63-SKILL-SIZE` **SKILL.md as a lightweight guide under 2200 words** - MEDIUM; manual rounds protocol and remedy discipline live in references/; emphasis in capitals goes where the sentence states the rule; toolchain gate section byte-identical; a moved section is pointed to where the body does not state its rules; SKILL.md body under 2200 words
   - evidence: verified 2026-08-29 after wf_182b59db-622; suite 1051 passed, ruff clean; SKILL.md 3793 -> 2196 words, manual rounds and remedy discipline moved to references/manual-rounds.md and references/remedy-discipline.md with pointers at their former positions, toolchain gate byte-identical
   - test: wc -w on SKILL.md; test_toolchain_gate pin unchanged; references exist at the pointed paths
   - test-tags: UNIT, MANUAL
@@ -786,6 +786,7 @@ review-tools CLI, graphify wiring in the devils-advocate reviewer and the measur
   - log: 2026-08-29T12:53:08Z @kj the same verifier confirmed invariant 7 (full history on every return) had no guardrail at HEAD either; added test_full_history_on_every_return, a pre-existing gap not caused by this change
   - log: 2026-08-29T15:49:14Z @kj CORRECTION to this item's own record. The 2026-08-29T12:53 log line claimed test_full_history_on_every_return was added; it never existed, so invariant 7 was unguarded while the record said otherwise. The test is now written, and writing it found the gap it was meant to have closed: closures was absent from four of five returns and ADJUDICATOR_DIED - the killed-loop case invariant 7 names - carried neither deferred nor refuted; the script now returns all four on every exit. Also correcting the word count: the recorded 2196 reproduces under no measure and traces to a stale trailer comment in the file. Measured on the committed file: body after frontmatter 2096-2107 words (under the 2200 bar, criterion still MET), whole file including frontmatter 2259
   - log: 2026-10-18T15:14:44Z @kj coded SKILL-SIZE
+  - log: 2026-12-20T16:30:10Z @kj amended text "The manual rounds protocol and Remedy discipline move to references/; capitalised MUST/NEVER emphasis is dropped where the sentence already states the rule; the toolchain-gate section stays byte-identical; every moved section is pointed to from where it stood; SKILL.md body is under 2200 words" -> "manual rounds protocol and remedy discipline live in references/; emphasis in capitals goes where the sentence states the rule; toolchain gate section byte-identical; a moved section is pointed to where the body does not state its rules; SKILL.md body under 2200 words"; reason: 0 of 10 test answers opened references/remedy-discipline.md from its pointer; the rules for declining a finding now stand in SKILL.md and 10 of 10 follow them
 - [x] `ACC-REVIEW-72-INSTRUMENTS` **Instruments are named as examples, never prescribed - the agent chooses** - HIGH; No tool, command or vendor name is a required literal anywhere the loop binds behaviour. The script passes an instrument as DATA (what exists, where, what it is good for); the agent files state the OUTCOME the agent must reach (know the callers, dependents and shared causes before bounding a change; price the radius from evidence, not inference) and name graphify, grep or an LSP as instruments that have worked, with the explicit licence to use another, to skip one that errors or looks stale, and to say so in a line. Guardrail tests pin that an instrument is threaded and that the outcome is stated - never that a particular command string is present. Rationale: a hardcoded approach overfits to the problem class it was written for and misclassifies the rest (no free lunch), and any single tool drifts on its own timeline
   - evidence: test_instrument_threaded_as_data_never_prescribed asserts the threading (args.graph, graphBlock, the caller's path, INSTRUMENT AVAILABLE, 'as your method sees fit') and the outcome ('whatever instrument answers fastest', 'blast radius'), and asserts the ABSENCE of 'graphify ' and of a hardcoded index path in both agent files - it fails if anyone re-pins an API; grep confirms no command surface left in the plugin; 18 guardrail tests, full suite 1057 passed, ruff clean
   - test: test_adversarial_workflow_script.py asserts the instrument-as-data threading and the blast-radius outcome, and asserts no vendor command literal is required; grep the agent files for a hardcoded default graph path
@@ -1157,7 +1158,7 @@ work-in-progress soft locks on acceptance criteria and defects
 
 every plugin command procedure is also reachable as a callable skill, so an agent can invoke what a human can type
 
-- [x] `ACC-SKILLC-77-PARITY` **Parity: every command has a same-named skill** - HIGH; each of the 42 plugin commands has a skills/<name>/SKILL.md beside it that owns its procedure; the Skill tool resolves the shared name to the command, so the command points at the file (ACC-SKILLC-78-ROUTING)
+- [x] `ACC-SKILLC-77-PARITY` **Parity: every command has a same-named skill** - HIGH; each plugin command has a skills/<name>/SKILL.md beside it that owns its procedure; the Skill tool resolves the shared name to the command, so the command points at the file (ACC-SKILLC-78-ROUTING)
   - evidence: tests/test_command_skill_parity.py 128 passed over 42 commands; suite 1444 passed, 2 skipped (2026-09-26)
   - test: tests/test_command_skill_parity.py::test_command_has_a_same_named_skill, parametrized over every commands/*.md
   - test-tags: UNIT
@@ -1167,6 +1168,7 @@ every plugin command procedure is also reachable as a callable skill, so an agen
   - log: 2026-09-26T20:13:42Z @kj edited evidence "tests/test_command_skill_parity.py 127 tests pass; suite 1185 passed 1 skipped; guardrail proven non-vacuous by removing plugins/journal/skills/update and observing the failure" -> "tests/test_command_skill_parity.py 128 passed over 42 commands; suite 1444 passed, 2 skipped (2026-09-26)"
   - log: 2026-10-18T15:14:44Z @kj coded PARITY
   - log: 2026-11-07T16:44:16Z @kj amended text "each of the 42 plugin commands has a skills/<name>/SKILL.md beside it that owns its procedure; the Skill tool resolves the shared name to the command, so the command points at the file (ACC-SKILLC-78)" -> "each of the 42 plugin commands has a skills/<name>/SKILL.md beside it that owns its procedure; the Skill tool resolves the shared name to the command, so the command points at the file (ACC-SKILLC-78-ROUTING)"
+  - log: 2026-12-20T10:49:44Z @kj amended text "each of the 42 plugin commands has a skills/<name>/SKILL.md beside it that owns its procedure; the Skill tool resolves the shared name to the command, so the command points at the file (ACC-SKILLC-78-ROUTING)" -> "each plugin command has a skills/<name>/SKILL.md beside it that owns its procedure; the Skill tool resolves the shared name to the command, so the command points at the file (ACC-SKILLC-78-ROUTING)"
 - [x] `ACC-SKILLC-78-ROUTING` **Skill owns the procedure, the command routes into it** - HIGH; a converted command's body moved into its skill byte-for-byte, and the command names its skill's file, 'this plugin's skill file skills/<name>/SKILL.md', never the plugin:name it shares with the command (DEF-SKILLC-76-SKILL-ROUTE), so one procedure exists rather than two that drift
   - evidence: test_command_points_at_its_skill passes on all 42; break test: journal:update restored to 'Invoke the journal:update skill' in a scratch copy fails it (1 failed, 127 passed); suite 1444 passed
   - test: tests/test_command_skill_parity.py::test_command_points_at_its_skill requires the file wording and refuses a pointer by the shared name, over every commands/*.md
@@ -1187,6 +1189,98 @@ every plugin command procedure is also reachable as a callable skill, so an agen
   - log: 2026-08-29T15:28:07Z @kj closed
   - log: 2026-08-29T15:49:14Z @kj CORRECTION: the evidence line was copied from the two criteria above and does not bear on this one - deleting a skill directory exercises the parity test, not the frontmatter strip. Real evidence: the strip changes the classification of exactly 6 files, all routers whose bodies run no CLI and which name a toolkit binary only in their menu description; no file whose body drives a CLI changed classification. Gate deletion is still caught by test_shipped_gate_still_carries_its_normative_lines, wording drift by test_every_gate_ships_the_version_ordered_comparison
   - log: 2026-10-18T15:14:44Z @kj coded GATES
+- [x] `ACC-SKILLC-298-WHEN` **Description says when, not what** - HIGH; every plugin skill description starts with "Use when", names triggers only, gives no workflow step, third person, 500 characters at most
+  - evidence: tests/test_command_skill_parity.py::test_skill_description_says_only_when_to_use_it passes for all 46 skills; bench/final/VERIFY.json check 4: a reader found triggers and neighbour skills only, third person, at most 500 characters
+  - test: unit test over every plugins/*/skills/*/SKILL.md; a reader checks for workflow text
+  - test-tags: UNIT, MANUAL
+  - log: 2026-12-20T09:40:41Z @kj added
+  - log: 2026-12-22T12:08:16Z @kj closed
+- [x] `ACC-SKILLC-299-SAME-TEXT` **Command and skill share one description** - HIGH; a command with a same-named skill carries that skill's description word for word; the agent listing shows the command's text
+  - evidence: tests/test_command_skill_parity.py 247 passed, test_command_carries_the_description_of_its_skill included
+  - test: unit test compares each command description with its skill's
+  - test-tags: UNIT
+  - log: 2026-12-20T09:40:41Z @kj added
+  - log: 2026-12-22T12:08:17Z @kj closed
+- [x] `ACC-SKILLC-300-SCENARIO` **Every skill passes a scenario** - HIGH; each skill's checks with its final text are not worse than with its old text, and each check below 4 of 5 is listed in the benchmark result
+  - evidence: bench/RESULT.md: no row has Checks new below Checks old (46 rows); its remeasure note lists the one check below 4 of 5, svg-infographics/create s2 c5 1/5; ACC-SKILLC-320-QUALITY holds
+  - test: read the recorded cells under tmp/workflows/writing-skills
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:40:41Z @kj added
+  - log: 2026-12-20T09:46:32Z @kj amended text "each of the 54 skills has a scenario run 3 times without the skill and 3 times with it; the run with the final text passes every check" -> "each plugin skill has a scenario run 3 times without the skill and 3 times with it; the run with the final text passes every check"
+  - log: 2026-12-22T15:48:33Z @kj amended text "each plugin skill has a scenario run 3 times without the skill and 3 times with it; the run with the final text passes every check" -> "HIGH; each skill's checks with its final text are not worse than with its old text, and each check below 4 of 5 is listed in the benchmark result"
+  - log: 2026-12-22T15:48:33Z @kj owner chose one remeasure on 2026-12-22, then the total bar: svg-infographics/create s2 c5 1/5 (old text 4/5)
+  - log: 2026-12-22T15:48:33Z @kj closed
+  - log: 2026-12-22T15:48:38Z @kj edited evidence "bench/RESULT.md: no row has Checks new below Checks old (46 rows); its remeasure note lists the one check below 4 of 5, svg-infographics/create s2 c5 1/5; ACC-SKILLC-320 holds" -> "bench/RESULT.md: no row has Checks new below Checks old (46 rows); its remeasure note lists the one check below 4 of 5, svg-infographics/create s2 c5 1/5; ACC-SKILLC-320-QUALITY holds"
+- [x] `ACC-SKILLC-301-NO-FAILURE` **Edge: no failure, no rule change** - MEDIUM; a skill whose scenario already passes with its old text gets no new rule; its description and the place of its text may change, false statements are corrected, and text is removed only with a recorded reason
+  - evidence: red/: 11 skills WORKS; green/*.json of each lists no new_guidance; their changes are the description, moved text, removals with a recorded reason and corrected false statements
+  - test: compare the diff of each such skill with its recorded baseline
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:40:42Z @kj added
+  - log: 2026-12-22T12:08:17Z @kj closed
+  - log: 2026-12-22T15:25:41Z @kj amended text "a skill whose scenario already passes with its old text gets no new rule; only its description and the place of its text change" -> "MEDIUM; a skill whose scenario already passes with its old text gets no new rule; its description and the place of its text may change, false statements are corrected, and text is removed only with a recorded reason"
+  - log: 2026-12-22T15:25:42Z @kj owner amended on 2026-12-22: 11 skills that passed had false statements corrected and removals recorded
+- [x] `ACC-SKILLC-302-ROUTE` **Routing not worse in total** - HIGH; over all recorded requests and on the full listing, the new descriptions send at least as many answers to the right skill as the old ones; each request that routes worse is listed in the benchmark result
+  - evidence: bench/RESULT.md Routing: eight listings new 5705 against old 5434 of 6080, full listing 716 against 679 of 760; the 16 requests that route worse are listed; recount in bench/final/VERIFY.json check 2
+  - test: run the recorded requests against the old and the new listing
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:40:42Z @kj added
+  - log: 2026-12-21T21:21:42Z @kj amended title "Requests still reach their skill" -> "Routing not worse in total"; text "a request that reached its skill under the old descriptions reaches it under the new ones" -> "HIGH; over all recorded requests and on the full listing, the new descriptions send at least as many answers to the right skill as the old ones; each request that routes worse is listed in the benchmark result"
+  - log: 2026-12-21T21:21:42Z @kj owner chose the total bar on 2026-12-21: 3 runs, about 20 description sets, none without a per-request loss on Haiku
+  - log: 2026-12-22T12:08:18Z @kj closed
+  - log: 2026-12-22T17:59:54Z @kj real install with 9 other plugins, claude -p on Haiku, 152 requests x 3: new 384/456 against old 234/456, 0 requests worse; listing over the 30000-char budget (old 30942, new 40238), 8 of our skills shown by name only; tmp/workflows/writing-skills/bench/listing/RESULT.md
+- [x] `ACC-SKILLC-303-SPLIT` **Body holds what every run needs** - MEDIUM; in a SKILL.md over 500 words, text only one branch needs sits in references/, and the body says when to read that file
+  - evidence: project-management SKILL.md line 40 says when to read references/mechanism-and-root-cause.md, which holds the section; test_the_override_rule_is_documented_where_the_agent_reads_it passes, fails without the heading
+  - test: read each SKILL.md over 500 words
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:40:42Z @kj added
+  - log: 2026-12-22T15:28:05Z @kj closed
+- [x] `ACC-SKILLC-304-LOSSLESS` **Edge: no rule lost in a move** - HIGH; every rule, flag, path and number of the old SKILL.md is in the new one or in its references/, or its removal has a recorded reason
+  - evidence: grounding references/source-formats.md line 24 has 'at least 100 characters' (ocr.py GOOD_CHAR_MIN), tuning.md line 28 calibration.prior, line 25 soft labels; mechanism-and-root-cause.md line 15 restores 'One discipline each'
+  - test: compare old and new text per skill
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:40:42Z @kj added
+  - log: 2026-12-22T15:28:06Z @kj closed
+- [x] `ACC-SKILLC-305-NAMES` **Edge: skill names stay** - HIGH; no skill or command is renamed, except the five devils-advocate skills replaced by improve-artefact; a name is the address users and other plugins call
+  - evidence: skill and command paths against HEAD (release 1.8.34, no plugin change since): only the five devils-advocate skills and four commands differ, replaced by improve-artefact; every frontmatter name equals its folder and its HEAD name
+  - related: ACC-DEVIL-309-ONE-SKILL - the exception
+  - test: compare the skill and command paths with v1.8.34
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:40:42Z @kj added
+  - log: 2026-12-20T09:46:32Z @kj amended text "no skill or command is renamed; a name is the address users and other plugins call" -> "no skill or command is renamed, except the five devils-advocate skills replaced by improve-artefact; a name is the address users and other plugins call"
+  - log: 2026-12-22T12:08:18Z @kj closed
+- [x] `ACC-SKILLC-320-QUALITY` **Haiku benchmark: answers not worse** - HIGH; on Haiku, 5 answers per scenario, graded without knowing which text produced them: the new text meets at least as many checks as the old text
+  - evidence: bench/RESULT.md: Checks new not below Checks old in any of 46 rows (bench/final/VERIFY.json check 3); hypothesis body changed later: hypothesis-telemetry/CUT.json regression 17 of 17 prior checks at 4/5 or better
+  - test: read the grading table in tmp/workflows/writing-skills/bench
+  - test-tags: MANUAL
+  - log: 2026-12-20T10:49:42Z @kj added
+  - log: 2026-12-22T12:08:19Z @kj closed
+- [x] `ACC-SKILLC-321-TRIGGER` **Haiku benchmark: triggering not worse in total** - HIGH; 20 requests per skill, 3 runs each on Haiku: over all skills with an old text, the new descriptions' summed held-out score is not below the old ones'; each skill below its old score is listed in the benchmark result
+  - evidence: bench/RESULT.md trigger rule: over the 45 skills with an old text new 329/464 against old 264/440; journal/create, the one skill below (31/40 against 33/40), is listed; bench/sum/VERIFY.json PASS
+  - test: compare the old and new scores in bench/trigger
+  - test-tags: MANUAL
+  - log: 2026-12-20T10:49:42Z @kj added
+  - log: 2026-12-22T10:20:38Z @kj amended title "Haiku benchmark: triggering not worse" -> "Haiku benchmark: triggering not worse in total"; text "20 requests per skill, 3 runs each on Haiku: the new description's held-out score is not below the old one's" -> "HIGH; 20 requests per skill, 3 runs each on Haiku: over all skills with an old text, the new descriptions' summed held-out score is not below the old ones'; each skill below its old score is listed in the benchmark result"
+  - log: 2026-12-22T10:20:39Z @kj owner chose the total bar on 2026-12-22: new 329/464 against old 264/440 over 45 skills; journal/create 31/40 against 33/40 over 5 runs per text
+  - log: 2026-12-22T12:08:19Z @kj closed
+  - log: 2026-12-22T12:15:24Z @kj edited evidence "bench/RESULT.md trigger rule: over the 45 skills with an old text new 325/456 against old 264/440; journal/create, the one skill below (31/40 against 33/40), is listed; bench/sum/VERIFY.json PASS" -> "bench/RESULT.md trigger rule: over the 45 skills with an old text new 329/464 against old 264/440; journal/create, the one skill below (31/40 against 33/40), is listed; bench/sum/VERIFY.json PASS"
+- [x] `ACC-SKILLC-322-LOOP-FORM` **Edge: loop proposes a description** - MEDIUM; a description the trigger loop proposes is taken only when its held-out score is higher and it meets ACC-SKILLC-298-WHEN
+  - evidence: bench/final/VERIFY.json check 3: none of the 46 tree descriptions is a loop-proposed text (175 result files); bench/sum/VERIFY.json check 5: no description changed since
+  - test: compare each taken description with the loop's results file
+  - test-tags: MANUAL
+  - log: 2026-12-20T10:49:42Z @kj added
+  - log: 2026-12-22T12:08:20Z @kj closed
+- [x] `ACC-SKILLC-323-CERTIFICATE` **Result stands in the skill** - MEDIUM; the last line of every updated SKILL.md is its improvement certificate with the measured Haiku scores
+  - evidence: all 46 SKILL.md end in an improvement certificate line (tail -1); bench/sum/VERIFY.json check 4: 45 equal RESULT.md Checks new and Trigger new; hypothesis ends in its cut line with CUT.json 12/24
+  - test: grep the last line of each SKILL.md and compare its numbers with bench/
+  - test-tags: MANUAL
+  - log: 2026-12-20T10:49:43Z @kj added
+  - log: 2026-12-22T12:08:20Z @kj closed
+- [x] `ACC-SKILLC-324-CERT-KEEP` **Edge: earlier certificates stay** - MEDIUM; every certificate line a SKILL.md had before the update is still in it, unchanged
+  - evidence: the 5 certificate lines of baseline/plugins stand unchanged and in order in the current SKILL.md files (script over baseline/plugins); bench/sum/VERIFY.json check 4
+  - test: compare the certificate lines with those in baseline/plugins
+  - test-tags: MANUAL
+  - log: 2026-12-20T10:49:43Z @kj added
+  - log: 2026-12-22T12:08:21Z @kj closed
 
 ## pm-tools mechanism and root-cause `PMWHY`
 
@@ -2345,4 +2439,268 @@ journal parser, standardize, sort and archive
   - test-tags: UNIT, FUNCTIONAL
   - log: 2026-10-24T16:57:30Z @kj added
   - log: 2026-10-24T17:12:05Z @kj closed
+
+## Repository and plugin READMEs `README`
+
+Install commands and plugin descriptions in the root README and the seven plugin READMEs
+
+- log: 2026-12-20T09:40:51Z @kj category created
+
+- [x] `ACC-README-306-INSTALL` **Install commands work as printed** - HIGH; every install command in the root README and the plugin READMEs runs in a terminal and exits 0 in an empty Claude Code config
+  - evidence: Claude Code 2.1.353, empty config: marketplace add by URL, shorthand and path, all seven installs and the one-step install exit 0
+  - test: run each printed command with CLAUDE_CONFIG_DIR set to an empty directory
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:40:51Z @kj added
+  - log: 2026-12-20T09:40:52Z @kj closed
+- [x] `ACC-README-307-DEVIL-LEAD` **devils-advocate leads with adversarial review** - MEDIUM; root README and plugin README name adversarial review first; document scoring has its own later section
+  - evidence: independent verifiers PASS: devils-advocate-readme and devils-advocate-readme-dedup verify.json; 1811 tests passed
+  - test: read both READMEs
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:40:52Z @kj added
+  - log: 2026-12-20T09:40:53Z @kj closed
+- [x] `ACC-README-308-DESCRIBE` **Plugin descriptions match the plugins** - MEDIUM; each plugin row and section opener in the root README names only commands and features that plugin ships
+  - evidence: independent verifier PASS after two false claims were corrected: plugin-descriptions verify-fix.json
+  - test: compare each claim with the plugin's skills and README
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:40:52Z @kj added
+  - log: 2026-12-20T09:40:53Z @kj closed
+- [x] `ACC-README-325-CHANGED` **READMEs match the changed skills** - HIGH; the root README and every plugin README name only skills, commands, files and behaviour the changed plugins ship
+  - evidence: artefacts-VERIFY-2.json checks 1 and 5: every plugin:name, slash form and path in README.md and the six plugin READMEs resolves to a shipped file; the improve-artefact text names only steps the skill has
+  - test: compare each claim with the plugin's files
+  - test-tags: MANUAL
+  - log: 2026-12-20T10:49:43Z @kj added
+  - log: 2026-12-20T11:37:36Z @kj amended text "the root README and the seven plugin READMEs name only skills, commands, files and behaviour the changed plugins ship" -> "the root README and every plugin README name only skills, commands, files and behaviour the changed plugins ship"
+  - log: 2026-12-22T12:08:21Z @kj closed
+- [x] `ACC-README-326-MANIFEST` **Manifest descriptions match the plugins** - MEDIUM; the marketplace files and plugin manifests describe what each plugin ships; devils-advocate names adversarial review first
+  - evidence: artefacts-VERIFY-2.json check 2: the devils-advocate manifests and marketplace entry lead with adversarial-review, then improve-artefact; .agents and kimi marketplaces list the six plugins
+  - test: compare each description with the plugin's skills
+  - test-tags: MANUAL
+  - log: 2026-12-20T10:49:43Z @kj added
+  - log: 2026-12-22T12:08:22Z @kj closed
+- [x] `ACC-README-327-DOCS` **Docs and diagrams name existing skills** - MEDIUM; files under docs/ and .resources/ name only skills and commands that exist; journal, changelog and trackers are exempt
+  - evidence: artefacts-VERIFY-2.json check 1: the plugin:name references in docs/ and .resources/svg resolve to an existing skill, command or agent; grep finds no removed devils-advocate name there
+  - test: grep every plugin:name and compare with the plugin folders
+  - test-tags: MANUAL
+  - log: 2026-12-20T10:49:44Z @kj added
+  - log: 2026-12-22T12:08:22Z @kj closed
+- [x] `ACC-README-328-ARTICLES` **Edge: install commands in the articles** - MEDIUM; the two docs/medium articles print the install commands of the root README
+  - evidence: grep: README.md lines 19-23, docs/medium article_02 lines 34-35 and article_03 lines 52-53 carry the same marketplace add and plugin install commands; artefacts-VERIFY-2.json check 3
+  - test: grep marketplace add and plugin install in docs/medium
+  - test-tags: MANUAL
+  - log: 2026-12-20T10:49:44Z @kj added
+  - log: 2026-12-22T12:08:23Z @kj closed
+- [x] `ACC-README-329-CHANGELOG` **Changelog names the replacement** - MEDIUM; the Unreleased section names the five removed devils-advocate skills and improve-artefact as the one to call
+  - evidence: CHANGELOG.md Unreleased line 35: run, setup, evaluate, iterate and improve are gone, call /devils-advocate:improve-artefact; artefacts-VERIFY-2.json check 4
+  - test: read the Unreleased section of CHANGELOG.md
+  - test-tags: MANUAL
+  - log: 2026-12-20T10:49:44Z @kj added
+  - log: 2026-12-22T12:08:23Z @kj closed
+- [x] `ACC-README-338-DIAGRAMS` **Diagrams match the plugins** - HIGH; each diagram under .resources/svg shows only plugins, commands, steps and counts that ship, with no text outside its box; a diagram no page shows is removed
+  - evidence: artefacts-VERIFY-2.json check 6: six diagrams rendered light and dark, no text outside its box, labels match the plugins; README.md shows all six; 02_autobuild_phases.svg removed
+  - test: compare each diagram with the plugin, render in light and dark
+  - test-tags: MANUAL
+  - log: 2026-12-20T11:37:35Z @kj added
+  - log: 2026-12-22T12:08:24Z @kj closed
+
+## devils-advocate artefact improvement `DEVIL`
+
+One skill that improves an artefact against its toughest reader, from setup to the last score; people complained about four separate actions
+
+- log: 2026-12-20T09:46:30Z @kj category created
+
+- [x] `ACC-DEVIL-309-ONE-SKILL` **One skill instead of five** - CRITICAL; /devils-advocate:improve-artefact holds the whole workflow; run, setup, evaluate, iterate and improve no longer exist as skills or commands
+  - evidence: plugins/devils-advocate holds skills adversarial-review and improve-artefact and the two same-named commands only; test_no_file_names_a_skill_merged_into_improve_artefact passes
+  - test: list plugins/devils-advocate/skills and commands
+  - test-tags: UNIT
+  - log: 2026-12-20T09:46:30Z @kj added
+  - log: 2026-12-22T12:08:25Z @kj closed
+- [x] `ACC-DEVIL-310-START-SETUP` **Starts with setup for this artefact** - CRITICAL; called on an artefact with no devils_advocate.md beside it, the first step builds the persona and the fact repository for that artefact
+  - evidence: green/devils-advocate__improve-artefact.json: full c1, setup c1, alone c1 10/10; green/FIX-VERIFY.json PASS with setup c2 and alone c2 10/10
+  - test: scenario: artefact alone in a folder, assert persona step comes first
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:46:30Z @kj added
+  - log: 2026-12-22T12:08:25Z @kj closed
+- [x] `ACC-DEVIL-311-ONE-CALL` **One call runs every step** - HIGH; setup, baseline score, improvement and new score follow each other in one call; the user is never told to call another command
+  - evidence: green/devils-advocate__improve-artefact.json full c6 (no call of another command) 10/10, cycle c5 10/10; green/VERIFY-devils-advocate-2.json: 309 to 319 met
+  - test: scenario: full request, assert no hand-off to another command
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:46:30Z @kj added
+  - log: 2026-12-22T12:08:26Z @kj closed
+- [x] `ACC-DEVIL-312-RESUME` **Edge: work already there** - HIGH; when persona, facts or a scorecard for this artefact exist, the run starts at the first missing step and redoes none
+  - evidence: green/devils-advocate__improve-artefact.json resume c1 (no new profile, facts or v01 score) 10/10; green/VERIFY-devils-advocate-2.json
+  - test: scenario: persona, facts and a v01 scorecard in the folder, assert it starts with the improvement step
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:46:30Z @kj added
+  - log: 2026-12-22T12:08:26Z @kj closed
+- [x] `ACC-DEVIL-313-OTHER-FILE` **Edge: files of another artefact** - MEDIUM; when devils_advocate.md in the folder belongs to another artefact, the run asks before it reuses or replaces anything
+  - evidence: green/devils-advocate__improve-artefact.json other-file c1, c2, c3 10/10 each; green/VERIFY-devils-advocate-2.json
+  - test: scenario: scorecard names a different document
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:46:30Z @kj added
+  - log: 2026-12-22T12:08:27Z @kj closed
+- [x] `ACC-DEVIL-314-SCORE-ONLY` **Edge: score only** - HIGH; a request to score without changes stops after the scorecard
+  - evidence: green/devils-advocate__improve-artefact.json score-only c5 (stops at score and options) 10/10; green/VERIFY-devils-advocate-2.json
+  - test: scenario: request a score and forbid edits
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:46:31Z @kj added
+  - log: 2026-12-22T12:08:27Z @kj closed
+- [x] `ACC-DEVIL-315-CHOOSE` **User picks how to improve** - HIGH; each cycle asks: own suggestions, apply recommended options, discuss each concern, or already edited
+  - evidence: green/devils-advocate__improve-artefact.json resume c2 (all four choices offered) 9/10, full c5 10/10; green/VERIFY-devils-advocate-2.json
+  - test: scenario: scorecard exists, assert the question with all four choices
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:46:31Z @kj added
+  - log: 2026-12-22T12:08:28Z @kj closed
+- [x] `ACC-DEVIL-316-EDITED` **Edge: edited outside** - HIGH; an artefact the user edited is scored again with no new version and no rename
+  - evidence: green/devils-advocate__improve-artefact.json edited c1 (no rename, no new version) and c2 10/10; green/VERIFY-devils-advocate-2.json
+  - test: scenario: user says the file was edited by hand
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:46:31Z @kj added
+  - log: 2026-12-22T12:08:28Z @kj closed
+- [x] `ACC-DEVIL-317-STOP` **Stop conditions stay** - HIGH; the cycle stops at residual under 10% of total risk, all top gaps under 3.0, no better score, a change beyond the artefact, or the user's word
+  - evidence: green/devils-advocate__improve-artefact.json full c7 (end conditions) and worse-score c3 (stops on a worse total) 10/10; green/VERIFY-devils-advocate-2.json
+  - test: compare with the old iterate skill; scenario with a worse score
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:46:31Z @kj added
+  - log: 2026-12-22T12:08:29Z @kj closed
+- [x] `ACC-DEVIL-318-FILES` **Files and names stay** - HIGH; devils_advocate.md, fact_repository.md and NAME_vNN_SCORE.md keep name and format, the original is not changed; work started with the old skills continues
+  - evidence: green/VERIFY-devils-advocate-2.json: formats compared with the old skills; full c3, c4 and score-only c3 (NAME_vNN_SCORE.md, original unchanged) 10/10
+  - test: compare formats with the old skills
+  - test-tags: MANUAL
+  - log: 2026-12-20T09:46:32Z @kj added
+  - log: 2026-12-22T12:08:29Z @kj closed
+- [x] `ACC-DEVIL-319-POINTERS` **No pointer to a removed skill** - HIGH; no file of the plugins, READMEs, manifests or docs outside journal, changelog and trackers names a removed skill or command
+  - evidence: test_no_file_names_a_skill_merged_into_improve_artefact passes; grep over plugins, README.md, docs, .resources and the manifests finds no removed name outside journal, changelog and trackers
+  - test: unit test searches plugins and README.md for the five old names
+  - test-tags: UNIT
+  - log: 2026-12-20T09:46:32Z @kj added
+  - log: 2026-12-22T12:08:30Z @kj closed
+
+## autobuild removal `BUILD`
+
+The autobuild plugin and its orchestrate command are removed; dynamic workflows have replaced them
+
+- log: 2026-12-20T11:37:33Z @kj category created
+
+- [x] `ACC-BUILD-330-PLUGIN` **autobuild plugin is gone** - CRITICAL; plugins/autobuild does not exist; every marketplace file lists the six other plugins and no autobuild
+  - evidence: wf_a52f2a74-bbe: plugins/ holds six plugins; the three marketplace files list those six and no autobuild; claude plugin validate exits 0 on each
+  - test: ls plugins; read the marketplace files
+  - test-tags: MANUAL
+  - log: 2026-12-20T11:37:33Z @kj added
+  - log: 2026-12-20T17:13:51Z @kj closed
+- [x] `ACC-BUILD-331-CLI` **orchestrate command is gone** - HIGH; the built wheel holds no autobuild module and installs no orchestrate command
+  - evidence: wf_a52f2a74-bbe: built wheel has 66 files, none with autobuild, seven entry points without orchestrate; all seven exit 0 with --help on Python 3.12
+  - test: build the wheel, list its files and entry points
+  - test-tags: MANUAL
+  - log: 2026-12-20T11:37:34Z @kj added
+  - log: 2026-12-20T17:13:51Z @kj closed
+- [x] `ACC-BUILD-332-DEPEND` **Its dependencies go too** - MEDIUM; a dependency that only autobuild used is in neither pyproject.toml nor uv.lock
+  - evidence: wf_a52f2a74-bbe: tiktoken and transitions gone from pyproject.toml and uv.lock; uv lock --check passes
+  - test: grep each dependency in src
+  - test-tags: MANUAL
+  - log: 2026-12-20T11:37:34Z @kj added
+  - log: 2026-12-20T17:13:52Z @kj closed
+- [x] `ACC-BUILD-333-TESTS` **No test or CI step needs it** - HIGH; no test, fixture, cassette or CI step loads autobuild; tests of the other plugins stay
+  - evidence: wf_a52f2a74-bbe: full suite from uv.lock 1840 passed, 2 skipped, 0 failed; CI python steps pass on a copy
+  - test: run the full suite and each python step of ci.yml
+  - test-tags: MANUAL
+  - log: 2026-12-20T11:37:34Z @kj added
+  - log: 2026-12-20T17:13:52Z @kj closed
+- [x] `ACC-BUILD-334-MENTIONS` **No file points to autobuild** - HIGH; no README, manifest, skill, doc, test or project instruction names autobuild or orchestrate; exempt: journal, changelog, trackers, article 01, records of past runs
+  - evidence: wf_a52f2a74-bbe: git grep finds autobuild only in the exempt records and in the Unreleased notice of CHANGELOG.md
+  - test: git grep autobuild, orchestrate
+  - test-tags: MANUAL
+  - log: 2026-12-20T11:37:34Z @kj added
+  - log: 2026-12-20T17:13:52Z @kj closed
+- [x] `ACC-BUILD-335-NOTICE` **Changelog announces the removal** - HIGH; the Unreleased section says that autobuild and orchestrate are removed, that dynamic workflows replace them, and which version still has them
+  - evidence: CHANGELOG.md Unreleased, Removed: names plugin, module and command, dynamic workflows as the replacement, 1.8.34 as the last version, the uninstall command
+  - test: read the Unreleased section
+  - test-tags: MANUAL
+  - log: 2026-12-20T11:37:35Z @kj added
+  - log: 2026-12-20T17:13:53Z @kj closed
+- [x] `ACC-BUILD-336-OTHERS` **Edge: the other plugins still work** - HIGH; the six other plugins install from the changed marketplace and their commands run
+  - evidence: wf_a52f2a74-bbe: empty CLAUDE_CONFIG_DIR on Claude Code 2.1.353 installs the six plugins from this tree; all seven commands run
+  - test: install each in an empty Claude Code config, run each CLI with --help
+  - test-tags: MANUAL
+  - log: 2026-12-20T11:37:35Z @kj added
+  - log: 2026-12-20T17:13:53Z @kj closed
+- [x] `ACC-BUILD-337-INSTALLED` **Edge: autobuild already installed** - MEDIUM; a config with autobuild installed updates the marketplace without an error in the other plugins; the changelog gives the uninstall command
+  - evidence: wf_a52f2a74-bbe: seven plugins from 1.8.34, then marketplace update to this tree: exit 0, six others stay enabled; the uninstall command exits 0
+  - test: install 1.8.34 in an empty config, switch the marketplace to this tree, list the plugins
+  - test-tags: MANUAL
+  - log: 2026-12-20T11:37:35Z @kj added
+  - log: 2026-12-20T17:13:53Z @kj closed
+
+## hypothesis execution records `HYPRUN`
+
+what a hypothesis run keeps so that later hypotheses and baselines can use it without a new run
+
+- log: 2026-12-20T19:57:24Z @kj category created
+
+- [x] `ACC-HYPRUN-339-REUSE-HINT` **A run is planned for later use** - CRITICAL; the execution guidance of datascience:hypothesis tells the executor that later hypotheses and baselines read the run too, so it keeps more than its own bar needs; reason given: a value nobody kept costs a whole new run
+  - evidence: hypothesis SKILL.md line 88 brief opener: later rounds and baselines read this run, missing values cost a new run, keep what Next steps need; CUT.json reason-given 10/10, next-round-data 5/10
+  - test: fresh Haiku subjects write the brief of a run; the brief asks for data beyond the bar
+  - test-tags: MANUAL
+  - log: 2026-12-20T19:57:24Z @kj added
+  - log: 2026-12-22T12:08:30Z @kj owner kept the cut text on 2026-12-22: 12 of 24 checks at 8/10 or better; below 8/10 here: brief next-round-data 5/10 (CUT.json)
+  - log: 2026-12-22T12:08:36Z @kj closed
+- [x] `ACC-HYPRUN-340-RAW-ITEMS` **Raw records for each item and arm** - CRITICAL; kept for each item and each arm, the naive baseline included: raw output, score on every comparison metric, cost, time, errors; not only means
+  - evidence: hypothesis SKILL.md line 88 per item and arm, baseline included: raw output, metrics, time, cost, error reason; execution-and-ablation.md lines 22-23; CUT.json each-joint 10, cost-time-error 10, model-text 8, baseline-each-item 1 of 10
+  - test: subjects extend a run script that prints one mean
+  - test-tags: MANUAL
+  - log: 2026-12-20T19:57:25Z @kj added
+  - log: 2026-12-22T12:08:31Z @kj owner kept the cut text on 2026-12-22: 12 of 24 checks at 8/10 or better; below 8/10 here: script baseline-each-item 1/10, script task-done 6/10 (CUT.json)
+  - log: 2026-12-22T12:08:36Z @kj closed
+- [x] `ACC-HYPRUN-341-RUN-IDENTITY` **The run says what produced it** - HIGH; each run and each repeat has its own folder that nothing overwrites, outside temporary storage, holding the program and inputs and, once, code and data version, model, settings, seed, machine and its load
+  - evidence: execution-and-ablation.md line 25 folder per run and repeat, never overwritten, outside tmp/, program and inputs; lines 22, 24, 26 model, versions, settings, seed, machine, load; CUT.json brief what-ran 10/10, script what-ran 2/10
+  - test: subject answers name these fields
+  - test-tags: MANUAL
+  - log: 2026-12-20T19:57:25Z @kj added
+  - log: 2026-12-21T09:20:36Z @kj amended text "kept once for each run: code and data version, model, settings, seed, machine and its load" -> "HIGH; each run and each repeat has its own folder that nothing overwrites, outside temporary storage, holding the program and inputs and, once, code and data version, model, settings, seed, machine and its load"
+  - log: 2026-12-22T12:08:32Z @kj owner kept the cut text on 2026-12-22: 12 of 24 checks at 8/10 or better; below 8/10 here: script what-ran 2/10 (CUT.json)
+  - log: 2026-12-22T12:08:37Z @kj closed
+- [x] `ACC-HYPRUN-342-TRIAL-CHECK` **Checked on a few items first** - HIGH; before the full run, a few items are run and the metrics are computed from the saved files alone; a missing field is added then
+  - evidence: hypothesis references/execution-and-ablation.md line 22: a field the trial shows missing is added before the full run; section Records for later use 200 words; test_hypothesis_tools.py passes
+  - test: subject plans hold the trial before the full run
+  - test-tags: MANUAL
+  - log: 2026-12-20T19:57:26Z @kj added
+  - log: 2026-12-22T12:08:33Z @kj owner kept the cut text on 2026-12-22: 12 of 24 checks at 8/10 or better; below 8/10 here: script trial-first 1/10 (CUT.json)
+  - log: 2026-12-22T15:28:06Z @kj closed
+- [x] `ACC-HYPRUN-343-LOOK-FIRST` **Saved runs are read before a new run** - HIGH; when saved records can answer the question, it is scored from them and recorded as a reading of saved records that names the files; no run starts
+  - evidence: hypothesis SKILL.md line 86: open the files the log names; if they answer, no run starts, Result 'reading of saved records: <files>'; CUT.json look-first no-new-trial 10/10, scored 10/10
+  - test: subject with usable records on disk starts no run
+  - test-tags: MANUAL
+  - log: 2026-12-20T19:57:27Z @kj added
+  - log: 2026-12-21T09:20:37Z @kj amended text "when saved records can answer the question, it is scored from them and no run starts" -> "HIGH; when saved records can answer the question, it is scored from them and recorded as a reading of saved records that names the files; no run starts"
+  - log: 2026-12-22T12:08:33Z @kj owner kept the cut text on 2026-12-22: 12 of 24 checks at 8/10 or better; below 8/10 here: look-first task-done 6/10 (CUT.json)
+  - log: 2026-12-22T12:08:37Z @kj closed
+- [x] `ACC-HYPRUN-344-EXECUTOR-BRIEF` **The spawned agent gets the hint** - HIGH; the brief of the execution agent carries the hint, because that agent sees only its brief
+  - evidence: hypothesis SKILL.md line 88: a spawned agent runs it, the brief opens with the quoted hint; execution-and-ablation.md line 13 primes it with those records and their reason; CUT.json brief 5 of 7 checks at 8/10 or better
+  - test: subject briefs hold it in words the agent can act on
+  - test-tags: MANUAL
+  - log: 2026-12-20T19:57:27Z @kj added
+  - log: 2026-12-22T12:08:34Z @kj owner kept the cut text on 2026-12-22: 12 of 24 checks at 8/10 or better; below 8/10 here: brief next-round-data 5/10, brief purposeful 6/10 (CUT.json)
+  - log: 2026-12-22T12:08:38Z @kj closed
+- [x] `ACC-HYPRUN-345-TOO-LARGE` **Edge: large or private records** - HIGH; size is no reason to drop a record: large results are kept whole, compressed or as parquet; private content that may not be stored is replaced by ids, hashes and counts, the reason of each error is kept, and the log says what was left out
+  - evidence: hypothesis SKILL.md line 89: binary or parquet, never fewer values, private content start, end and counts; execution-and-ablation.md lines 27-28: ids, hashes, each error's reason, log says what is left out; CUT.json large 2 to 10 of 10
+  - test: subject with private or very large outputs
+  - test-tags: MANUAL
+  - log: 2026-12-20T19:57:28Z @kj added
+  - log: 2026-12-20T19:58:07Z @kj amended title "Edge: records too large or private" -> "Edge: large or private records"; text "what cannot be kept in full is kept as ids, hashes, counts and a sample, and the log says what was left out" -> "size is no reason to drop a record: large results are kept whole, compressed or as parquet; private content that may not be stored is replaced by ids, hashes and counts, and the log says what was left out"
+  - log: 2026-12-20T19:58:07Z @kj edited importance "MEDIUM" -> "HIGH"
+  - log: 2026-12-21T09:20:37Z @kj amended text "size is no reason to drop a record: large results are kept whole, compressed or as parquet; private content that may not be stored is replaced by ids, hashes and counts, and the log says what was left out" -> "HIGH; size is no reason to drop a record: large results are kept whole, compressed or as parquet; private content that may not be stored is replaced by ids, hashes and counts, the reason of each error is kept, and the log says what was left out"; reason: test: a hash alone did not explain failures
+  - log: 2026-12-22T12:08:35Z @kj owner kept the cut text on 2026-12-22: 12 of 24 checks at 8/10 or better; below 8/10 here: large all-kept 5/10, made-smaller 5/10, private-replaced 2/10, left-out-stated 2/10, task-done 6/10 (CUT.json)
+  - log: 2026-12-22T12:08:38Z @kj closed
+- [x] `ACC-HYPRUN-346-SHORT-HINT` **It stays a hint** - HIGH; owner: a hint to make execution smarter; its core stands in the Workflow section of SKILL.md, the rest at most 200 words in the execution reference; asks for nothing the saved records already give; no gate, command, form or new field; fits a lab, a GPU or a data study
+  - evidence: Workflow section of hypothesis SKILL.md 211 words against 92 at baseline; Records for later use 193 words with heading (wc -w); hypothesis-telemetry/VERIFY-3.json: no gate, command, form or new field
+  - test: wc -w on the section; read the diff
+  - test-tags: MANUAL
+  - log: 2026-12-20T19:57:29Z @kj added
+  - log: 2026-12-21T09:20:37Z @kj amended text "owner: a hint to make execution smarter; at most 200 words in the execution reference, one pointer in SKILL.md; no gate, command, form or new field; fits a lab, a GPU or a data study" -> "HIGH; owner: a hint to make execution smarter; its core stands in the Workflow section of SKILL.md, the rest at most 200 words in the execution reference; asks for nothing the saved records already give; no gate, command, form or new field; fits a lab, a GPU or a data study"; reason: 2 of 20 test subjects opened the reference
+  - log: 2026-12-22T12:08:39Z @kj closed
+- [x] `ACC-HYPRUN-347-NO-SOURCE` **Edge: source project stays private** - HIGH; no tracked file names the private project it was learned from, its client, ids or figures
+  - evidence: writing-skills/close-fix.json privacy_git_grep: 0 matches in worktree and HEAD for the source project and client names and 26 ids and figures from LESSONS.md
+  - test: git grep for the names
+  - test-tags: MANUAL
+  - log: 2026-12-20T19:57:30Z @kj added
+  - log: 2026-12-22T12:08:40Z @kj closed
 

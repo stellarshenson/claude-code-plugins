@@ -51,7 +51,7 @@ Connectors linking ticks to cards must:
 
 Timeline connectors are EXCLUDED from the main connector count - they are structural, not semantic edges. Use `<g id="timeline-links">` to keep them separate from the main `<g id="connectors">`.
 
-## Signal timing hexagon style (moved from standards.md)
+## Signal timing hexagon style
 
 Alternative timeline rendering as vertically symmetric hexagons (digital signal-timing diagram look). Centre line y=42, top y=34, bottom y=50, slope 3px:
 

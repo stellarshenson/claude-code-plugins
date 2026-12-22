@@ -162,16 +162,3 @@ def build_gate_matched_prompt() -> str:
     """Gate reported parity. Discriminator for the stale case - a test that only
     ever returns BLOCKED would pass while proving nothing -> PROCEED."""
     return _build_gate_prompt("toolkit 1.6.31")
-
-
-def build_pass_evaluation_prompt() -> str:
-    """Hand-crafted PASS/FAIL prompt as used by `_claude_evaluate`."""
-    return textwrap.dedent("""\
-        Respond with PASS or FAIL on the first line, then a one-line
-        justification.
-
-        Question: Does 2 + 2 equal 4?
-
-        Respond ONLY in this format:
-          PASS|FAIL: justification
-    """).strip()

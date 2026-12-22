@@ -1,12 +1,12 @@
 ---
 name: upgrade
-description: Rebuild a legacy acceptance-criteria or defects document to the tracked schema - assigns permanent ids, puts a code on every category, converts dated notes to authored log lines, drops the hand-kept contents table; dry run first
+description: "Use when an acceptance-criteria document or a bug list was written before the tracked format: items without ids or with bare ones such as DEF-3, headings without a category code, dated notes, P1 or URGENT as severity, a hand-kept contents table, or pm-tools check or report fails on most of its lines. For one new or changed item use acc-crit or defect"
 allowed-tools: [Read, Write, Bash, Skill]
 ---
 
 # Upgrade
 
-Read the `project-management` skill first for the target schema, then `skills/project-management/references/upgrade.md` - it is the single source of truth for the upgrade order and what the dry run refuses to guess. Do NOT duplicate either here.
+**REQUIRED BACKGROUND:** `../project-management/SKILL.md` (the `project-management` skill) for the target schema, and `../project-management/references/upgrade.md` for the upgrade order and what the dry run refuses to guess. Both paths start at this file's directory.
 
 ## Toolchain gate (MANDATORY - run before anything else)
 
@@ -27,10 +27,7 @@ Both branches exit non-zero and neither is advisory: an absent library (`FATAL`)
 
 ## What to do
 
-1. Read the `project-management` skill, then `skills/project-management/references/upgrade.md`, and follow that file's numbered order literally
-2. **Roster first** - `pm-tools author FILE --handle @xx --name "Full Name"`; nothing else runs until a handle exists
-3. **Dry run before anything is written** - `pm-tools upgrade FILE` prints the plan and the `HINT` lines, and writes nothing
-4. **Apply with `--author`** - `pm-tools upgrade FILE --author @xx --apply`. It always applies every safe rewrite (ids, codes, stamps, severity and test-tag canonicalisation, the Contents drop) and exits 0; every content problem prints as a `HINT` carrying the exact command to run. A missing roster or `--author` is a hint too - everything needing no signature still lands
-5. **Run every hinted command** - the hints are the work. Rate every unrated criterion yourself with the hinted `pm-tools edit ... --importance ...` against the rubric in `skills/project-management/references/acceptance-criteria.md`, and triage every untriaged defect with `edit ... --severity ...` against `skills/project-management/references/defect-tracking.md`; never ask the user and never skip one - both are `check` errors, so the gate stays red until done
-6. **Describe every category** - the tool never invents a description
-7. **Gate** - `pm-tools check FILE` must exit 0, and `--strict` once the per-item hints and tags are filled. That fill can take several passes on a large file; they are warnings, not errors
+1. Read the two files named above, and the rubric of the discipline: `../project-management/references/acceptance-criteria.md` for importance, `../project-management/references/defect-tracking.md` for severity
+2. **Follow the numbered procedure in `upgrade.md` literally, all six steps** - name, dry run, apply, every hinted command, a code for every item, gate. The hints are the work; the item codes are work no hint asks for
+3. **Done** when `pm-tools check FILE` exits 0 and prints no `id has no code` warning. Missing hint lines and tags are warnings too and may take several passes on a large file
+<!-- improved 2026-12-20 | body 508→375w / 31→27L | quality 25/25 assertions, 1 blinded grader (n=5/cell, uncalibrated) | trigger 10/16 held-out (2 runs) | on haiku | via improve-skill -->

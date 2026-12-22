@@ -6,7 +6,7 @@ Universal essentials only. Detailed component rules live in `rules/*.md`, served
 
 1. **Tool first** - every coordinate from `primitives`, every arrow from `connector`, every placement from `geom`/`callouts`/`empty-space`. Never eyeball
 2. **Place via empty-space** - before placing inside a container, run `empty-space --edges-only --container-id <id>`. Text/strokes/outlines = obstacles, fills = not. Role-shared elements aligned via `geom align`
-3. **Theme first** - approve `theme_swatch.svg` before deliverables
+3. **Theme first** - approve `theme_swatch.svg` before deliverables; a brief marked `headless` builds with the swatch it names, not approved
 4. **Grid first** - viewBox, margins, columns, rhythm as comments BEFORE content
 5. **Group everything** - every visual unit = a `<g>`. Topology comment declares relationships. No loose elements
 6. **CSS classes** - `<style>` + `prefers-color-scheme`. `class=`, never inline `fill=`
@@ -14,7 +14,7 @@ Universal essentials only. Detailed component rules live in `rules/*.md`, served
 8. **Five named layers** - `background`, `nodes`, `connectors`, `content`, `callouts`
 9. **Transparent background** - `fill="transparent"` on root rect
 10. **Contrast via theme** - no `#000000`, no `#ffffff`
-11. **Validate before delivery** - all six checkers (`overlaps`, `contrast`, `alignment`, `connectors`, `css`, `collide`). No run, no ship
+11. **Validate before delivery** - one `finalize` runs every checker. No run, no ship
 12. **Read examples** - study `examples/` before each image
 13. **Unicode glyphs in text** - see table below. ASCII arrow in any `<text>` node = FAIL
 14. **Connector tool for every arrow** - hand-coded `<path d="M...">` for any routed line = FAIL. Not even "just 10 pixels"
@@ -130,4 +130,4 @@ Every arrow inside `<g id="connectors">`, never at root. Every callout = child `
 
 ## Creative Infographics
 
-Organic forms (flowing paths, rings, orbital loops, funnels, constellations) follow the same theme swatch, CSS classes, transparent background. Low fill opacities (0.04-0.15). Topology ops: `flow:`, `orbit:`, `scatter:`, `radial:`. Decoration passes go through `/svg-infographics:beautify` (additive only, geometry-guarded - full rules in the beautify command doc and SKILL.md).
+Organic forms (flowing paths, rings, orbital loops, funnels, constellations) follow the same theme swatch, CSS classes, transparent background. Low fill opacities (0.04-0.15). Topology ops: `flow:`, `orbit:`, `scatter:`, `radial:`. Decoration passes go through `/svg-infographics:beautify` (additive only, geometry-guarded - full rules in `skills/beautify/SKILL.md`).

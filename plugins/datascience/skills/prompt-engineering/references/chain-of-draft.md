@@ -4,7 +4,7 @@ Generate multiple minimal drafts before committing to a full solution. Each draf
 
 ## Technique
 
-Instead of verbose chain-of-thought where each step is a paragraph, produce ultra-concise drafts (5-10 words per step) that capture just the essential reasoning. This reduces token waste while preserving the accuracy gains of step-by-step thinking.
+Instead of verbose chain-of-thought where each step is a paragraph, produce ultra-concise drafts (at most 5 words per step, numbers and signs not counted) that capture just the essential reasoning. This reduces token waste while preserving the accuracy gains of step-by-step thinking.
 
 ## When to use
 
@@ -20,7 +20,7 @@ Instead of verbose chain-of-thought where each step is a paragraph, produce ultr
 <problem description>
 
 [METHODOLOGY]
-Think through this using minimal drafts - each step in under 10 words:
+Think through this using minimal drafts - each step in at most 5 words:
 Draft 1: <shortest possible capture of first reasoning step>
 Draft 2: <shortest possible capture of next step>
 Draft 3: <shortest possible capture of next step>
@@ -43,7 +43,7 @@ vs Chain of Thought which would produce 3 paragraphs for the same problem.
 
 ## Key insight
 
-Chain-of-draft matches or surpasses chain-of-thought accuracy while using as little as **7.6% of the tokens**. The constraint is ~5 words per reasoning step, mimicking how humans draft concise intermediate thoughts that capture only essential information.
+Chain-of-draft matches or surpasses chain-of-thought accuracy while using as little as **7.6% of the tokens**. The word limit mimics how humans draft concise intermediate thoughts that capture only essential information.
 
 ## References
 

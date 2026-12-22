@@ -1,5 +1,5 @@
 ---
-description: Apply the psychological prompting challenge - stakes, incentive, competitive framing. Use ONLY when the user explicitly asks for the challenge framing ("challenge me", "apply the challenge", "use competitive framing"); a hard problem alone is not the trigger, because the framing is a style the user opts into
+description: Use when the user dares the assistant or puts stakes on its answer - a bet, a reward in money, the prediction that it fails like everybody before it, rivalry with other assistants, "prove me wrong" - or names this treatment ("challenge me", "apply the challenge", high stakes, competitive framing). The dare is the trigger, whatever the task is. To put such a technique into a prompt or agent file use datascience:update-prompt.
 allowed-tools: [Read, Write, Edit, Glob, Grep, Bash, Skill, Agent, AskUserQuestion]
 argument-hint: "describe the problem that needs solving"
 ---

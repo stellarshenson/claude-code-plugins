@@ -22,7 +22,7 @@ Concretely, if the source card has right edge at x=280 from y=80 to y=145, and t
 
 NOT `M 285, 80` or `M 275, 80` - the EXACT boundary coordinate.
 
-The tool validates this when generating a ribbon via `calc_connector --mode ribbon`; deviation from declared element bbox edges raises a warning.
+No subcommand draws a ribbon and no checker measures its ends (`connector` has no ribbon mode): take the edge coordinates from `geom attach` or the card's `<rect>`, then write the path below.
 
 ## Path shape
 
@@ -33,7 +33,7 @@ Closed filled path with two cubic-bezier curves (`C` commands) connecting the so
 ```
 
 - `M Sx0,Sy0` start at source top (or leftmost, for vertical-flow ribbons)
-- `C ... Tx0,Ty0` cubic curve sweeps to target top, control points placed at 0.4-0.6 of the horizontal / vertical midpoint with `--curve-tension` spread
+- `C ... Tx0,Ty0` cubic curve sweeps to target top, control points placed at 0.4-0.6 of the horizontal / vertical midpoint
 - `L Tx1,Ty1` traces along target edge to target bottom (straight segment; target edge is a sharp boundary)
 - `C ... Sx1,Sy1` cubic sweeps back to source bottom
 - `Z` closes along source edge back to start
@@ -47,8 +47,8 @@ Closed filled path with two cubic-bezier curves (`C` commands) connecting the so
 
 ## Width taper (direction cue)
 
-- `--connector-direction sources-to-sinks` (broadcast): ribbon wider at source, narrower at target.
-- `--connector-direction sinks-to-sources` (converge): ribbon wider at target, narrower at source.
+- `--connector-direction sources-to-sinks` (data flows from the sources into the sinks, also many-to-1): ribbon wider at source, narrower at target.
+- `--connector-direction sinks-to-sources` ("supported by", "depends on"): ribbon wider at target, narrower at source.
 - `both`: narrow at both ends, wide in the middle (lens shape). Uncommon.
 - `none`: constant width (pure stroke-style channel).
 
@@ -69,4 +69,4 @@ All ribbons in one group. The group's `id` must end in `-ribbons` or be exactly 
 
 ## Reference example
 
-See `svg-infographics/skills/svg-infographics/references/examples/ribbon_flow.svg` (based on the scandi_standard/broilers_growth_optimisation multivariate-to-growth SVG): four funnel ribbons converge from signal cards into a central hexagon, two divergence ribbons fan out from the hexagon to outcome panels. Study this pattern before authoring ribbons from scratch.
+Typical composition: four funnel ribbons converge from signal cards into a central hexagon, two divergence ribbons fan out from the hexagon to outcome panels.

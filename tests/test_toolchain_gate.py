@@ -28,7 +28,6 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_ROOT = ROOT / "plugins"
 PLUGINS = (
-    "autobuild",
     "datascience",
     "devils-advocate",
     "document-processing",
@@ -136,7 +135,7 @@ def _can_run_shell(body: str) -> bool:
 
 
 _SKILL_REF = re.compile(
-    r"/?(?:autobuild|datascience|devils-advocate|document-processing|journal|project-management|svg-infographics):[a-z-]+"
+    r"/?(?:datascience|devils-advocate|document-processing|journal|project-management|svg-infographics):[a-z-]+"
 )
 
 

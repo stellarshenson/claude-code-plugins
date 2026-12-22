@@ -15,7 +15,7 @@ CLI over a canonical experiments log, so an agent answers "what is taken, what w
 
 **`list`, `show` and `report` name the hypotheses in flight first.** Whenever a hypothesis they are about to show carries an active lock, one stderr line precedes the table: `N hypothesis(es) currently worked on: E14-H42 by @kj until 2026-09-03T10:11:29Z, ...` - ten ids at most, then `+M more`. The choice of what to pick up happens while reading, so the signal goes there; stderr keeps a piped table clean and `--json` prints no notice, carrying `lock` as `{by, until, note}` or `null` on each record instead.
 
-**`next-id` refuses rather than guesses.** An unclosed code fence, or any id-shaped token sitting in a declaration position that did not parse, exits 1 with the line - because a wrong answer here silently burns an ordinal twice, and the skill says that has to be undone later. `register` refuses on the same grounds, because it is the write that allocates an ordinal; the other writes name a hypothesis that already exists and do not.
+**`next-id` refuses rather than guesses.** An unclosed code fence, or any id-shaped token sitting in a declaration position that did not parse, exits 1 with the line - because a wrong answer here silently burns an ordinal twice: one number then names several hypotheses, and that has to be undone later. `register` refuses on the same grounds, because it is the write that allocates an ordinal; the other writes name a hypothesis that already exists and do not. Fix what `check` names, never work around it.
 
 ## Write commands
 

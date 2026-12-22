@@ -89,6 +89,6 @@ The unobservable version lost in the field. Told only to check the script agains
 | --- | --- |
 | Worked example + guardrail tests | implemented |
 | Verdict-coupling validator in `review-tools findings` (standalone reports) | implemented |
-| Contract text (MAJOR blocks, coupling and materiality in 11 personas + reference) | implemented |
+| Contract text (MAJOR blocks, coupling and materiality in every persona + reference) | implemented |
 | Skill/command routing (construct-from-spec default, supplied fallback, pinned by test) | implemented |
 | `review-tools loop` fallback runner | spec only |

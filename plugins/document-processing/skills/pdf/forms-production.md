@@ -102,8 +102,9 @@ EOF
 
 # 3. Validate data against the schema - the validation section below
 
-# 4. Fill form (the shipped script)
-python scripts/fill_fillable_fields.py template.pdf data.json filled.pdf
+# 4. Fill form. "Programmatic filling" below takes data.json as it is.
+#    The shipped script takes the list format of forms.md instead (field_id, page, value):
+python scripts/fill_fillable_fields.py template.pdf field_values.json filled.pdf
 
 # 5. Flatten (optional - makes fields non-editable) - pypdf snippet in the flattening section
 ```

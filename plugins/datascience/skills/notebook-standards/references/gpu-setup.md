@@ -45,8 +45,8 @@ nvidia-smi --query-gpu=index,uuid,name,compute_cap,memory.total,memory.free --fo
 3. Lowest current utilization
 
 **Common architectures** (newest first):
-- Blackwell: compute 12.x (RTX 5090, H200)
-- Hopper: compute 9.x (H100, H800)
+- Blackwell: compute 12.x (RTX 5090, RTX PRO 6000)
+- Hopper: compute 9.x (H100, H200, H800)
 - Ada Lovelace: compute 8.9 (RTX 5000 Ada, RTX 4090)
 - Ampere: compute 8.x (A100, RTX 3090)
 

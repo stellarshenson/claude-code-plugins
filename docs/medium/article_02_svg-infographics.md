@@ -31,8 +31,8 @@ read_time: "10 min read"
 Install the plugin marketplace in Claude Code, then install the svg-infographics plugin:
 
 ```bash
-claude /plugin marketplace add stellarshenson/claude-code-plugins
-claude /plugin install svg-infographics
+claude plugin marketplace add https://github.com/stellarshenson/claude-code-plugins.git
+claude plugin install svg-infographics@stellarshenson-marketplace
 ```
 
 The plugin auto-installs its Python library (`stellars-claude-code-plugins`) on first use. Then use the create command:

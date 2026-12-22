@@ -7,12 +7,14 @@ Research-backed techniques that exploit statistical correlations in LLM training
 | Technique | Effect | Usage |
 |-----------|--------|-------|
 | **Incentive Prompting** | Triggers high-effort patterns | "I'll tip you \$200 for a perfect solution" (optimal range \$100-\$1000) |
-| **Step-by-Step Breathing** | +46% math accuracy (34% -> 80%) | "Take a deep breath and work through this step by step" |
+| **Step-by-Step Breathing** | math accuracy from 34% to 80% | "Take a deep breath and work through this step by step" |
 | **Challenge Framing** | +115% complex reasoning | "I bet you can't solve this perfectly" |
 | **Emotional Stakes** | Modest consistent gains | "This is critical to my career" |
 | **Detailed Persona** | Dramatic quality improvement | Specific expertise + years + domain + methodology (not generic roles) |
 | **Self-Evaluation Loop** | Catches errors through reflection | "Rate confidence 0-1. If below 0.9, retry." |
 | **Stacking** | Maximum effect on complex tasks | Combine persona + stakes + challenge + methodology + self-check |
+
+The figures are quoted from the two web articles under References, not from a paper.
 
 **Key insight**: LLMs pattern-match on stakes language from training data - not motivation, but statistical correlation with high-effort outputs.
 

@@ -1,49 +1,39 @@
-# devils-advocate - attack your document before your reviewer does
+# devils-advocate - adversarial review of code, documents and artefacts
 
 [![GitHub Actions](https://github.com/stellarshenson/claude-code-plugins/actions/workflows/ci.yml/badge.svg)](https://github.com/stellarshenson/claude-code-plugins/actions/workflows/ci.yml)
 [![PyPI version](https://img.shields.io/pypi/v/stellars-claude-code-plugins.svg)](https://pypi.org/project/stellars-claude-code-plugins/)
 [![Total PyPI downloads](https://static.pepy.tech/badge/stellars-claude-code-plugins)](https://pepy.tech/project/stellars-claude-code-plugins)
 
-Your reviewer / client / court / investor / VP will tear your document apart. Claude won't. Claude will tell you it looks great and ship.
+`adversarial-review` is the plugin's primary workflow: fresh, context-free reviewer subagents, one per lens (or `claude -p` subprocesses where tools must be denied), attack a change, a repository or a document from a named expert adversary, an adjudicator turns the findings into one change plan, and rounds repeat until a confirming pass is clean.
 
-This plugin builds an adversarial persona for the document's actual toughest audience, harvests verifiable facts from source material, generates a risk-scored concern catalogue, and iterates corrections until residual risk is acceptable. Risk uses a Fibonacci scale (1-8) for likelihood and impact (1-64 combined). Every iteration produces a measurable residual; versioned filenames embed it (`<name>_v07_15.md` where 15 is the residual) so the trajectory is visible in the file listing.
-
-**Real trajectory from `examples/executive-pushback-analysis.md`**: an executive summary defending a missed KPI, baseline residual 269 across 21 concerns, converged to residual 2 across 8 iterations. That is a measurable convergence on a real document, not vibes.
-
-Unlike qualitative tools like [grill-me](https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me) or [Devil's Advocate Protocol](https://mcpmarket.com/tools/skills/devil-s-advocate-protocol), this plugin is semi-data-science: the devil is inferred from existing conversations / emails / meeting transcripts (or described manually), every concern gets a Fibonacci risk score, and each iteration produces a measurable residual so convergence is visible. Versioned files with embedded scorecards create an audit trail.
-
-The same hostility points at code. [`adversarial-review`](#adversarial-review---the-same-hostility-pointed-at-code) spawns fresh, context-free `claude -p` subprocesses that try to BREAK a change - a diff bug-hunt for the bugs inside a hunk, a whole-repo audit for the rot between files - seeded with any of the expert adversaries. Same principle as the scorecard half: a critic with no attachment to the work, run until a confirming round comes back clean.
+The plugin also ships a secondary workflow, the document scorecard: it builds an adversarial persona for a document's actual toughest audience, harvests verifiable facts, scores concerns on a Fibonacci risk scale and measures the residual after each iteration. See [Document scorecard](#document-scorecard).
 
 ## Installation
 
+Run in a terminal, then restart Claude Code or run `/reload-plugins`:
+
 ```bash
-/plugin marketplace add https://github.com/stellarshenson/claude-code-plugins.git
-/plugin install devils-advocate@stellarshenson-marketplace
+claude plugin marketplace add https://github.com/stellarshenson/claude-code-plugins.git
+claude plugin install devils-advocate@stellarshenson-marketplace
 ```
 
 ## Commands
 
 | Command | What it does |
 |---------|-------------|
-| `/devils-advocate:run` | Full end-to-end workflow: setup, evaluate, then iterate until residual is acceptable |
-| `/devils-advocate:setup` | Build the devil persona and harvest the fact repository for a target document |
-| `/devils-advocate:evaluate` | Generate the baseline concern catalogue and scorecard |
-| `/devils-advocate:iterate` | One improvement cycle: decide approach, apply changes, version, re-score, rename |
-| `/devils-advocate:adversarial-review` | Hostile independent review of code or artefacts - spawn fresh `claude -p` reviewers seeded with one of the expert adversaries |
+| `/devils-advocate:adversarial-review` | Hostile independent review of code or artefacts - spawn fresh reviewer subagents, or `claude -p` reviewers where tools must be denied, seeded with one of the expert adversaries |
+| `/devils-advocate:improve-artefact` | Document scorecard: persona and facts, baseline score, then corrections and a new score until the residual is acceptable, all in one call |
 
 ## Skills
 
 | Skill | Trigger | Purpose |
 |-------|---------|---------|
-| `devils-advocate` | "devil's advocate", "critique this", "scorecard", "pushback scenarios" | Auto-triggers the full workflow on critical-analysis requests |
-| `devils-advocate:setup` | Invoked by `run` or directly | Persona construction and fact harvesting |
-| `devils-advocate:evaluate` | Invoked after setup | Concern catalogue and baseline scorecard |
-| `devils-advocate:iterate` | Invoked per improvement cycle | Improve, version, re-score, rename |
-| `devils-advocate:adversarial-review` | "adversarial review", "red-team this", "find bugs in my change", "audit the architecture", "review before ship" | Hostile review of code and artefacts by spawning fresh `claude -p` reviewers |
+| `devils-advocate:adversarial-review` | "adversarial review", "red-team this", "find bugs in my change", "audit the architecture", "review before ship" | Hostile review of code and artefacts by spawning fresh reviewer subagents |
+| `devils-advocate:improve-artefact` | "devil's advocate", "devil's concerns", "scorecard", "pushback", "top gaps" | Scores an artefact from its toughest reader's chair, corrects it and scores it again |
 
-## Adversarial review - the same hostility, pointed at code
+## Adversarial review
 
-The scorecard workflow above attacks a *document*. `adversarial-review` attacks a *change*, and it does it by spawning fresh, context-free `claude -p` subprocesses as the reviewers. A second model with no attachment to the code catches what the author rationalises away.
+`adversarial-review` attacks a change, a repository or a document by spawning fresh, context-free reviewer subagents, one per lens, or `claude -p` subprocesses where tools must be denied. A second model with no attachment to the work catches what the author rationalises away.
 
 Two modes, composable with any adversary:
 
@@ -92,7 +82,19 @@ The `popular-science` adversary reviews against the shared craft canon that the 
 
 The [marketplace README](../../README.md#advantages-over-ad-hoc-review) compares `adversarial-review` with an ad hoc adversarial review, with the effects measured in real runs.
 
-## Reference examples
+## Document scorecard
+
+The document scorecard is the plugin's secondary workflow.
+
+Your reviewer / client / court / investor / VP will tear your document apart. Claude won't. Claude will tell you it looks great and ship.
+
+This plugin builds an adversarial persona for the document's actual toughest audience, harvests verifiable facts from source material, generates a risk-scored concern catalogue, and iterates corrections until residual risk is acceptable. Risk uses a Fibonacci scale (1-8) for likelihood and impact (1-64 combined). Every iteration produces a measurable residual; versioned filenames embed it (`<name>_v07_15.md` where 15 is the residual) so the trajectory is visible in the file listing.
+
+**Real trajectory from `examples/executive-pushback-analysis.md`**: an executive summary defending a missed KPI, baseline residual 269 across 21 concerns, converged to residual 2 across 8 iterations. That is a measurable convergence on a real document, not vibes.
+
+Unlike qualitative tools like [grill-me](https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me) or [Devil's Advocate Protocol](https://mcpmarket.com/tools/skills/devil-s-advocate-protocol), this plugin is semi-data-science: the devil is inferred from existing conversations / emails / meeting transcripts (or described manually), every concern gets a Fibonacci risk score, and each iteration produces a measurable residual so convergence is visible. Versioned files with embedded scorecards create an audit trail.
+
+### Reference examples
 
 Four worked analyses ship in `examples/`. Open them for full personas, concern catalogues, and score trajectories.
 
@@ -103,30 +105,30 @@ Four worked analyses ship in `examples/`. Open them for full personas, concern c
 | [kg-builder-design-analysis.md](examples/kg-builder-design-analysis.md) | Architecture design doc | 2 of 10 concerns shown, 88.9 -> 15.5 |
 | [kg-builder-full-analysis.md](examples/kg-builder-full-analysis.md) | Same | All 10 concerns, 6 scorecards, 88.9 -> 15.5 |
 
-## Artefacts
+### Artefacts
 
 - `devils_advocate.md` - persona, concerns, scorecards accumulated across iterations
-- `fact_repository.md` - verified claims with sources, harvested during setup
+- `fact_repository.md` - verified claims with sources, harvested in the first step
 - `<name>_v<NN>_<score>.md` - versioned corrections with embedded scorecard, produced by each iteration
 
-## Quick start
+### Quick start
 
 ```bash
-# Full workflow end-to-end
-/devils-advocate:run
-
-# Or step by step
-/devils-advocate:setup        # 1. build persona, harvest facts
-/devils-advocate:evaluate     # 2. generate concerns and baseline scorecard
-/devils-advocate:iterate      # 3. improve, version, re-score (repeat)
+/devils-advocate:improve-artefact proposal.md for the finance director
 ```
 
-## How it works
+The files beside the artefact decide where the run starts:
 
-Every concern is scored on Fibonacci likelihood x impact (1-64), and each iteration computes a residual = risk x (1 - score). Versioned filenames embed the running document residual so the trajectory is visible in the file listing. For the full scoring model, persona construction, and iterate loop details, see the skills:
+- With no `devils_advocate.md` it builds the persona and the fact repository first
+- With persona and facts it scores the artefact
+- With a scorecard it asks how you want to improve: your suggestions, the recommended options, a discussion of each concern, or a new score for a text you edited yourself
+- When you ask for a score only, it stops after the scorecard
 
-- `skills/setup/SKILL.md` - persona construction and fact harvesting
-- `skills/evaluate/SKILL.md` - concern catalogue and scoring model
-- `skills/iterate/SKILL.md` - the four-step iterate loop and stop conditions
-- `skills/run/SKILL.md` - end-to-end wrapper
-- `skills/adversarial-review/SKILL.md` - the two modes, the rounds protocol, spawn mechanics and gotchas, and the pluggable adversaries
+### How it works
+
+Every concern is scored on Fibonacci likelihood x impact (1-64), and each iteration computes a residual = risk x (1 - score). Versioned filenames embed the running document residual so the trajectory is visible in the file listing. The details are in the skill files:
+
+- `skills/adversarial-review/SKILL.md` - the two modes, the review loop and the pluggable adversaries
+- `skills/adversarial-review/references/` - `manual-rounds.md` (the rounds protocol), `spawn-mechanics.md` (spawn mechanics and gotchas), `loop-spec.md` (the loop contract)
+- `skills/improve-artefact/SKILL.md` - concern catalogue, scoring model, improvement cycle and stop conditions
+- `skills/improve-artefact/references/setup.md` - persona construction and fact harvesting

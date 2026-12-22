@@ -1,18 +1,16 @@
 # SVG Validation and Verification
 
-Twelve tools shipped in `stellars-claude-code-plugins` pip package. Install once, use via `svg-infographics` CLI. No optional extras.
-
-The CLI is the deterministic floor of the validation split - construction, geometry, colour arithmetic, roster honesty, and nothing more. Legibility, semantic fit and aesthetic quality are generative judgments made by the validator process; the full split lives in `docs/acc-crit-claude-code-plugins.md` (repo root). A CLI PASS alone is never a ship decision.
+The CLI is the deterministic floor of the validation split - construction, geometry, colour arithmetic, roster honesty, and nothing more. Legibility, semantic fit and aesthetic quality are generative judgments made by the validator process. A CLI PASS alone is never a ship decision.
 
 ## Stop-and-think warning-ack gate (MANDATORY)
 
-Every **producer** tool in svg-tools (generates an artefact - SVG snippet, coordinates, layout, render) blocks its primary output whenever any warning fires. Output resumes only after the caller acknowledges each warning with a deterministic token and terse reasoning. This is not optional and there is no bulk override.
+Every **producer** tool in svg-tools (generates an artefact - SVG snippet, coordinates, layout, render) blocks its primary output whenever any warning fires. Output resumes only after the caller acknowledges each warning with a deterministic token and terse reasoning. This is not optional.
 
-**Gate matrix** (Release D):
+**Gate matrix**:
 
 | Tool | Gated? | Warnings blocked |
 |---|---|---|
-| `calc_connector` (straight / L / L-chamfer / spline / manifold) | YES | direction omission, L-routing underconstrained, stem-length, stem/head ratio, manifold spine-offset, T-junction hints, FLOW REVERSED, TWIST, soft-cap controls |
+| `connector` (straight / L / L-chamfer / spline / manifold) | YES | direction omission, L-routing underconstrained, stem-length, stem/head ratio, manifold spine-offset, T-junction hints, FLOW REVERSED, TWIST, soft-cap controls |
 | `charts` | YES | palette contrast findings (light + dark modes vs background) |
 | `drawio_shapes` | YES | indexer warnings (file not found, parse errors, unrecognised root tag) |
 | `empty-space` | YES | tolerance-below-20px warning |
@@ -23,10 +21,10 @@ Every **producer** tool in svg-tools (generates an artefact - SVG snippet, coord
 **Contract** (identical across every gated tool):
 
 1. Run the tool. Any warning makes it exit 2 with a `BLOCKED` block listing one deterministic token per warning.
-2. Token format: `W-xxxxxxxx` (8 hex chars), computed as `sha256(canonical_argv, warning_text)[:8]`. Same input + same warning text = same token across reruns.
-3. Fix the input (preferred) OR rerun with `--ack-warning TOKEN=reason` once per warning. No bulk override - one flag per warning, one reason per warning.
+2. Token format: `W-xxxxxxxx` (8 hex chars), a hash of the tool and the warning text. Same warning text = same token across reruns, whatever other flag you fix.
+3. Fix the input (preferred) OR rerun with `--ack-warning TOKEN=reason` once per warning. `--ack-class NAME=reason` covers every warning that opens with the same hyphenated class name (`SOFT-ALIGNMENT`, `GRID-SNAP`); HARD, WARNING and HINT lines have no class and need a token each.
 4. Acked: tool prints an audit summary of `[TOKEN] warning / reason: ...` pairs on stderr, then proceeds to output.
-5. Input or warning text changes -> token changes -> a stale ack no longer matches -> gate blocks again. You cannot silently pass a different defect by reusing an old ack.
+5. Warning text changes (geometry warnings carry their coordinates) -> token changes -> a stale ack no longer matches -> gate blocks again. You cannot silently pass a different defect by reusing an old ack.
 
 **Reasoning MUST be terse.** One short clause that names the constraint. Good: `'card column locked'`, `'T-junction middle, desired visual'`, `'palette anchored on brand spec'`. Bad: `'known issue'`, `'I know what I'm doing'`, `'see ticket'`, `'geometry constrained'` (too vague - which constraint?). Bad reasons fail review; a stack of vague acks is a signal the input needs rework.
 
@@ -53,7 +51,7 @@ svg-infographics connector --mode manifold --starts "[...]" ... \
 
 Install and version check: the toolchain gate in `SKILL.md`. A green `--help` proves nothing; only the version compare does.
 
-Task tracking MANDATORY: TaskCreate/TaskUpdate when running validation. One task per checker run + fix cycle.
+Task tracking MANDATORY: TaskCreate/TaskUpdate when running validation. One task per `finalize` run + fix cycle.
 
 ## The checklist (`finalize --checklist`)
 
@@ -264,19 +262,13 @@ svg-infographics collide --connectors-d '["M ... L ...", ...]'   # path d string
 
 ```bash
 # Straight
-svg-infographics connector --from 520,55 --to 590,135 --standoff 2 --arrow end
+svg-infographics connector --from 520,55 --to 590,135 --direction forward --standoff 2
 
 # With cutout (splits into two segments)
-svg-infographics connector --from 353,122 --to 200,84 --standoff 2 --cutout 236,90,78,13
-
-# L-route between rects (CANONICAL)
-svg-infographics connector --mode l-chamfer \
-  --src-rect "70,90,60,40"  --start-dir E \
-  --tgt-rect "370,160,60,40" --end-dir S \
-  --chamfer 4 --standoff 2 --arrow end
+svg-infographics connector --from 353,122 --to 200,84 --direction forward --standoff 2 --cutout 236,90,78,13
 ```
 
-See `rules/connector.md` "Connector tool reference" for full modes + flags.
+L-route and manifold commands, modes + flags: `rules/connector.md`.
 
 ## Tool: primitives (generative)
 
@@ -370,7 +362,7 @@ Do not re-list the machine-checkable rows by hand - `finalize --checklist` owns 
 
 The manual boxes above stay manual: they cover intent (transparent background, guide grid, z-order, unicode glyphs, 7px minimum, card fill opacity) that no checker decides.
 
-## Troubleshooting (moved from standards.md)
+## Troubleshooting
 
 - **Text invisible in dark mode**: use CSS class, not inline fill
 - **Overlapping elements**: re-verify against grid comment, run `overlaps`

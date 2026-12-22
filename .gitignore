@@ -1,6 +1,4 @@
 # Project-specific
-.autobuild/
-.auto-build-claw/
 tmp/
 .playwright-mcp/
 logs/

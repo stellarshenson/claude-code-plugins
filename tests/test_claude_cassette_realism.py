@@ -1,9 +1,8 @@
 """Realism tests that exercise real recorded `claude -p` responses.
 
 The synthetic-mock tests in `test_journal_tools.py::TestSpawnSubprocessSoftLanding`
-and `test_orchestrator.py::TestClaudeEvaluateNoSessionPersistence` verify the
-structural contract (flag presence, retry logic, parse paths). These tests
-verify the same code paths against REAL claude output - format drift in the
+verify the structural contract (flag presence, retry logic, parse paths). These
+tests verify the same code paths against REAL claude output - format drift in the
 binary's response (stderr leaks, JSON envelope changes, model-swap retry text)
 would silently break the synthetic-mock tests because the mocks are
 hand-crafted. Cassettes recorded once via `tests/record_claude_cassettes.py`
@@ -24,7 +23,6 @@ from __future__ import annotations
 import pytest
 
 from _cassette_prompts import (
-    build_pass_evaluation_prompt,
     build_standardize_padded_prompt,
     build_standardize_rationale_rich_prompt,
 )
@@ -74,27 +72,6 @@ class TestStandardizeSubprocessRealism:
         assert rewritten is not None
         # Rewritten body sits within the Extended tier (or condensed below).
         assert 1 <= len(rewritten.split()) <= 400
-
-
-class TestOrchestratorClaudeEvaluateRealism:
-    """Real recorded claude response for `_claude_evaluate` PASS verdict."""
-
-    def test_simple_pass_evaluation(self, claude_p_cassette, monkeypatch, tmp_path):
-        """Recorded PASS/FAIL prompt -> real claude returns 'PASS: ...' on first
-        line. `_claude_evaluate` parses the first line to decide passed/failed.
-
-        This is the canonical happy path the autobuild readback/gatekeeper
-        gates hit dozens of times per iteration.
-        """
-        from stellars_claude_code_plugins.autobuild import orchestrator
-
-        monkeypatch.setattr(orchestrator.subprocess, "run", claude_p_cassette)
-        monkeypatch.setattr(orchestrator, "DEFAULT_ARTIFACTS_DIR", tmp_path)
-
-        prompt = build_pass_evaluation_prompt()
-        passed, output = orchestrator._claude_evaluate(prompt)
-        assert passed is True
-        assert output.strip().upper().startswith("PASS")
 
 
 class TestCassetteMissingFailsLoudly:

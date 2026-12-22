@@ -1,5 +1,5 @@
 ---
-description: Create a new data science project from copier template
+description: Use when a data science project does not exist yet and the user wants its repo - start, set up, create or scaffold a new or empty project, "I only have an idea", the standard Makefile, folders and environment, the copier-data-science template. For a repo that already holds notebooks, data or a .copier-answers.yml use datascience:fix-project.
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, AskUserQuestion, Skill]
 argument-hint: "project name and brief description"
 ---

@@ -1,8 +1,8 @@
 """Guard against stale module paths referenced from CI workflows.
 
 CI runs `python -c "from stellars_claude_code_plugins.X import Y"` snippets to
-verify the wheel imports cleanly. When the package is renamed (e.g. `engine` ->
-`autobuild`), those snippets become silent landmines that only blow up in CI.
+verify the wheel imports cleanly. When a module is renamed or removed, those
+snippets become silent landmines that only blow up in CI.
 
 These tests parse `.github/workflows/ci.yml`, extract every `from
 stellars_claude_code_plugins...` import statement, and import them in-process so

@@ -29,7 +29,7 @@ The `<g id="background">` group holds either:
 - Solid backplate: `fill-opacity: 0-0.04`. Zero = transparent (matches slide / document bg). Small tint warms the canvas.
 - Dark-mode override: slightly higher opacity (0.08-0.15) because dark backgrounds absorb texture more.
 
-## Texture families (`--background-texture` values)
+## Texture families (`background --type` values)
 
 - `circuit` - PCB trace lines with node dots at intersections. Good for tech / data / infrastructure diagrams.
 - `neural` - Organic branching (dendrite-like). Good for ML / AI / cognition diagrams.
@@ -49,7 +49,7 @@ Content elements (cards, connectors, text) should not visually sit "underneath" 
 - Offset the card so it sits in a lighter region of the texture
 - Regenerate the texture with a different seed
 
-## Dark mode (MANDATORY when `--dark-mode required`)
+## Dark mode (MANDATORY)
 
 Every texture stroke / fill MUST have a dark-mode override. Standard pattern:
 
@@ -66,7 +66,7 @@ The `background` tool emits this override automatically; hand-crafted background
 
 The background `<g>` MUST have `id="background"` or `id` ending in `-background` (e.g. `id="circuit-background"`), or `class` containing `"background"`. Without this, `check` counts 0 backgrounds and the declaration fails.
 
-## Decorative background imagery (moved from standards.md)
+## Decorative background imagery
 
 Faint thematic icons layered behind content (distinct from procedural textures above):
 

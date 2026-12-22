@@ -75,7 +75,7 @@ Callouts must be inside groups matching:
 
 Plural container groups (`<g id="callouts">`) wrap them all but are NOT counted; each per-callout `<g>` inside is one count.
 
-## Callout placement rules (moved from standards.md)
+## Callout placement rules
 
 Callout = leader line + italic text annotating element. Six rules:
 
@@ -91,7 +91,7 @@ Mode scoring detail (solver):
 - **Leader mode**: standoff default 20px. Score: leader length (sweet spot 55px), diagonal angle, target overshoot, preferred side
 - **Leaderless mode**: standoff default 5px (tighter - no leader). Score pulls bbox CENTRE toward target (sweet spot 0); symmetric labels settle centred. **Target trick**: to land label ABOVE shape, place target ~8-12px above shape top edge
 
-## Callout naming convention (moved from standards.md)
+## Callout naming convention
 
 Every callout uses the `callout` namespace in THREE places:
 
@@ -115,7 +115,7 @@ All callout groups live inside top-level `<g id="callouts">` layer. Non-complian
 </g>
 ```
 
-## Callout construction workflow (moved from standards.md)
+## Callout construction workflow
 
 Three-step workflow around the solver:
 

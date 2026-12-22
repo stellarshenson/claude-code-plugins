@@ -16,7 +16,7 @@ Resource for the `notebook-standards` skill. How to write good matplotlib figure
 
 ## Plot types (one call each)
 
-- Line (trend / time series): `ax.plot(x, y, lw=2, marker="o")`
+- Line (trend / time series): `ax.plot(x, y, lw=2, marker="o")`; several lines take a different marker each (SKILL.md Figures)
 - Scatter (relationship): `ax.scatter(x, y, s=sizes, c=vals, cmap="viridis", alpha=0.6)`
 - Bar (categorical): `ax.bar(cats, vals)`, horizontal `ax.barh(cats, vals)`
 - Histogram (distribution): `ax.hist(data, bins=30, edgecolor="black")`

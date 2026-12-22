@@ -1,7 +1,7 @@
 <!--
   04_svg_infographics_workflow.svg - svg-infographics plugin banner for README
   Shows: left title block + right visual with 6-phase workflow (numbered circles)
-  and 8 shipped tool badges grouped into validators and calculators.
+  and 8 of the 29 CLI tools as badges, grouped into validators and calculators.
   Intent: communicate "structured workflow + automated checkers, not just raw generation".
   Theme: Stellars-Tech (teal primary).
 -->
@@ -40,7 +40,7 @@
   <text x="20" y="70" font-family="Segoe UI, Arial, sans-serif" font-size="10" class="fg-3">Grid-first SVG infographics</text>
 
   <rect x="20" y="86" width="60" height="14" rx="2" fill="#005f7a" fill-opacity="0.08"/>
-  <text x="50" y="96" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-2" text-anchor="middle">8 TOOLS</text>
+  <text x="50" y="96" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-2" text-anchor="middle">29 TOOLS</text>
   <rect x="86" y="86" width="74" height="14" rx="2" fill="#005f7a" fill-opacity="0.08"/>
   <text x="123" y="96" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-2" text-anchor="middle">DARK MODE</text>
   <rect x="166" y="86" width="60" height="14" rx="2" fill="#005f7a" fill-opacity="0.08"/>
@@ -71,7 +71,7 @@
   <!-- Phase 3 -->
   <circle cx="402" cy="78" r="20" fill="#005f7a" fill-opacity="0.10" class="stroke-1" stroke-width="1"/>
   <text x="402" y="76" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="accent-1" text-anchor="middle">03</text>
-  <text x="402" y="89" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" class="fg-1" text-anchor="middle">SCAF</text>
+  <text x="402" y="89" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" class="fg-1" text-anchor="middle">STRC</text>
 
   <!-- Phase 4 -->
   <circle cx="458" cy="78" r="20" fill="#005f7a" fill-opacity="0.10" class="stroke-1" stroke-width="1"/>
@@ -98,15 +98,15 @@
   <!-- Phase labels below circles -->
   <text x="290" y="115" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-3" text-anchor="middle">research</text>
   <text x="346" y="115" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-3" text-anchor="middle">grid</text>
-  <text x="402" y="115" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-3" text-anchor="middle">scaffold</text>
+  <text x="402" y="115" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-3" text-anchor="middle">structure</text>
   <text x="458" y="115" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-3" text-anchor="middle">content</text>
   <text x="514" y="115" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-3" text-anchor="middle">finishing</text>
   <text x="570" y="115" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="accent-2" text-anchor="middle">validation</text>
 
   <!-- Right info block (stats) -->
   <text x="620" y="60" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="600" class="accent-1" letter-spacing="1.5">SHIPPED</text>
-  <text x="620" y="80" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" class="fg-1">8</text>
-  <text x="650" y="80" font-family="Segoe UI, Arial, sans-serif" font-size="9" class="fg-3">tools</text>
+  <text x="620" y="80" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" class="fg-1">29</text>
+  <text x="655" y="80" font-family="Segoe UI, Arial, sans-serif" font-size="9" class="fg-3">tools</text>
   <text x="620" y="100" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" class="fg-1">60+</text>
   <text x="660" y="100" font-family="Segoe UI, Arial, sans-serif" font-size="9" class="fg-3">examples</text>
   <text x="620" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="8" class="fg-4">grid-first  -  CSS classes  -  validated</text>
@@ -133,7 +133,7 @@
   <rect x="716" y="152" width="72" height="18" rx="2" fill="#7a4a15" fill-opacity="0.10" stroke="#7a4a15" stroke-width="0.6"/>
   <text x="752" y="164" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-2" text-anchor="middle">geom</text>
   <rect x="792" y="152" width="72" height="18" rx="2" fill="#7a4a15" fill-opacity="0.10" stroke="#7a4a15" stroke-width="0.6"/>
-  <text x="828" y="164" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-2" text-anchor="middle">text-to-path</text>
+  <text x="828" y="164" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-2" text-anchor="middle">boolean</text>
 
   <!-- Bottom legend -->
   <rect x="260" y="180" width="6" height="6" fill="#005f7a" fill-opacity="0.5"/>

@@ -1,18 +1,18 @@
 ---
 name: standardize
-description: Standardize oversized / mis-marked journal entries via the ACP repair loop. For each offender, the shipped prompt YAML drives a focused `claude -p` subprocess that decides Extended vs Condense vs Drop-marker; the CLI applies the verdict. Triggers - "standardize journal", "fix journal entry tiers", "repair journal".
+description: Use when entries of the project journal have the wrong length for their marker and are to be put right in place - journal-tools check warns of entries over 150 words without [Extended] or marked [Extended] but short - or the user says "standardize journal", "fix journal entry tiers", "repair journal", "our entries are the wrong length". To move the text of one long entry into a page of its own use journal:article.
 allowed-tools: [Read, Write, Edit, Bash, Glob]
 ---
 
 # Standardize Journal Entries
 
-The `journal-tools check` validator flags three failure modes:
+`journal-tools standardize --all` repairs three of the findings of `journal-tools check`:
 
 - **Standard over target** - body > 150 words, no `[Extended]` marker → either depth is real (add marker) or body is inflated (condense).
-- **Extended over max** - body > 400 words even with `[Extended]` marker → condense, marker can stay. (Alternative when the depth is worth preserving: `/journal:article N` extracts the body into `docs/<slug>.md` and slims the entry to a summary + link.)
+- **Extended over max** - body > 400 words even with `[Extended]` marker → condense, marker can stay.
 - **Spurious marker** - `[Extended]` present but body < 150 words → marker is false advertising → drop it.
 
-This command repairs all three via the ACP companion-process pattern: a shipped prompt YAML at `src/stellars_claude_code_plugins/journal/prompts/standardize.yaml` defines the per-entry rubric, the CLI renders it for one entry at a time, a fresh `claude -p` subprocess returns a structured decision, the CLI applies it. Run after a `journal-tools check` reports warnings; never inline-edit oversized entries by hand.
+It leaves every other finding as it is; their repairs are in the table of journal:journal (`skills/journal/SKILL.md`).
 
 ## Pre-flight install (MANDATORY, no asking)
 
@@ -31,36 +31,24 @@ The upgrade always runs - a stale-but-importable install is exactly the failure 
 
 ## Procedure
 
-Default journal path is `.claude/JOURNAL.md` unless an argument is passed.
+Default journal path is `.claude/JOURNAL.md` unless an argument is passed. Keep this order:
 
-### Happy path — one CLI call
+1. **An entry over 400 words whose detail must survive**: `/journal:article N` first, with the number the check printed. It extracts the body into `docs/<slug>.md` and slims the entry to a summary + link. `--all` condenses every entry that is still over 400 words, and the words it cuts are stored nowhere else.
+2. **A gap in the numbers**: `journal-tools sort .claude/JOURNAL.md`. Every number after the gap changes, so an entry number from the old check output names another entry from here on.
+3. The repair, one call for all flagged entries:
 
-```bash
-journal-tools standardize .claude/JOURNAL.md --all
-```
+   ```bash
+   journal-tools standardize .claude/JOURNAL.md --all
+   ```
 
-`--all` walks every flagged entry in order:
+   It decides each entry in a `claude -p` subprocess of its own, applies the decision and runs the check at the end. A refused, timed-out or unparseable response leaves the entry as it was and prints `entry N: SKIP (...)`. On a fully clean check (zero errors AND zero warnings) it writes a `<!-- standardize-clean: YYYY-MM-DD -->` comment near the journal top.
 
-- `drop_marker` candidates apply immediately (no subprocess).
-- `decide` / `condense` candidates spawn one focused `claude -p` subprocess each, with the CLAUDECODE env var stripped, stderr suppressed, the `--no-session-persistence` flag set (so the subprocess does NOT leave a JSONL file under `~/.claude/projects/<slug>/` per entry), and a sonnet-4 retry on usage-policy refusal.
-- Each decision is parsed via the YAML grammar and applied through the existing `--apply` write path.
-- Unparseable / refused / timed-out subprocess responses skip the entry with a `SKIP ...` log line and continue; nothing crashes mid-sweep.
-- After the loop, `check_journal` runs once. On a fully clean validator exit (zero errors AND zero warnings) the CLI writes a `<!-- standardize-clean: YYYY-MM-DD -->` comment near the journal top for forensics. Any remaining warnings or errors are surfaced for follow-up.
+   Flags: `--standard-target N` (default 150), `--extended-max N` (default 400), the same as in `check`.
+4. **An entry is still flagged**: run step 3 once more. Still flagged after the second run: stop, show the user the entry, its warning and its line from the `--all` output, and let them decide. No third run: the rubric is deterministic enough that the body needs human review, not another model spin.
 
-This is the only command you need for 99% of runs. Everything below is the manual procedure for debugging individual entries — useful when `--all` skipped an entry and you want to inspect the subprocess prompt or step through one decision at a time interactively.
+Never edit the text of an entry by hand, before, during or after the run - only via `journal-tools standardize`. The CLI handles the structural rewrite (preserving indentation, joining body onto a single Result line, dropping the marker when condense pushes back into Standard).
 
 ## Debugging one entry
 
-The manual `--list` / `--prompt N` / `--apply N` walk, for when `--all` logged a `SKIP` and you want to see the prompt or step through one decision: `skills/journal/references/standardize-manual.md`.
-
-## Rules
-
-- ALL subprocess calls MUST use `env -u CLAUDECODE` (or set `env={k: v for k, v in os.environ.items() if k != "CLAUDECODE"}` in Python). Without this the SDK hangs on file ops. Reference: `acp` skill, "Critical: Strip CLAUDECODE Env Var".
-- Soft landing on usage-policy refusal. Default model occasionally flags benign technical bodies (long file-path lists, words like FAIL / kill / inject as plain prose). Retry once with `--model sonnet` (the alias; a dated id stops working when that model is retired) before surfacing the entry to the user. Trigger: `grep -q "violate our Usage Policy"` on the decision file. One retry only - if Sonnet also refuses, report the entry and skip; do not chain further model swaps. `--all` already enforces this contract in code.
-- One subprocess per entry per `--all` run. If a subprocess produced a non-compliant body (e.g. condensed but still >150 without marker), do NOT manually retry inside the same session — re-run `journal-tools standardize --all` and the candidate either re-fires or settles. The rubric is deterministic enough that two manual retries chasing the same entry usually means the body needs human review, not another model spin.
-- Subprocess calls MUST add `--no-session-persistence`. The standardize decisions are one-shot and never resumed; persisting their session JSONL files accumulates one extra file per entry under `~/.claude/projects/<slug>/`. `--all` adds the flag automatically; the manual procedure block below also carries it.
-- ONE subprocess per entry. Do not bundle multiple entries into a single `claude -p` prompt - it defeats the focused-decision principle and lets the subprocess drift across boundaries.
-- Subprocess `--max-turns 3` cap. The task is a single decision; more turns means the subprocess is wandering.
-- Never edit `JOURNAL.md` directly during standardize - only via `journal-tools standardize --apply`. The CLI handles the structural rewrite (preserving indentation, joining body onto a single Result line, dropping the marker when condense pushes back into Standard).
-- Numbering is preserved. The standardize flow never touches entry numbers; if you need renumbering, that is `journal-tools sort`, run BEFORE standardize.
-- The shipped `prompts/standardize.yaml` is the single source of truth for the decision rubric. Bump the YAML's `version:` field on breaking changes and the CLI refuses unknown versions - no silent prompt drift between wheel + slash command versions.
+When `--all` printed `SKIP` for an entry and the user wants to see the prompt or the response, or to step through that one decision, read `references/standardize-manual.md` before you start a `claude -p` subprocess yourself.
+<!-- improved 2026-12-21 | body 987→632w / 61→48L | quality 33/35 assertions, 1 blinded grader (n=5/cell, uncalibrated) | trigger 7/8 held-out | on haiku | via improve-skill -->

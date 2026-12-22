@@ -1,4 +1,4 @@
-"""Stellars Claude Code Plugins - shared orchestration engine."""
+"""Stellars Claude Code Plugins - shared command-line tools."""
 
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _version

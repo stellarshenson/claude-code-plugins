@@ -5,7 +5,7 @@ Source papers, labelled claims, and archived grounding benchmark results for the
 ## Contents
 
 - **`papers/`** - 5 source PDFs: Liu 2023 (lost in the middle), Han 2024 (LLM multi-agent), Ye 2024 (justice or prejudice), Deng 2023 (rephrase-and-respond), Madaan 2023 (self-refine)
-- **`grounding-results/`** - archive of the six-iteration autobuild cycle that optimised the general grounding cascade (exact → fuzzy → BM25 → semantic)
+- **`grounding-results/`** - archive of the six-iteration improvement cycle that optimised the general grounding cascade (exact → fuzzy → BM25 → semantic)
   - `data/` - ground-truth fixtures: `liu2023.txt` / `han2024.txt` / `ye2024.txt` source texts + paired `*_claims.json` (14 labelled claims each)
   - `scripts/` - benchmark harness: `bench_liu_accuracy.py`, `bench_numeric.py`, `bench_agreement_gap.py`, `bench_portability.py`, `calibrate.py`, `calibrate_cv.py`, `validate.py`
   - `BENCHMARK.md` - composite score formula + full iteration log (baseline 69.3 → 0.0)

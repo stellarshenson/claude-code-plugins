@@ -1,5 +1,5 @@
 ---
-description: Add, close, reject, relate or audit acceptance criteria in the project's acc-crit document - permanent category-scoped ids (ACC-AUTH-102), author handles, test hints and tags, all through the pm-tools CLI
+description: "Use when the user says acceptance criteria, acc crit or requirement, names a criterion or an ACC- id, wants something written down so that a tester can check it later, or says a criterion is met, verified, changed, replaced or cut. For wrong behaviour somebody saw use defect; for counts, lists and test coverage use report; for a second opinion on the criteria use review"
 allowed-tools: [Read, Write, Bash, Skill]
 argument-hint: "the criterion work, e.g. 'add a criterion that the session times out after 30 idle minutes' or 'close ACC-AUTH-4, verified in v1.3.0'"
 ---

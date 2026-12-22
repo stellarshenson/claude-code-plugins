@@ -2,7 +2,7 @@
 
 Mandatory sequential workflow. Every SVG goes through all 6 phases in order. No shortcuts. No batching across images. Complete image N before starting image N+1.
 
-See `tools.md` for full tool inventory. See `standards.md` for rules. See `validation.md` for checker usage.
+See `tools.md` for full tool inventory. See `standards-core.md` for rules. See `validation.md` for checker usage.
 
 ## Dynamic phase tracking
 
@@ -91,7 +91,7 @@ Wrong call reads as clutter (needless leader) or an orphan (missing leader). Pic
 ## Phase 5 — Finishing
 
 1. Verify arrow placement — every `<path>` + `<polygon>` matches `connector` output for same `--from`/`--to`/`--mode`. Discrepancy = workflow violation
-2. Callout labels via `svg-infographics callouts` (joint solver). See `standards.md` for plan JSON shape + workflow
+2. Callout labels via `svg-infographics callouts` (joint solver). See `rules/callout.md` for plan JSON shape + workflow
 3. File description comment before `<svg>`: filename, shows, intent, theme
 
 ## Phase 6 — Validation (batch-fix protocol)
@@ -142,7 +142,7 @@ Before touching code:
 - Which cell in the document does this SVG illustrate?
 - Which patterns from `examples/` match closest? (card grid / timeline / flow / hub-and-spoke / layered)
 - Numbers to surface — focal stats, thresholds, counts
-- Which theme swatch? If none approved, halt: run `/svg-infographics:theme` first
+- Which theme swatch? A brief marked `headless`: the one it names, go on without approval. Any other: if none approved, halt: run `/svg-infographics:theme` first
 
 ### Phase 2 depth
 
@@ -185,31 +185,10 @@ Straight between rects:
 ```bash
 svg-infographics connector --mode straight \
   --src-rect "40,80,560,160"  --tgt-rect "640,80,560,160" \
-  --standoff 2 --arrow end
+  --direction forward --standoff 2
 ```
 
-L-chamfer between rects:
-
-```bash
-svg-infographics connector --mode l-chamfer \
-  --src-rect "40,80,560,160" --start-dir E \
-  --tgt-rect "640,256,560,160" --end-dir N \
-  --chamfer 4 --standoff 2 --arrow end
-```
-
-Manifold (fan-in + fan-out):
-
-```bash
-svg-infographics connector --mode manifold --auto-tune \
-  --starts "(100,100) (100,200) (100,300)" \
-  --ends   "(700,100) (700,200) (700,300)" \
-  --spine-start "400,200" --spine-end "500,200" \
-  --tension 0.75 --standoff 2 --arrow end
-```
-
-`--auto-tune` escalates tension until strand crossings clear in one call - do not hand-tune and re-run.
-
-Paste `trimmed_path_d` into `<path class="connector">`, polygons into `<polygon class="arrow-head">`.
+L-chamfer and manifold: one complete command each in `rules/connector.md` "Connector tool reference", with what goes from the output into the file.
 
 ### Phase 4 depth — text placement
 
@@ -226,7 +205,7 @@ Place text AFTER visuals. Never eyeball label coordinates.
 
 ### Phase 5 depth — callouts
 
-Use `svg-infographics callouts` (joint solver) — see `standards.md` "Callout construction workflow" for plan JSON shape, leader vs leaderless selection, audit workflow.
+Use `svg-infographics callouts` (joint solver) — see `rules/callout.md` "Callout construction workflow" for plan JSON shape, leader vs leaderless selection, audit workflow.
 
 ### Phase 6 depth — batch-fix protocol
 
@@ -249,7 +228,7 @@ is unclear.
 
 ## Anti-patterns
 
-- Batch-creating multiple SVGs in parallel — violates per-image sequential gate
+- One builder working on several SVGs at once — violates per-image sequential gate (one builder per SVG may run side by side)
 - Skipping Phase 2 "grid only" gate — leads to ad-hoc coordinates throughout
 - Hand-coding connector paths because "it's simple" — breaks validation reproducibility
 - Eyeballing text positions — causes overlap failures that validators catch

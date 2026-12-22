@@ -35,10 +35,10 @@ below is the applied delta only, not the whole change, and it is your only attac
 CLOSURES (all applied so far):
 - <site>: <summary of the fix>
 
-Output a numbered list. For each finding: SEVERITY (CRITICAL/MAJOR/MINOR), the
+Open with the one-line verdict: `VERDICT: SHIP (<n> findings)` or `VERDICT: DO-NOT-SHIP (<n> findings)`.
+Then a numbered list. For each finding: SEVERITY (CRITICAL/MAJOR/MINOR), the
 file, the precise problem, why it's wrong, MATERIALITY (who is harmed on the primary
-path, or material=false), and in a confirming round the CLOSURE it reproduces or breaks. End with the one-line verdict first:
-`VERDICT: SHIP (<n> findings)` or `VERDICT: DO-NOT-SHIP (<n> findings)`.
+path, or material=false), and in a confirming round the CLOSURE it reproduces or breaks.
 
 Here is the unified diff:
 

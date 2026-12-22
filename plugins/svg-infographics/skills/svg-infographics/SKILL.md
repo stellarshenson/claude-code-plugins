@@ -1,6 +1,6 @@
 ---
 name: svg-infographics
-description: Grid-first SVG design workflow producing validated infographics - diagrams, banners, timelines, flowcharts, card grids, charts. Use when creating, fixing or validating any SVG graphic - scaffold a standard format, compute every coordinate via CLI tools, route connectors with direction gates, ship only on a clean finalize plus the Phase 6 readback. Triggers - "create svg", "make svg", "create graphics", "svg infographic", "diagram", "banner", "timeline", "flowchart", "validate svg", "fix svg", "design svg". Fork context - invoke via `Skill(skill="svg-infographics:svg-infographics")` or `/svg-infographics:create`.
+description: Use when an SVG graphic is drawn or changed with the svg-infographics CLI and the question is about the tools or rules themselves - exact arrow or card coordinates, routing around a box, free space, icons, a BLOCKED or ack-warning message, an SVG for Word - or when a builder receives a finished brief. For a new graphic use svg-infographics:create, for a defective one svg-infographics:fix, for a check without changes svg-infographics:validate. Not for Mermaid or draw.io.
 context: fork
 agent: svg-infographics:svg-builder
 model: sonnet
@@ -20,51 +20,49 @@ Preflight → scaffold → author → check → finalize → readback. Skipping 
 1. **Preflight** - declare components via flags; tool returns the rule cards + warnings + tool recommendations THIS image needs. No authoring before it returns.
 
    ```bash
-   svg-infographics preflight --cards 4 \
-     --connectors 1 --connector-mode manifold --connector-direction sinks-to-sources \
-     --backgrounds 1 --headers 1
+   svg-infographics preflight --cards 4 --backgrounds 1 --headers 1 \
+     --connectors 1 --connector-mode manifold --connector-direction sources-to-sinks \
+     --rules-dir "${CLAUDE_PLUGIN_ROOT}/skills/svg-infographics/rules"
    ```
 
-   Connectors / ribbons without `--connector-direction` fail the declaration - direction cannot be inferred from geometry.
+   Without `--rules-dir` the installed CLI answers `Missing rule cards` and returns none. Arrows that share a source or a target are ONE manifold, and it counts as ONE connector, whatever its number of strands. Filled bands without arrowheads are ribbons: `--ribbons N --connector-mode ribbon`, N = number of bands. Connectors / ribbons without `--connector-direction` fail the declaration - direction cannot be inferred from geometry.
 
-2. **Scaffold - via the tool, not by hand.** `svg-infographics scaffold --format <preset> --cols C --rows R --cards N --out <file>` generates the skeleton in one call: viewBox, 5px-snapped grid comments, topology stub, theme CSS + dark mode, hidden `guide-grid` + `grid-100/20/5` inspection layers, the five canonical layers, placeholder cards (`data-placeholder="true"`; doc-header gets slot anatomy instead). A fresh scaffold passes `finalize` with ZERO findings. Presets: `scaffold --list` (doc-stats / doc-timeline / doc-flow / doc-header / doc-grid / slide-16x9 / slide-4x3 / square). Re-theme the CSS against the approved swatch, then replace placeholders keeping the `card-N` ids.
+2. **Scaffold - via the tool, not by hand.** `svg-infographics scaffold --format <preset> --cols C --rows R --cards N --out <file>` generates the skeleton in one call: viewBox, 5px-snapped grid comments, topology stub, theme CSS + dark mode, hidden `guide-grid` + `grid-100/20/5` inspection layers, the five canonical layers, placeholder cards (`data-placeholder="true"`; doc-header gets slot anatomy instead). A fresh scaffold passes `finalize` with ZERO findings. Re-theme the CSS against the approved swatch, then replace placeholders keeping the `card-N` ids.
 
-3. **Author** following the rule bundle. Every tool call passes explicit direction / geometry flags (`rules/connector.md`). Run `svg-infographics map --svg <file>` before placing anything new.
+   The canvas of the concept draft picks the preset, not the preset's name: doc-stats 1800x200, doc-timeline 1800x280, doc-flow 1800x320, doc-header 1800x400, doc-grid 1800x700, slide-16x9 1280x720, slide-4x3 1020x765, square 1080x1080.
 
-4. **Check + finalize.** `svg-infographics check --svg <file>` with the SAME preflight flags (component counts, dark mode, layer discipline, free-floating primitives), then `svg-infographics finalize <file>` - the deterministic floor, exit 1 on any HARD finding. The floor alone is not the delivery gate.
+3. **Author** following the rule bundle. Every tool call passes explicit direction / geometry flags. Run `svg-infographics map --svg <file>` before placing anything new.
 
-5. **Readback - the delivery gate.** Render both PNGs at the concept draft's canvas width (`render-png <file> out.png --mode both --width <width>`), then run the four generative checks in `references/workflow.md`: data-source match, legibility, hypothesis fit, example comparison. Report the findings. Deliver only after.
+   **Arrows**: before you write a `connector` command, also one that somebody else runs or one that came back BLOCKED, make a Read call on `rules/connector.md`; it needs no shell. The complete elbow and manifold commands, the route gates and what goes from the output into the file stand only there.
+
+4. **Check + finalize.** `check` takes the component flags of step 1, every one (component counts, dark mode, layer discipline, free-floating primitives). `finalize` is the deterministic floor: exit 2 while a finding has no ack, exit 1 on any HARD finding. The floor alone is not the delivery gate. Several files of one deck go into one `finalize` call, which then compares them with each other too. Fix ALL findings in one editing pass, then run it again; after 3 runs report what is left.
+
+   ```bash
+   svg-infographics check --svg <file> --cards 4 --backgrounds 1 --headers 1 \
+     --connectors 1 --connector-mode manifold --connector-direction sources-to-sinks
+   svg-infographics finalize <file>
+   ```
+
+5. **Readback - the delivery gate** (Phase 6 in `references/workflow.md`), owed for every file that goes out, also one that somebody calls finished. Render both PNGs at the concept draft's canvas width. `render-png` is a command of its own, not an `svg-infographics` subcommand:
+
+   ```bash
+   render-png <file> out.png --mode both --width <width>   # out.light.png + out.dark.png, transparent
+   ```
+
+   Read both PNGs. Every report about the file - a delivery, a review, a list of what is still open - carries these four lines, each with its result or the word `owed`. The file waits while one is owed:
+
+   ```
+   source:     <each figure = its value in the data source, or the mismatch>
+   legibility: <labels not readable in the light PNG / in the dark PNG, or none>
+   hypothesis: <the claim the graphic must show> - <shown, or what is missing>
+   example:    <the closest reference SVG rendered at the same width> - <the gaps, or none>
+   ```
 
 Resuming or unsure what remains? `svg-infographics workflow --svg <file>` infers the phase from the file and prints unmet gates + next actions - never redo a gate it reports as met.
 
-## Toolbox
-
-Every visible pixel traces back to a CLI call:
-
-- `preflight` / `check` / `finalize` - quartermaster loop, all per-file
-- `consistency --svg <f1> --svg <f2> …` - compares card anatomy (icons, slots, card primitives) across sibling SVGs. `finalize` runs this automatically when passed several files, so the deck close is one multi-file `finalize`; reach for the standalone command only to re-check a deck without re-running the per-file gates
-- `scaffold` - format skeleton: grid, CSS, layers, placeholders (workflow step 2)
-- `workflow` - phase inference + next actions from the file itself
-- `map` - one-glance occupancy scan: ASCII grid, letter = topmost layer per cell (b/n/c/t/o), `.` = free, plus per-layer stats + largest free placement boxes. ONE call replaces several empty-space scans
-- `primitives` - rect / circle / ellipse / diamond / hexagon / star / arc / cube / cuboid / cylinder / sphere / plane / pyramid / gear / cloud / document / speech / thought / spline / axis. Returns anchors. Discovery: `primitives` (bare), `--list`, `--caveman`
-- `connector` - every arrow. Modes: straight, L, L-chamfer, spline, manifold, ribbon (see checklist below)
-- `geom` - align, distribute, attach, midpoint, offset, polar, bisector
-- `boolean` - union / intersection / difference / xor plus `buffer`, `cutout`, `outline` (`rules/shapes.md`)
-- `empty-space` - general-purpose placement finder; `--layers nodes,content` (obstacles ONLY from these) or `--ignore-layers callouts`
-- `place` - position an element inside a container (empty-space under the hood)
-- `callouts` - joint-optimal callout placement solver
-- `charts` - themed data charts via pygal
-- `icons` - bundled icons + catalogue of every icon route (custom / Lucide / draw.io); `shapes` - 1000+ draw.io stencils
-- `background` - procedural textures (circuit, neural, topo, grid, celtic, organic)
-- `mesh` / `wireframe` - 1,254 CC0 props from thebasemesh.com, found by words and drawn as an unstyled edge fragment (`rules/shapes.md`)
-- `text-to-path` - exact text bbox via TTF outline
-- `shaders` (beautify dimension 8) - 10 filter recipes: frosted-glass, water-ripple, iridescent, chromatic-aberration, embossed-metal, light-leak, bokeh, lens-flare, holographic-foil, paper-grain (`rules/shaders.md`)
-- `overlaps` / `contrast` / `alignment` / `connectors` / `css` / `validate` / `collide` - per-defect validators, rolled up by `finalize`
-- `render-png` - SVG → PNG via Playwright
-
 ## Toolchain gate (reinstall every session, refuse only if the library is unavailable - no asking)
 
-Run BEFORE anything else, and ALWAYS upgrade. A stale-but-importable version is the exact failure this gate exists to prevent - an old CLI silently runs old validators (e.g. a pre-1.6.16 connector checker that mis-flags the full-canvas background plate as a card and floods edge-snap). An `import ... || install` guard never upgrades a version that already imports, so force the reinstall unconditionally:
+Run BEFORE anything else, and ALWAYS upgrade: an old CLI silently runs old validators. An `import ... || install` guard never upgrades a version that already imports, so force the reinstall unconditionally:
 
 ```bash
 python3 -m pip install --user --upgrade stellars-claude-code-plugins 2>&1 | tail -1
@@ -90,38 +88,44 @@ Then verify the CLI runs: `svg-infographics --help`.
 Context is the budget - mandatory reads only:
 
 1. `references/standards-core.md` - CSS classes, contrast, grid, structure, z-order (≤8KB)
-2. `examples/INDEX.md` (geometry recipes per pattern) + ONE example closest to the target type
-3. `svg-infographics preflight` declaring every component - the returned rule bundle is your component knowledge
-4. Theme: `theme_swatch.svg` or an existing SVG's palette
-5. On demand, not up front: `references/workflow.md` (phase gates + checklist), `references/validation.md` (unclear finalize finding), `references/tools.md` (which tool exists), `examples/concept_draft_deck.md` (concept-draft shape)
-6. Beautify task? Read `./svg-infographics-beautify.md` local directive first; additions live in `<g id="beautify-decorations">` + `<g id="beautify-icons">`; bg strokes width 2.5-4, opacity 0.04-0.06, cap 0.10
+2. `${CLAUDE_PLUGIN_ROOT}/examples/INDEX.md` (geometry recipes per pattern) + ONE example closest to the target type
+3. Theme: `theme_swatch.svg` or an existing SVG's palette
+
+On demand, not up front:
+
+- `rules/<component>.md` - printed by `preflight` per declared type
+- `references/tools.md` - which tool does X, with its flags (`svg-infographics --help` lists the subcommands)
+- `references/workflow.md` - phase gates + per-image checklist
+- `references/validation.md` - an unclear finalize finding, the severity ladder, ack rules
+- `${CLAUDE_PLUGIN_ROOT}/examples/concept_draft_deck.md` - concept-draft shape
+- Beautify task: `${CLAUDE_PLUGIN_ROOT}/skills/beautify/SKILL.md`, then the project's `./svg-infographics-beautify.md`
 
 ## Key principles
 
-1. **Tool first** - coords from `primitives`, arrows from `connector`, placement from `geom` / `callouts` / `empty-space` / `place`. Never eyeball
+1. **Tool first** - coords from `primitives`, a curve through known points from `primitives spline --points "..." --samples 200` (a hand-written `C` / `Q` bezier for a data curve = violation), arrows from `connector`, placement from `geom` / `callouts` / `empty-space` / `place`. Never eyeball
 2. **Place via empty-space** - before dropping inside a container, `empty-space --edges-only --container-id <id>`. Text / strokes / outlines = obstacles, fills ≠ obstacles
 3. **Symmetry by default** - corner elements equidistant from BOTH adjacent edges; connector standoff equal both ends; equal gaps between cards; equal margins around centred headers. Asymmetry must be intentional and justified against a specific visual rule. When in doubt: equal
-4. **Theme first** - approve `theme_swatch.svg` before deliverables
+4. **Theme first** - approve `theme_swatch.svg` before deliverables. A brief marked `headless` has nobody who could approve: build with the draft and the swatch it names, stop for no approval, and name both as not approved in the last message
 5. **Group everything** - every visual unit = a `<g>`; topology comment declares relationships; no loose elements
 6. **CSS classes only** - `<style>` + `prefers-color-scheme`; `class=`, never inline `fill=`
 7. **File description comment** before `<svg>`: filename, shows, intent, theme
 8. **Five named layers** - `background`, `nodes`, `connectors`, `content`, `callouts`; document order = render order
 9. **Transparent backplate**; contrast via theme - no `#000000`, no `#ffffff`
 10. **Unicode glyphs in `<text>`** - `→` not `->`, `←` not `<-`, `↔` not `<->`, `…` not `...`, `—` not `--`, `×` not `x`, `•` not `*`. ASCII arrow in any text node = FAIL
-11. **Validate before delivery** - `finalize` runs every checker, and the Phase 6 readback is still owed. No finalize run and no readback = no ship
-12. **MS Word scaling compat** - every SVG renders cleanly inserted + scaled in Word: common fonts only (Segoe UI / Arial / Calibri); stroke-width ≥ 0.5; no `filter` / `mask` / `foreignObject` / animation in the Word-targeted variant; light-mode fills stand alone (Word ignores dark `@media`); explicit `viewBox` + `preserveAspectRatio="xMidYMid meet"`; no textPath or >4-stop gradients. Exception: shader effects ship via the print-strip workflow - `<file>+_print.svg` (filters stripped) for Word, `<file>+.svg` for web (`rules/shaders.md`)
+11. **Validate before delivery** - `finalize` runs every checker, and the step 5 readback is still owed. No finalize run and no readback = no ship
+12. **MS Word scaling compat** - every SVG renders cleanly inserted + scaled in Word. A file that goes into Word is read against each of these lines, and every miss is named:
+    - common fonts only (Segoe UI / Arial / Calibri)
+    - every `stroke-width` ≥ 0.5, the classes in `<style>` included
+    - no gradient with more than 4 stops, no textPath
+    - no `filter` / `mask` / `foreignObject` / animation in the Word-targeted variant
+    - light-mode fills stand alone (Word ignores dark `@media`)
+    - explicit `viewBox` + `preserveAspectRatio="xMidYMid meet"`
 
-## Connector checklist (quick)
-
-- L / L-chamfer: ALWAYS pass `--src-rect` + `--tgt-rect` AND `--start-dir` + `--end-dir`; every call passes `--direction` (forward / reverse / both / none; manifold: sources-to-sinks / sinks-to-sources / both / none). Hand-coded `<path d="M...">` for any routed line = FAIL, not even "just 10 pixels"
-- Direction gates verify axis AND sign on BOTH ends plus interior piercing (`ROUTE-AXIS-MISMATCH[-END]`, `ROUTE-DIR-REVERSED[-END]`, `ROUTE-THROUGH-SOURCE/TARGET`). Blocked = a 1-bend route cannot satisfy that pair: add a `--controls` waypoint, use `--auto-route`, or change the direction. Never ack these to force a wrong-face arrival
-- `--standoff 2` project standard (tool default 1px too tight)
-- Obstacles present: `--auto-route --svg scene.svg` (optionally `--route-ignore-layers callouts,content`); container scope: `--container-id ID`
-- Manifold: `--auto-tune` (escalates tension until strand crossings clear in one call); `--stem-min 20` guarantees a clean cardinal stem behind arrowheads
+    A file that has a `filter`, from a shader effect or any other source, ships as two files: `<name>_print.svg` (filters stripped) for Word, the file with the filter for web. A beautified `<name>+.svg` keeps its plus sign: `<name>+_print.svg`
 
 ## Warning-ack gate (stop and think)
 
-Producer tools block output on exit 2 whenever any warning fires; output resumes only with `--ack-warning TOKEN=reason` per warning - one flag, one terse reason each, no bulk override. Tokens hash the warning text, so fixing other flags keeps outstanding tokens valid. Fixing the input ALWAYS beats acking; a stack of acks means the input needs rework. Reasons like "known issue" fail review - name the constraint ("card column locked"). Full gate matrix: `references/validation.md`; per-tool specifics in each rule card.
+Producer tools block output on exit 2 whenever any warning fires; output resumes only with `--ack-warning TOKEN=reason` per warning - one flag, one terse reason each. `--ack-class NAME='reason'` covers all warnings that open with the same hyphenated class name (`SOFT-ALIGNMENT`); HARD, WARNING and HINT lines have no class and need a token each. Tokens hash the warning text, so fixing other flags keeps outstanding tokens valid. Fixing the input ALWAYS beats acking; a stack of acks means the input needs rework. Reasons like "known issue" fail review - name the constraint ("card column locked"). Full gate matrix: `references/validation.md`; per-tool specifics in each rule card.
 
 ## Alignment checklist (quick)
 
@@ -130,20 +134,7 @@ Producer tools block output on exit 2 whenever any warning fires; output resumes
 - Sequential: `geom stack --rects "[...]" --axis v --gap 12`
 - Centre: `geom align --edge h-center` then `--edge v-center`
 
-## Rendering
-
-After build / modify: `render-png input.svg output.png --mode both --width 3000` → `.light.png` + `.dark.png`, transparent backgrounds, honours `prefers-color-scheme` natively. Options: `--mode light|dark|both`, `--width N`, `--bg "#hex"`.
-
 ## Task tracking
 
 Create tasks at start (one per phase), update as you progress - prevents skipped steps.
-
-## References
-
-- `references/standards-core.md` - essentials (read first)
-- `references/workflow.md` - phase gates + per-image checklist
-- `references/validation.md` - checker usage, severity ladder, ack rules
-- `docs/acc-crit-claude-code-plugins.md` (repo root) - acceptance criteria: the CLI is the deterministic floor, generative judgment ships the graphic
-- `references/tools.md` - full tool palette tree
-- `rules/<component>.md` - served by `preflight` per declared type
-- `svg-infographics/examples/` - production references + `concept_draft_deck.md`
+<!-- improved 2026-12-20 | body 2067→1857w / 141→131L | quality 90/90 assertions, 1 blinded grader (n=5/cell, uncalibrated) | trigger 4/8 held-out | on haiku | via improve-skill -->

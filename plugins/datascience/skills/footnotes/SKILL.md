@@ -1,11 +1,11 @@
 ---
 name: footnotes
-description: Markdown footnotes for Jupyter notebooks and markdown files using anchor links and span elements. Auto-triggered when adding references, citations, notes, or footnotes in any markdown context. Works in JupyterLab, GitHub, and standard markdown renderers.
+description: Use when writing markdown or notebook text that needs a clickable pointer from a statement to its source at the end of the page - citations, footnotes, evidence documents of a case file, data sources - and it must work in JupyterLab, or when the [^1] caret syntax shows as plain text there. To add or repair footnotes in an existing file use datascience:apply-footnotes; to check that a source supports a claim use document-processing:grounding.
 ---
 
 # Footnotes in Markdown
 
-Standard `[^1]` footnotes unsupported in Jupyter. Use HTML anchor pattern. Proven in JupyterLab (incl. id sanitizer), GitHub, standard markdown.
+Standard `[^1]` footnotes unsupported in Jupyter. Use HTML anchor pattern. It works in JupyterLab, GitHub and standard markdown.
 
 ## How it works in JupyterLab
 
@@ -17,36 +17,7 @@ Standard `[^1]` footnotes unsupported in Jupyter. Use HTML anchor pattern. Prove
 
 ## Pattern
 
-**Inline reference** (clickable superscript):
-```markdown
-- dowód: [<sup>D005</sup>](#D005) dowody/03 komunikacja z matką/2023-09-06 pismo.pdf
-```
-Renders: clickable blue superscript **D005** + file path.
-
-**Target anchor** (references section):
-```markdown
-- <span id="D005">D005 `dowody/03 komunikacja z matką/2023-09-06 pismo.pdf`</span>
-```
-Renders: bullet with D005 label + monospace path.
-
-## Requirements
-
-- Target MUST use `<span id="...">`. Not `<div>`, not heading
-- Inline link MUST use `(#DXXX)` hash. Not relative path
-- No `<br>` between entries - bullets handle spacing
-- `<sup>` inside link optional. NOT inside target span
-- IDs unique across document
-
-## Numbering Schemes
-
-| Context | Pattern | Example |
-|---------|---------|---------|
-| Evidence/documents | `D001`, `D002` | `[<sup>D005</sup>](#D005)` |
-| General footnotes | `fn1`, `fn2` | `[<sup>1</sup>](#fn1)` |
-| Paper citations | `ref1`, `ref2` | `[<sup>ref3</sup>](#ref3)` |
-| Named references | `fn_dataset`, `fn_paper` | `[<sup>*</sup>](#fn_dataset)` |
-
-## Full Example
+**Inline reference**, a clickable superscript: `[<sup>D001</sup>](#D001)`. **Target anchor**, a bullet in the references section: `- <span id="D001">D001 ...</span>`
 
 ```markdown
 ## Timeline
@@ -69,18 +40,20 @@ Renders: bullet with D005 label + monospace path.
 - <span id="D002">D002 `documents/2023-02-20 revision request.pdf`</span>
 ```
 
-## When to use
+## Requirements
 
-- Evidence references in legal/analytical documents
-- Academic citations in analysis notebooks
-- Method references (papers, docs)
-- Data source attribution
-- Cross-referencing within long markdown
+- Target MUST use `<span id="...">`. Not `<div>`, not heading - sanitizer handles span reliably
+- Inline link MUST use `(#D005)` hash. Not relative path and not `(D005)` without the `#` - both do not scroll
+- No `<br>` between entries - bullets handle spacing
+- `<sup>` inside link optional. NOT inside target span - makes label superscript at target
+- IDs unique across document
 
-## Common mistakes
+## Numbering Schemes
 
-- `<div id="...">` instead of `<span id="...">` - sanitizer handles span reliably
-- `<sup>` inside target span - makes label superscript at target
-- File paths as href instead of `#ID` - won't scroll
-- Missing `#` prefix - `(D005)` fails, `(#D005)` works
-- `<br>` between bullets - redundant
+| Context | Pattern | Example |
+|---------|---------|---------|
+| Evidence/documents | `D001`, `D002` | `[<sup>D005</sup>](#D005)` |
+| General footnotes | `fn1`, `fn2` | `[<sup>1</sup>](#fn1)` |
+| Paper citations | `ref1`, `ref2` | `[<sup>ref3</sup>](#ref3)` |
+| Named references | `fn_dataset`, `fn_paper` | `[<sup>*</sup>](#fn_dataset)` |
+<!-- improved 2026-12-20 | body 344→254w / 82→54L | quality 15/15 assertions, 1 blinded grader (n=5/cell, uncalibrated) | trigger 5/8 held-out | on haiku | via improve-skill -->

@@ -86,9 +86,9 @@ def test_common_sense_reaches_the_prompt_templates_and_the_skill():
     for template in ("mode1-diff-prompt.txt", "mode2-audit-prompt.txt"):
         prompt = (skill / "examples" / template).read_text(encoding="utf-8")
         assert "reasonably occur" in prompt and "material=false too" in prompt, template
-    assert "Common sense holds for every triage" in (skill / "SKILL.md").read_text(
-        encoding="utf-8"
-    )
+    assert "Common sense holds for every triage" in (
+        skill / "references/manual-rounds.md"
+    ).read_text(encoding="utf-8")
 
 
 def test_new_mechanism_flag_and_change_budget():
@@ -308,7 +308,7 @@ def test_hand_spawn_paths_carry_the_bar_and_closure_slots():
     the closure list with patch paths; the hand paths (both example templates,
     the command's fallback step and a freehand prompt) carried none of it, so a
     hand-spawned reviewer rated every technically true defect against every
-    input in the world. Both templates carry the slots, step 9 names them, and
+    input in the world. Both templates carry the slots, step 2 names them, and
     the agent file stops without a bar so the freehand path is covered too.
     """
     examples = PLUGIN / "skills/adversarial-review/examples"
@@ -324,9 +324,9 @@ def test_hand_spawn_paths_carry_the_bar_and_closure_slots():
         assert "MATERIALITY" in body, f"{name} asks for no materiality line"
     assert "CODE GRAPH:" in (examples / "mode2-audit-prompt.txt").read_text(encoding="utf-8")
     command = (PLUGIN / "commands/adversarial-review.md").read_text(encoding="utf-8")
-    step9 = next(line for line in command.splitlines() if line.startswith("9. "))
+    step2 = next(line for line in command.splitlines() if line.startswith("2. "))
     for word in ("the bar", "code graph", "closure list"):
-        assert word in step9, f"step 9 does not name {word!r}"
+        assert word in step2, f"step 2 does not name {word!r}"
     reviewer = agent("adversarial-reviewer")
     assert "nothing to rate materiality against" in reviewer
     assert "calls the round confirming and lists no closures" in reviewer
@@ -2163,7 +2163,10 @@ def test_the_skill_and_command_state_the_custom_rules():
     """ACC-REVIEW-294-CUSTOM-LENS, ACC-REVIEW-296-CUSTOM-STATED, ACC-REVIEW-297-CUSTOM-ASK:
     the command and skill state beside-the-panel and the ask rule, and the skill also
     states the custom name and brief and the stated-custom line."""
-    skill = (PLUGIN / "skills/adversarial-review/SKILL.md").read_text(encoding="utf-8")
+    skill = "".join(
+        (PLUGIN / "skills/adversarial-review" / name).read_text(encoding="utf-8")
+        for name in ("SKILL.md", "references/authoring-an-adversary.md")
+    )
     command = (PLUGIN / "commands/adversarial-review.md").read_text(encoding="utf-8")
     assert "in addition to the standard lens" in command
     assert "question to the caller before spawning" in command

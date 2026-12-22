@@ -48,7 +48,7 @@ Every card `<g>` MUST use one of:
 
 `check-manifest` counts cards by scanning for these; no convention = no count = failed check.
 
-## Card body construction (moved from standards.md)
+## Card body construction
 
 Square-top, rounded-bottom path. Accent bar flush. Bottom corner radius r=3.
 

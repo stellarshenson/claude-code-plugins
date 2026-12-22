@@ -1,13 +1,18 @@
 {
   "name": "devils-advocate",
-  "description": "Critical document analysis with persona-driven risk scoring, iterative scorecard evaluation, and versioned corrections. Includes adversarial-review - hostile red-team review of code and artefacts via fresh claude -p reviewers with pluggable expert adversaries.",
-  "version": "1.8.34",
+  "description": "Adversarial-review - hostile red-team review of code and artefacts via fresh reviewers with pluggable expert adversaries. Includes improve-artefact - critical document analysis with persona-driven risk scoring, iterative scorecard evaluation, and versioned corrections.",
+  "version": "1.8.35",
   "license": "MIT",
   "author": {
     "name": "Stellars Henson",
     "email": "konrad.jelen+github@gmail.com"
   },
   "keywords": [
+    "adversarial-review",
+    "red-team",
+    "code-review",
+    "audit",
+    "improve-artefact",
     "critique",
     "analysis",
     "scorecard",
@@ -15,10 +20,6 @@
     "devil",
     "advocate",
     "persona",
-    "evaluation",
-    "adversarial-review",
-    "red-team",
-    "code-review",
-    "audit"
+    "evaluation"
   ]
 }

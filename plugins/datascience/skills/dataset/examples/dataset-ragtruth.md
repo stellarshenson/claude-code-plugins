@@ -16,7 +16,7 @@ English only. Retrieval contexts derive from MS MARCO / CNN-DM / Yelp, so the do
 
 ## Provenance
 
-Admitted against the gate: a licence permitting commercial use, source documents shipping
+Admitted by <name>, <YYYY-MM-DD>, against the gate: a licence permitting commercial use, source documents shipping
 alongside the claims, and a task shape that maps onto (claim, evidence) → supported. Corpora
 rejected on the licence filter alone: TrueTeacher (CC-BY-NC, 1.38M), HaluBench (CC-BY-NC),
 MS MARCO (non-commercial), ANLI (CC-BY-NC), MEMERAG (card forbids training).

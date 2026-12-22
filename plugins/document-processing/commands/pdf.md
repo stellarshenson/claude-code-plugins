@@ -1,19 +1,9 @@
 ---
-description: PDF toolkit - extract text/tables, create/merge/split, fill and flatten forms, OCR scanned PDFs, batch-process
+description: Use when a PDF or scanned pages have to be filled in, read, turned into text or a table, made or changed - an application or form to fill in, scanned letters, invoices or forms without a text layer, text or tables wanted from a PDF in Excel or CSV, PDFs to merge, split, rotate, watermark or protect with a password, pages needed as images, a folder with many PDFs. For claims that must be checked against a PDF, use grounding
 allowed-tools: [Read, Write, Edit, Glob, Grep, Bash, Skill]
 argument-hint: "what to do, e.g. 'fill this form', 'extract tables from report.pdf', 'OCR scanned.pdf'"
 ---
 
 # PDF
 
-Read this plugin's skill file `skills/pdf/SKILL.md` and follow it. Carries PDF library reference (pypdf, pdfplumber, reportlab), CLI tools (pdftotext, qpdf, pdftk, pdfimages), pre-built scripts under `scripts/` (form analysis and fill, bounding-box checks, page-to-image conversion, validation images), plus topic guides for forms, table extraction, OCR.
-
-## Common tasks
-
-- Extract text / tables from PDF
-- Create PDF, merge several, split into pages, rotate, watermark, password-protect
-- Analyze form's fields, fill from data, flatten
-- OCR scanned / image-only PDF
-- Batch-process many PDFs with proper exit codes
-
-Skill auto-triggers on PDF work; this command = explicit entry point.
+Read this plugin's skill file `skills/pdf/SKILL.md` and follow it. The argument names the PDF and the task.

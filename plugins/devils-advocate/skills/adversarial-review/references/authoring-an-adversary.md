@@ -1,6 +1,6 @@
 # Authoring an adversary
 
-The file IS the plugin - no registry, no wiring. Drop `adversaries/<name>.md` and reference it by path when you spawn. `architect.md` and `ux-designer.md` are the reference implementations; the `agent-prompting-psychological` skill explains the rationale for the tagged sections.
+The file IS the plugin - no registry, no wiring. Drop `adversaries/<name>.md` and name it as the lens when you spawn. `architect.md` and `ux-designer.md` are the reference implementations.
 
 ## Frontmatter
 
@@ -28,7 +28,7 @@ Two orthogonal axes, identical for every adversary and both mode templates. This
 
 **VERDICT** - the one-line ship signal, the FIRST line of every review. Exactly two values:
 
-- `VERDICT: SHIP` - no CRITICAL findings; the artifact is good to ship / publish / trust (MAJOR/MINOR may remain, to be fixed, but none blocks)
+- `VERDICT: SHIP` - no CRITICAL and no MAJOR finding; the artifact is good to ship / publish / trust (MINOR may remain, to be fixed, but none blocks)
 - `VERDICT: DO-NOT-SHIP` - at least one CRITICAL or MAJOR finding
 
 Always carry a finding count and a half-sentence why: `VERDICT: SHIP (0 findings) - <half sentence>` or `VERDICT: DO-NOT-SHIP (2 findings) - <half sentence>`.
@@ -71,11 +71,21 @@ Voice is free - `data-scientist` is a caveman-voiced method-shaman, `popular-sci
 
 ## A custom adversary at review time
 
-A caller may bring an expert the roster does not ship for one review: `custom:<name>` in `args.lenses`, with the caller's own words as the brief in `args.customAdversaries`. The reviewer refines that brief into the same tagged contract above - PERSONA, STAKES, INCENTIVE, CHALLENGE, METHODOLOGY, CONSTRAINTS, OUTPUT FORMAT with the signal standard, QUALITY CONTROL, TASK - in memory, and reviews from it. Nothing is written to `adversaries/` and the roster table gains no row: the persona is per-review only. The rule lives in `agents/adversarial-reviewer.md`; a missing or unusable brief, or a name that is a shipped lens under another name, is named and stops the review.
+A caller may name an expert the roster does not ship, `custom:<name>` (lowercase-hyphen) in `args.lenses`, with the caller's words as its brief in `args.customAdversaries` - an object mapping `<name>` to a non-empty string:
+
+```json
+{"lenses": ["bug-hunter", "custom:db-migration"], "customAdversaries": {"db-migration": "<the caller's words>"}}
+```
+
+- It runs in addition to the standard lens panel, never instead of it, and counts toward the panel cap of 3 like any lens; the caller may explicitly ask for more
+- A vague brief, or a name that is a shipped lens under another name, is a question to the caller before spawning, offering the closest shipped lenses - never a guess or silent substitution
+- A custom lens with no brief is refused before any spawn: the script throws and `review-tools prompt` exits 2. In a prompt you write by hand the brief goes under `CUSTOM ADVERSARY BRIEF:`
+- The reviewer refines the brief into the same tagged contract above, in memory, and reviews from it. Nothing is written to `adversaries/` and the roster table gains no row: the persona is per-review only. The rule lives in `agents/adversarial-reviewer.md`
+- Every surface states it is custom - the `custom:` lens name, the `<stage>:custom:<name>` spawn label, the findings rows, the merged table - and a prose report carries `CUSTOM ADVERSARY: <name> - refined from the caller's brief, not a shipped lens` under its VERDICT
 
 ## After adding one
 
 1. Add a row to the SKILL.md roster table - short "catches" clause plus mode, NOT a restatement of the lens
-2. Add its primary trigger phrases to the SKILL.md `description` (the only discovery signal), keeping it under 1024 chars
+2. Where the `description` does not cover its target yet, add the target there - in SKILL.md and, word for word, in `commands/adversarial-review.md` (the only discovery signal): when to use the skill, never what it does, 500 characters at most
 3. If it is adjacent to an existing adversary, add the demarcation to Boundaries between lenses above
 4. Produce `references/<name>/research.md` per `research-brief.md` - reference-first, a full entry only for a fact the model did not know; the reviewer agent file already names the path, so the persona names none

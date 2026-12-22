@@ -53,7 +53,7 @@ Lexical tests word presence, cosine tests topic, only entailment tests "does evi
 - **Model** - `stellars/mdeberta-v3-base-mnli-xnli-openvino-int8`, OpenVINO int8, torch-free, multilingual
 - **Cross-lingual** - confirms claims (NB/FR vs EN source) that lexical + cosine cannot
 - **Contradictions** - catches word-number + semantic contradictions the lexical guard misses
-- **Public-data check** - `make grounding-validate ENGINE=nli` (VitaminC contradiction recall 0.81 vs lexical 0.05)
+- **Public-data check** - VitaminC contradiction recall 0.81 vs lexical 0.05
 
 ### Local domain calibration (Bayesian)
 
@@ -93,6 +93,8 @@ document-processing config set-calibrator --profile .stellars-plugins/calibrator
 pip install stellars-claude-code-plugins
 document-processing --help
 ```
+
+The toolkit installs the engine `groundrails` only on Python 3.12. On Python 3.11 or 3.13 and later, `document-processing` stops with `ModuleNotFoundError` until `pip install groundrails` (`'groundrails[all]'` for `--semantic`) has run; below Python 3.11 it cannot run.
 
 ### Enable semantic (optional, opt-in)
 
@@ -144,13 +146,15 @@ document-processing check-consistency --document docs/brief.md --output validati
 - **validate** - `--document FILE` (repeatable) + `--source` XOR `--manifest source_map.yaml`
 - **--semantic** - boolean flag, default off; enables bge-m3 embedding + reranker + NLI + calibrated verdict
 - **Output** - all layer scores per claim, the winning passage, and location metadata
-- **Reading** - see `skills/grounding/SKILL.md` for how the agent reads output (including "never blindly trust scores — verify via the pointer", the three core verdict rules, the OCR fallback chain)
+- **Reading** - see `skills/grounding/SKILL.md` for how the agent reads output (the verdict table, when to open the source at the pointer), and `skills/grounding/references/source-formats.md` for the OCR fallback chain
 
 ## Installation
 
+Run in a terminal, then restart Claude Code or run `/reload-plugins`:
+
 ```bash
-/plugin marketplace add https://github.com/stellarshenson/claude-code-plugins.git
-/plugin install document-processing@stellarshenson-marketplace
+claude plugin marketplace add https://github.com/stellarshenson/claude-code-plugins.git
+claude plugin install document-processing@stellarshenson-marketplace
 ```
 
 ## Commands (user-invoked)
@@ -204,7 +208,8 @@ The PDF toolkit (`pdf` skill) covers a library-focused guide (pypdf, pdfplumber,
 - `skills/process/references/GROUNDING.md` - claim classification and verification rules for the synthesis workflow
 - `skills/process/references/UNIFORMIZATION.md` - rule categories and generation template
 - `examples/` - real validation rule-sets (`INSTRUCTIONS-example-preschool-transcriptions.md`, `uniformization-checklist-example.md`)
-- `skills/grounding/SKILL.md` - the canonical grounding flow: CLI usage (single / document / batch), semantic-consent gate, OCR fallback chain, core verdict rules, status mapping, self-consistency check
+- `skills/grounding/SKILL.md` - the canonical grounding flow: the three-step chain, the semantic question, the verdict table, the report
+- `skills/grounding/references/` - `batch.md` (many documents through `source_map.yaml`), `source-formats.md` (formats, OCR fallback chain, warnings), `tuning.md` (effort tiers, NLI, calibration)
 - `skills/validate/SKILL.md` - validation: criteria gathering, grounding (via the `grounding` skill), compliance checklist, summary, corrected copy
 - `skills/update/SKILL.md` - updating an existing output with a mandatory CLI-grounding closing step
 - `skills/pdf/SKILL.md` - PDF library reference, pre-built scripts, production patterns; topic guides `forms.md`, `forms-production.md`, `tables.md`, `ocr.md`, `reference.md`

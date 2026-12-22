@@ -2,7 +2,31 @@
 
 Shader-style atmospheric effects achievable via native SVG filter primitives. No JavaScript, no Canvas. The 10 recipes below cover frosted glass, water ripples, iridescent surfaces, chromatic aberration, embossed metal, light leaks, bokeh, lens flare, holographic foil, and paper grain.
 
-**Used by beautify dimension 8.** Sub-agents read this file and paste the chosen recipe's `<defs>` block verbatim into the target SVG, then apply `filter="url(#name)"` on the chosen element. Do NOT invent filter chains - the noise-based effects (turbulence + displacement) require very specific parameter ranges to look right.
+**Used by beautify dimension 8.** Sub-agents read this file and paste the chosen recipe's `<defs>` block verbatim into the target SVG, with the filter region set to the target's bounding box, then attach it. Do NOT invent filter chains - the noise-based effects (turbulence + displacement) require very specific parameter ranges to look right.
+
+**Attaching it** depends on who drew the element:
+
+- It was in the SVG before this run (a title, a banner, a card) → a CSS rule on its id in `<style>`: `#sec-1, #sec-2 { filter: url(#chromatic-aberration); }`. The element's own line stays as it is and is drawn once; `finalize` reports a second copy of a text as a HARD overlap
+- You add it in this run (grain sheet, bokeh dots, light leak, flare, foil wash) → `filter="url(#name)"` on the new element
+
+## Questions (Batch 5, only when shader mode is not `off`)
+
+| Question | Options | Default |
+|----------|---------|---------|
+| Shader theme | `none` / `frosted-glass` / `water-ripple` / `iridescent` / `chromatic-aberration` / `embossed-metal` / `light-leak` / `bokeh` / `lens-flare` / `holographic-foil` / `paper-grain` / `auto` | `auto` (creative brief decides) |
+| Print compat | `strip-on-export` / `preserve-effects` | `strip-on-export` |
+| Animation | `off` / `subtle` | `off` |
+
+Animation default `off` because SMIL filter animations break print rasterisers entirely; `subtle` opts in to one-element water-ripple `seed` animation only.
+
+## Levels
+
+| Level | Character |
+|-------|-----------|
+| **low** | One effect on one focal element (frosted-glass on title card) |
+| **medium** | 2-3 effects, focal + decorative (frosted cards + paper-grain overlay) |
+| **high** | Multi-effect (frosted cards + water-ripple background + iridescent accents) |
+| **absurd** | Four effects, the filter limit below (chromatic-aberration titles + water-ripple background + holographic cards + light-leak corners) |
 
 ## When shader effects help
 
@@ -20,7 +44,7 @@ Shader-style atmospheric effects achievable via native SVG filter primitives. No
 
 ## Performance budget (hard limits)
 
-- **Max 3 filter primitives per chain.** A chain of 5+ `feTurbulence` / `feDisplacementMap` / `feComposite` operations chokes browser render at scroll-into-view
+- **No chain longer than its recipe.** The recipes hold 1 to 7 primitives; a primitive added to a recipe, or a second recipe on the same element, chokes browser render at scroll-into-view
 - **Max 4 distinct named filters per SVG.** Each filter is a render-tree pass; 4 is the empirical ceiling before perceptible lag
 - **`filterUnits="userSpaceOnUse"` MANDATORY** with explicit `x` / `y` / `width` / `height` regions. Default `objectBoundingBox` calculates region wrong for noise-based effects and produces invisible output. Always specify the bounding box in canvas coordinates
 - **No SMIL animation by default.** Animating `feTurbulence baseFrequency` produces beautiful water but doubles file size and breaks print rasterisers entirely. Opt-in via beautify Batch 5 `animation: subtle` only
@@ -32,7 +56,7 @@ Word, LibreOffice, and most PDF rasterisers DROP SVG filters silently. The filte
 - **`strip-on-export` (DEFAULT)** - beautify produces both `<file>+.svg` (filters applied) and `<file>+_print.svg` (filters stripped). The article skill picks the print variant for Word delivery, the live variant for web / Medium / HTML
 - **`preserve-effects`** - only the live variant is produced. The user accepts that Word will render the SVG flat
 
-Mechanical strip: remove every `<filter ...>...</filter>` block from `<defs>` and every `filter="url(#...)"` attribute from elements. A sed-style pass on the raw XML is enough; no parser needed.
+Strip, in this order: delete every element that shows nothing sensible without its filter or blend mode (grain sheet, light leak, flare, bokeh group - an unfiltered grain sheet is an opaque black page); remove every `<filter ...>...</filter>` block from `<defs>`, every `filter="url(#...)"` attribute and every `filter:` rule in `<style>`. The originals stay.
 
 ## The 10 recipes
 
@@ -144,18 +168,15 @@ What it mimics: bad-CRT fringe, cheap-camera lens fringe at the corners, glitch 
   <feColorMatrix in="SourceGraphic" type="matrix"
     values="0 0 0 0 0   0 0 0 0 0   0 0 1 0 0   0 0 0 1 0" result="b"/>
   <feOffset in="b" dx="1.5" dy="0" result="b-shift"/>
-  <feMerge>
-    <feMergeNode in="r-shift"/>
-    <feMergeNode in="g"/>
-    <feMergeNode in="b-shift"/>
-  </feMerge>
+  <feBlend in="r-shift" in2="g" mode="screen" result="rg"/>
+  <feBlend in="rg" in2="b-shift" mode="screen"/>
 </filter>
 ```
 
 Apply to: titles (NOT body text), accent borders, focal numbers.
 
-```xml
-<text class="title" x="100" y="60" filter="url(#chromatic-aberration)">Headline</text>
+```css
+#headline { filter: url(#chromatic-aberration); }
 ```
 
 Level guidance: `low` (one hero title), `medium` (all titles), `high` (titles + accent borders), `absurd` (also numbers, KPI values).
@@ -231,7 +252,7 @@ Level guidance: `low` (one corner), `medium` (two corners), `high` (corner + edg
 
 Notes: `mix-blend-mode: screen` is what makes the leak look additive (not just a coloured rectangle). Falls back to `over` blend if the renderer doesn't support `mix-blend-mode`.
 
-Print compat: blend mode + filter both drop; renders as solid coloured rect - bad. Strip for print.
+Print compat: blend mode + filter both drop; renders as solid coloured rect - bad. Delete the rect for print.
 
 Anti-pattern: don't place a light leak over high-information density area (KPI tile grid). Reserve for low-information whitespace corners.
 
@@ -264,7 +285,7 @@ Level guidance: `low` (4-6 dots), `medium` (8-12 dots), `high` (15-20 dots), `ab
 
 Notes: place each circle inside empty-space-detected zones (run `empty-space --edges-only` first). Vary radius 12-36px and opacity per circle (0.2-0.6) for natural distribution. Pick colours from the theme palette ONLY.
 
-Print compat: filter dropped; circles render sharp - looks like solid dots, not bokeh. Either accept (still decorative) or strip the whole bokeh-bg group for print.
+Print compat: filter dropped; circles render sharp - looks like solid dots, not bokeh. Strip the whole bokeh-bg group for print.
 
 Anti-pattern: don't apply bokeh in the content layer - blurred dots behind text destroy contrast.
 
@@ -298,7 +319,7 @@ Apply to: a long thin `<rect>` or `<line>` along a diagonal, with the streak gra
 
 Level guidance: `low` (skip - too dramatic for low), `medium` (one diagonal streak from hero corner), `high` (streak + 2-3 small flare circles along it), `absurd` (multi-streak chromatic flare stack).
 
-Print compat: blend mode + filter drop; renders as solid bar - bad. Strip for print.
+Print compat: blend mode + filter drop; renders as solid bar - bad. Delete the bar for print.
 
 Anti-pattern: don't aim the flare at content - it implies brightness on text, which is visually overwhelming.
 
@@ -357,7 +378,7 @@ What it mimics: frosted-paper texture, vintage print stock, watercolour paper.
 </filter>
 ```
 
-Apply to: a full-canvas `<rect>` placed as the very last child of the SVG so it sits above all content:
+Apply to: a full-canvas `<rect>` placed as the very last child of the SVG so it sits above all content - the one addition that is painted on top:
 
 ```xml
 <rect x="0" y="0" width="1800" height="1100" fill="black"
@@ -368,7 +389,7 @@ Level guidance: `low` (very subtle, alpha 0.03), `medium` (alpha 0.05), `high` (
 
 Notes: grain sits OVER everything as a subtle texture. Don't go above 0.12 alpha - text legibility starts to suffer. `baseFrequency` 0.9 = fine grain; 0.5 = coarse paper; 1.5 = micro-grain.
 
-Print compat: filter dropped; nothing renders - no paper texture, page is clean. Print rendition looks fine, just less tactile.
+Print compat: delete the rect for print. Without its filter it is an opaque black page.
 
 Anti-pattern: don't use paper-grain on infographics already heavy with circuit-trace or neural-net background textures - the two compete and produce muddy noise.
 
@@ -376,7 +397,7 @@ Anti-pattern: don't use paper-grain on infographics already heavy with circuit-t
 
 ## Composition examples (worked combos)
 
-When the brief calls for atmospheric depth, pick 2-3 compatible recipes. Each example below is a real, ship-ready combination.
+When the brief calls for atmospheric depth, pick 2-3 compatible recipes.
 
 ### Combo 1: "Underwater report card"
 
@@ -403,7 +424,7 @@ Theme: retro / printed / tactile. Pairs:
 - `paper-grain` overlay
 - `embossed-metal` on the publication-date badge
 
-Files: same +/+_print split. Print variant loses the light leak but keeps the badge as a flat colour, and the paper grain is invisible.
+Files: same +/+_print split. Print variant loses the light leak and the paper grain but keeps the badge as a flat colour.
 
 ### Combo 4: "Blueprint diagram"
 
@@ -412,7 +433,7 @@ Theme: engineering / technical / Tron. Pairs:
 - `bokeh` with 6 cyan dots scattered (digital data particles)
 - `embossed-metal` on the title plate
 
-Files: same +/+_print split. Print variant: titles return to flat, badge becomes flat colour, bokeh dots become sharp circles.
+Files: same +/+_print split. Print variant: titles return to flat, badge becomes flat colour, bokeh dots are gone.
 
 ### Combo 5: "Holographic banner only"
 

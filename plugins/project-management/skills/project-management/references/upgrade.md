@@ -6,10 +6,10 @@ Old acc-crit and defects documents predate ids and category codes. `pm-tools upg
 
 ## Procedure
 
-Apply, read the hints, run the commands they carry, gate.
+Apply, read the hints, run the commands they carry, give every item its code, gate.
 
 1. **Name the file so the type is unambiguous** - `docs/acc-crit*.md` or `docs/defects*.md`. The tool reads the type from the filename first, from the ids present second
-2. **Dry run** - `pm-tools upgrade FILE` prints the plan and the hints, and writes nothing. Override proposed codes that read badly with `--code "Frontend=FRONT"`, repeatable: the proposal takes the first word whole when it is three to six letters (`Launch` -> `LAUNCH`) and its first four otherwise (`Authentication` -> `AUTH`), extending on collision. Override wherever a letter or two more spells the real word; readability decides, not brevity
+2. **Dry run** - `pm-tools upgrade FILE` prints the plan and the hints, and writes nothing. Override proposed codes that read badly with `--code "Frontend=FRONT" --code "Payments=PAY"`, one per category: the proposal takes the first word whole when it is three to six letters (`Launch` -> `LAUNCH`) and its first four otherwise (`Authentication` -> `AUTH`), extending on collision. Override wherever a letter or two more spells the real word, and take a shorter whole word where they do not (`PAY`, not `PAYM` or `PAYMNT`); readability decides, not brevity
 3. **Apply, signing the imported history** - `pm-tools upgrade FILE --author @xx --apply`. A legacy file carries no handles; `--author` signs every unauthored log line with the importer's handle, and a run that changes the file appends the tracker record `upgraded`. With `--author` absent or not yet on the roster, everything needing no signature still applies, and the hints carry the `author` command and the re-run to finish the signing
 4. **Run every hinted command.** Each `HINT` line is one content problem and the command that clears it:
    - **Roster and signatures** - `pm-tools author FILE --handle @xx --name "Full Name"`, then the hinted re-run of `upgrade --author @xx --apply`
@@ -18,15 +18,16 @@ Apply, read the hints, run the commands they carry, gate.
    - **Describe every category** - `pm-tools describe FILE --category CODE --text "..." --author @xx`; the tool never invents a description
    - **Fill the per-item lines** - `pm-tools edit FILE --id ID --repro/--test "..." --test-tags "..." --author @xx` and `edit --evidence "..." --author @xx` on closures that carry no proof; these are `check` warnings, not errors, so a large file can be filled over several passes
    - **Restructure by hand where the schema cannot** - a nested `- [ ]` sub-item is promoted to its own item (`add`, then delete the nested line) or folded into its parent's body; an item above every `##` heading is moved under one, then `upgrade --apply` is re-run
-5. **Gate** - `pm-tools check FILE` must exit 0; after `migrate-codes` (`references/codes.md`) and once the fill is done, `pm-tools check FILE --strict`
+5. **Give every item its code** - no hint asks for it. Write a mapping file with one line per item, `DEF-LAUNCH-3 CLOCK`: the id the item has after step 3 and one or two uppercase words for what it is about. Then `pm-tools migrate-codes FILE --map MAPPING --author @xx`; it exits 1 and names the items while one is still without a code
+6. **Gate** - `pm-tools check FILE` must exit 0, and once the fill is done `pm-tools check FILE --strict`
 
 ## What it changes
 
 | Legacy                                   | After |
 |------------------------------------------|-------|
-| `## Launch`                              | ``## Launch `LNCH` `` |
-| `- [ ] **Label** - text` (no id)          | ``- [ ] `ACC-LNCH-4` **Label** - text`` |
-| ``- [ ] `DEF-3` **title** - text``        | ``- [ ] `DEF-LNCH-3` **title** - text`` |
+| `## Launch`                              | ``## Launch `LAUNCH` `` |
+| `- [ ] **Label** - text` (no id)          | ``- [ ] `ACC-LAUNCH-4` **Label** - text`` |
+| ``- [ ] `DEF-3` **title** - text``        | ``- [ ] `DEF-LAUNCH-3` **title** - text`` |
 | `  - 2026-06-21 reported: ...`            | `  - log: 2026-06-21T00:00:00Z @xx reported: ...` |
 | `  - log: 2026-06-21 fixed: ...`          | `  - log: 2026-06-21T00:00:00Z @xx fixed: ...` |
 | `**title** - P1; symptom`                 | `**title** - MAJOR; symptom` - see Severity vocabularies |
@@ -52,6 +53,6 @@ Anything outside that map is not guessed at - the hint names it (`carries an unm
 
 ## Numbering
 
-- **An existing number is kept** - a legacy `DEF-3` becomes `DEF-LNCH-3`, so every reference to "DEF-3" in a journal, task or commit still reads true
+- **An existing number is kept** - a legacy `DEF-3` becomes `DEF-LAUNCH-3`, and `DEF-LAUNCH-3-CLOCK` with its code, so the number in a journal, task or commit still points at the same item. `pm-tools search "DEF-3"` finds it, first in its table; every `--id` refuses the bare `DEF-3`
 - **Items with no number** continue above the highest number already in the file, skipping the ones in use
 - **Nothing is renumbered** - the upgrade never moves an id that already exists

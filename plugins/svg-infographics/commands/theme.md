@@ -1,45 +1,11 @@
 ---
-description: Generate or update a theme swatch SVG for brand colour approval
+description: Use when SVG graphics need a colour palette or the palette has to change - brand colours, hex values or only a mood are given, no approved theme_swatch.svg exists yet, a colour is missing from the swatch, dark-mode values are missing, graphics are to be re-themed to another brand, or the user wants to see and sign off the colours first ("theme swatch", "colour palette", "brand colours"). For unreadable text in one finished SVG use svg-infographics:fix. Not for notebook or matplotlib colours.
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, AskUserQuestion, TaskCreate, TaskUpdate]
 argument-hint: "brand name or colour direction, e.g. 'corporate blue palette' or 'dark green tech theme'"
 ---
 
 # Generate Theme Swatch
 
-## Task Tracking
+Read this plugin's skill file `skills/theme/SKILL.md` and follow it exactly. It owns the whole procedure; this command only routes into it.
 
-**MANDATORY**: Create tasks for gathering requirements, generating swatch, getting approval, and documenting palette.
-
-## Skills to apply
-
-- **`theme` skill** (this plugin's skill file `skills/theme/SKILL.md`) — theme structure, swatch template, colour naming, approval workflow
-- **`svg-infographics:svg-infographics` skill, `references/standards.md`** — CSS classes, dark mode, contrast rules
-
-## Steps
-
-1. **ASK the user**:
-   - Brand colours, hex values, or mood direction?
-   - Reference materials or existing brand guidelines?
-   - Any colour constraints or preferences?
-
-2. **Read reference swatches** from `examples/`:
-   - `theme_swatch_1_kolomolo.svg` (blue/violet)
-   - `theme_swatch_3_meridian.svg` (blue)
-   - `theme_swatch_5_optima_manufacturing.svg` (burgundy)
-   - `theme_swatch_6_stackrails.svg` (emerald on near-black, semantic warn/risk/info)
-
-3. **Generate theme swatch SVG** with three sections:
-   - Palette reference (transparent background)
-   - Light background strip with all element types
-   - Dark background strip with all element types
-   - `=== COLOUR RULES ===` comment block
-
-4. **Present to user** for approval:
-   - Show fg-1 through fg-4 with sample text
-   - Show accent-1 and accent-2 with strokes and fills
-   - Show card backgrounds, track lines, coverage bars
-   - Identify any dark-mode failures with "FAIL?"
-
-5. **On approval**: Document palette in project's `CLAUDE.md` or `theme.md`
-
-6. **On rejection**: Adjust based on feedback, regenerate, re-present
+Pass the remainder of this invocation through unchanged as the skill's arguments.

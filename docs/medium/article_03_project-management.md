@@ -49,8 +49,8 @@ Both files are written through `pm-tools`, a CLI with no generative step. A hand
 ## Quick start
 
 ```bash
-/plugin marketplace add stellarshenson/claude-code-plugins
-/plugin install project-management@stellarshenson-marketplace
+claude plugin marketplace add https://github.com/stellarshenson/claude-code-plugins.git
+claude plugin install project-management@stellarshenson-marketplace
 pip install stellars-claude-code-plugins
 ```
 

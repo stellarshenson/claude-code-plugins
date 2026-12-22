@@ -1,22 +1,20 @@
 ---
 name: create
-description: Initialise a new `.claude/JOURNAL.md` for a project that doesn't have one yet. Strictly first-time setup — refuses if the file exists. Triggers - "create journal", "init journal", "start journal", "new journal".
+description: Use when a project has no .claude/JOURNAL.md and no .agents/JOURNAL.md yet and the user wants a journal, or says "create journal", "init journal", "start journal", "new journal", "set up a journal for this repo". When one of the two files exists use journal:update.
 allowed-tools: [Read, Write, Bash, Glob]
 ---
 
 # Create Journal
 
-> **ROLE**: creates and sets up a brand-new `.claude/JOURNAL.md`. One-time init.
-> **NOT FOR**: adding entries to an existing journal — use `/journal:update`.
-
-**Init-only.** Scaffolds a new `.claude/JOURNAL.md` and backfills entries from the current conversation.
-
-If `.claude/JOURNAL.md` or `.agents/JOURNAL.md` already exists, stop and tell the user to use `/journal:update` instead. Never overwrite.
+**Init-only.** Scaffolds a new journal and backfills entries from the current conversation.
 
 ## Steps
 
-1. Check that neither file exists. If one does, refuse and redirect to `/journal:update`.
-2. Scan the current conversation for substantive work units (feature, refactor, bug fix, doc set, design decision). Skip git ops, trivial cleanup, conversational queries.
+1. Read first, with the Read and Glob tools:
+   - whether `.claude/JOURNAL.md` or `.agents/JOURNAL.md` exists. If one does, stop and tell the user to use `/journal:update` instead. No merge, no overwrite
+   - the project version in `pyproject.toml` / `package.json` / `Cargo.toml`
+   - **REQUIRED BACKGROUND:** journal:journal, the file `skills/journal/SKILL.md` of this plugin. Its table "What to log, and at which level" decides the marker and the length of each entry; its Style section says what a Result keeps
+2. Scan the current conversation for substantive work units (feature, refactor, bug fix, doc set, design decision). Skip git ops, trivial cleanup, conversational queries. Never invent work: only log what actually happened in the visible conversation.
 3. **Pre-flight install (MANDATORY, no asking)**:
 
    ```bash
@@ -32,51 +30,20 @@ If `.claude/JOURNAL.md` or `.agents/JOURNAL.md` already exists, stop and tell th
 
    The upgrade always runs - a stale-but-importable install is exactly the failure this gate prevents, and the reinstall also repairs a stale shim on PATH whose package is uninstalled in the active Python.
 
-4. Run `journal-tools layout .claude/JOURNAL.md` before writing (Layout in `skills/journal/SKILL.md`). On a refusal, ask the user how to proceed and show them its message; write nothing until they answer.
-5. Write the header into `.agents/JOURNAL.md`:
-   ```
+4. Run `journal-tools layout .claude/JOURNAL.md` before writing: it creates `.agents/` and makes `.claude/JOURNAL.md` a link to `.agents/JOURNAL.md`, the real file, which does not exist yet. On a refusal, ask the user how to proceed and show them its message; write nothing until they answer.
+5. Write the header and one entry per work unit, numbered from `1`, in chronological order, into `.agents/JOURNAL.md` - never into the link, also when the user names `.claude/JOURNAL.md`. Fill every slot:
+
+   ```markdown
    # Claude Code Journal
 
    This journal tracks substantive work on documents, diagrams, and documentation content.
 
    ---
+
+   1. **Task - <short depiction>** (v<version read in step 1>): <one-line summary><br>
+       **Result**: <one dense paragraph, 50-150 words: problem, solution and why this one, files/libraries, and last the test or run that verified it, or "not verified">
    ```
-6. Append one entry per work unit, numbered from `1`, in chronological order. Use **Standard format** (50-150 words, see example below).
-7. Version tag per entry if the project is versioned (`pyproject.toml` / `package.json` / `Cargo.toml`).
-8. **MUST run `journal-tools check .claude/JOURNAL.md`**. Exit 0 = clean. Any error → fix and re-run. Not optional.
 
-## Format
-
-Default is **Standard** (50-150 words, one dense paragraph). Use **Extended** (150-400 words, marked `[Extended]` after `Task`) only when the user asks ("extended entry", "full detail") or the work unit is an architectural decision / platform migration / multi-iteration debug.
-
-### Standard example
-
-```markdown
-4. **Task - CI URL fixes** (v0.1.9): Fixed malformed GitHub URLs in package.json causing CI check-npm failure<br>
-   **Result**: CI `check-release.yml` workflow failed at check-npm step with ValueError
-   indicating repository.url doesn't match cloned repository. Found three malformed URLs
-   in `package.json`: homepage had trailing `.git`, bugs.url had `.git/issues` path, and
-   repository.url had duplicate `.git.git` suffix. Fixed all three URLs - homepage and
-   bugs.url now use bare GitHub URLs without `.git`, repository.url uses single `.git`
-   suffix. Build and tests pass.
-```
-
-Shape: one-line Task summary after `**Task - <depiction>** (vX.Y.Z):`, then `**Result**:` as a single information-dense paragraph — problem → solution → files/libraries → verification. No sub-headers, no bullet lists.
-
-### Extended example
-
-Same shape but ~250-350 words with more depth on rationale, tradeoffs, alternatives considered, or multi-stage debugging. Full worked examples in `journal/skills/journal/references/examples.md` (sections "Normal Entry" and "Extended Entry").
-
-## CLI tools (mandatory)
-
-- `journal-tools check .claude/JOURNAL.md` — MANDATORY post-write validation. Not optional.
-- `journal-tools sort .claude/JOURNAL.md --dry-run` — preview re-numbering if gaps are detected.
-- `journal-tools archive .claude/JOURNAL.md` — archive once >40 entries (use `/journal:archive`).
-
-## Rules
-
-- Refuse if the file already exists. No merge, no overwrite. Use `/journal:update` to add to an existing journal.
-- Never invent work. Only log what actually happened in the visible conversation.
-- Entry numbers start at `1` and increment by `1`.
-- Never log git commits, trivial cleanup, or conversational queries.
-- `journal-tools check` is not a suggestion. Run it every time.
+   A project without a version drops the parentheses. What step 2 skips stands in no Result either: not "committed", not "pushed". Count the words of every Result before you save: under 50 the heading is `**Task [Short] - ...**`, from 150 to 400 `**Task [Extended] - ...**`.
+6. **MUST run `journal-tools check .claude/JOURNAL.md`**. Exit 0 = clean. Any error → fix and re-run.
+<!-- improved 2026-12-20 | body 697→535w / 77→43L | quality 25/25 assertions, 1 blinded grader (n=5/cell, uncalibrated) | trigger 31/40 held-out (5 runs) | on haiku | via improve-skill -->

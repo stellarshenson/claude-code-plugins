@@ -34,7 +34,7 @@ The reader wants what is left and what to fix first, so ITEMS lists OPEN items o
 - **The Status column disappears** whenever every row shares one status - a constant column carries nothing
 - **The Evidence column appears** only when something listed carries one, which in practice means a listing that includes closed work. `--status closed` is how a reader checks what the closures were actually proven on
 - **Tags print upper-case** - `UNIT, E2E` - however the file spells them
-- **A locked item's row carries `wip @xx until <stamp>`** - @xx is likely working on it; ask before picking it up, and lock an item when you pick it up yourself (`pm-tools lock FILE --id ID --author @xx`). The lock never blocks a write, expired locks clear themselves on the next write, and `pm-tools unlock` clears one at will. The read announces them first: `report`, `list`, `search` and `refs` print `N item(s) currently worked on: DEF-X by @xx until <stamp>` on stderr whenever a shown item is locked, so the notice arrives while the item is still being chosen; taking or clearing an active lock held by another handle is a transfer - `lock` and `unlock` print `TRANSFER: DEF-X was locked by @yy until <stamp> - you are taking it over; ask @yy` and proceed, and a takeover with no `--note` records `taken over from @yy`
+- **A locked item's row carries `wip @xx until <stamp>`** - @xx is likely working on it; ask before picking it up. `pm-tools lock` and `unlock`: SKILL.md, Soft lock
 
 ## `coverage` - the test-coverage grid
 
@@ -53,7 +53,7 @@ A filtered ask is answered with flags. Reading the document and filtering inside
 |---------|-----------|
 | the critical defects | `--severity CRITICAL` |
 | the critical criteria | `--importance CRITICAL` |
-| the open defects, and only those | `--status open`, the default; the counts line still says how many are closed and rejected |
+| the open defects, and only those | `--status open`, the default on `report` only - `list`, `pivot` and `search` take every status without it; the counts line still says how many are closed and rejected |
 | the AUTH work | `--category AUTH` |
 | one item code | `--code PARSER` |
 | what @kj filed | `--author @kj` |
@@ -81,10 +81,10 @@ Filters combine: "what @kj still has open in AUTH" is `--author @kj --category A
 
 ## `--plain` and `--summary` are the short forms
 
-- **`--plain`** - the SUMMARY grid and the ITEMS queue without the icons or the CATEGORIES table. The counts line, the section blurb and the tables themselves are unchanged, so plain drops the chrome and never the data
-- **`--summary`** - stops at the SUMMARY grid and lists no items at all. Plain by itself, so it needs no second flag
+- **`--plain`** - the SUMMARY grids and the ITEMS queue without the icons or the CATEGORIES table. The counts line, the section blurb and the tables themselves are unchanged, so plain drops the chrome and never the data
+- **`--summary`** - stops after the two SUMMARY grids and lists no items at all. Plain by itself, so it needs no second flag
 
-Asked for a summary, run `--summary` and print what it returns. The items are a different question. Listing them, or writing a paragraph about the row count and the heaviest clusters under the table, puts back exactly what the flag removed.
+Asked for a summary, the answer is that output and nothing else: the counts line, the status grid, `Open by severity` or `Open by importance` with its grid. The items are a different question, with their own command.
 
 ## Ad-hoc tables - `list` and `pivot`
 
@@ -97,7 +97,7 @@ A question the report sections do not answer is still answered with a computed t
 
 | The ask | The command |
 |---------|-------------|
-| who owns what, by severity | `pivot --rows author --cols severity` |
+| who owns what is open, by severity | `pivot --rows author --cols severity --status open` |
 | how regression-prone each defect is | `pivot --rows root --regressions --values ids` |
 | what the work is about, by code | `pivot --rows code --cols status` |
 | the open work, oldest first, with owners | `list --status open --columns id,title,author,age --sort=-age` |
@@ -110,7 +110,7 @@ A question the report sections do not answer is still answered with a computed t
 
 ## `search` ranks, `--grep` filters
 
-`search "QUERY" [--top N]` prints the N items most relevant to the query, best first, one table over every scanned file - BM25 over the base and full id, the item code, title, body, evidence and log lines, id, code and title weighted, tolerant of a typo or a stem. Quote a multi-word query. The shared filters narrow the candidates first; `--grep` is the exact filter, `search` the ranking. "Is there already an item about X" is a `search`, pasted like any other table.
+`search [paths] "QUERY" [--top N]` prints the N items most relevant to the query, best first, one table over every scanned file - BM25 over the base and full id, the item code, title, body, evidence and log lines, id, code and title weighted, tolerant of a typo or a stem. Quote a multi-word query. The shared filters narrow the candidates first; `--grep` is the exact filter, `search` the ranking. "Is there already an item about X" is a `search`, pasted like any other table; a default report lists open items only, so it misses an X that was filed and closed.
 
 ## `refs` walks the link graph
 

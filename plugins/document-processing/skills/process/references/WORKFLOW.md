@@ -49,8 +49,7 @@ Artifacts created:
 
 ### Step 2.2: Verify Against Sources
 - For each claim in the assumptions register, locate the supporting evidence in source documents
-- Use the `grounding` skill / `document-processing ground` for the lexical pass - it returns per-claim scores plus line/column/paragraph/page/context, so you cite without rereading source. Add disciplined generative interpretation only when all lexical layers miss AND the claim is a synthesis/inference
-- Then `document-processing check-consistency --document <draft> --output 2-wip/<task-name>/<task-name>-consistency-report.md` - the third step of the grounding chain: the draft checked against itself for divergences no source comparison can see (`42 users` here, `50 users` there)
+- Run the three commands that INSTRUCTIONS.md holds for this phase: `extract-claims` and `ground` check the draft against the sources, `check-consistency` finds where the draft contradicts itself (`42 users` here, `50 users` there). The `grounding` skill says how to read the result
 - Quote the relevant source passage
 - Set status: VERIFIED / PARTIALLY VERIFIED / UNVERIFIED / CONTRADICTED
 - Determine action: Keep / Revise / Remove / Qualify
@@ -61,12 +60,12 @@ Artifacts created:
 - Add source qualifiers where needed ("According to the court ruling of...")
 - Save corrected draft as `2-wip/<task-name>/<task-name>-draft-v2.md`
 
-### Step 2.4: Generate Grounding Report
-- Summarize verification results
+### Step 2.4: Complete the Grounding Report
+- `ground` wrote `2-wip/<task-name>/<task-name>-grounding-report.md`. Add the verification results to it
 - Count: total claims, verified, partially verified, unverified, contradicted
 - List all corrections made
 - Flag remaining risks
-- Save as `2-wip/<task-name>/<task-name>-grounding-report.md`; the self-consistency findings are already in `<task-name>-consistency-report.md`
+- The self-consistency findings are already in `<task-name>-consistency-report.md`
 
 ### Phase 2 Gate
 Display verification summary. In interactive/semi-automated mode, wait for user review.
@@ -132,42 +131,4 @@ Phase: X of 3
 Step: Y of Z (<step name>)
 Progress: [progress bar]
 Next: Step Y+1 - <next step name>
-```
-
-## INSTRUCTIONS.md Generation Template
-
-When the skill generates a task-specific INSTRUCTIONS.md, it follows this skeleton:
-
-```markdown
-# <Task Title>
-
-## Context
-[From CLAUDE.md + user's objective description]
-
-## Directory Structure
-[Project's 1-input, 2-wip, 3-output with task-specific subfolder]
-
-## Source Documents
-[Catalogue of input files relevant to this task]
-
-## Uniformization Rules
-### R1: <Rule Name>
-[Measurable criteria, examples]
-### R2: <Rule Name>
-[Measurable criteria, examples]
-...
-
-## Workflow
-
-### Phase 1: Analyze & Draft
-[Task-specific steps derived from the template above]
-
-### Phase 2: Verify & Ground
-[Task-specific verification steps]
-
-### Phase 3: Uniformize & Deliver
-[Task-specific uniformization steps]
-
-## Execution
-Select mode: A) Interactive, B) Semi-automated, C) Headless
 ```

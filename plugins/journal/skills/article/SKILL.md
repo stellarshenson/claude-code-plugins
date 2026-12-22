@@ -1,14 +1,12 @@
 ---
 name: article
-description: Extract an oversized journal entry's depth into a standalone article in `docs/` and condense the entry to a Standard-tier summary that links to the article. Use when `journal-tools check` warns that an entry is over the Extended max (400 words) - even Extended caps there, and the rationale belongs in a dedicated doc. Triggers - "create article from entry", "extract journal entry to article", "make article from journal".
+description: Use when the detail behind one project-journal entry (.claude/JOURNAL.md or .agents/JOURNAL.md) should live in a document of its own under docs/ - a numbered, named or the longest entry is too long for the journal, its story or reasoning deserves a standalone write-up, or journal-tools check reports "over extended max". When several entries have the wrong length use journal:standardize; for an article without a journal entry as its source use datascience:popular-science.
 allowed-tools: [Read, Write, Edit, Bash, Glob, AskUserQuestion]
 ---
 
 # Extract a journal entry into a `docs/` article
 
-The journal carries the WHY of substantive work; the `[Extended]` tier covers 150-400 words for architectural decisions, multi-thread releases, multi-iteration debugs. **Anything over 400 words means the entry has outgrown the journal.** Move the depth into a standalone article under the project's `docs/` folder and leave the journal entry as a Standard-tier summary that links to the article. The journal stays scannable; the rationale stays preserved; cross-document links keep the audit trail intact.
-
-This command guides the extraction. It does NOT inline-edit the journal - the entry rewrite goes through `/journal:update` so the append-only + word-count contracts stay enforced.
+**Anything over 400 words means the entry has outgrown the journal.** Move the depth into a standalone article under the project's `docs/` folder and leave the journal entry as a Standard-tier summary that links to the article.
 
 ## Pre-flight install (MANDATORY, no asking)
 
@@ -33,7 +31,7 @@ journal-tools standardize .claude/JOURNAL.md --prompt <N>
 
 This renders the per-entry prompt (full task line + body). Read the body and identify the load-bearing rationale segments - those are the article's natural structure.
 
-If no entry number is provided, find candidates by running `--list` and filtering for `action_needed == "condense"` - that's the validator's signal for over-Extended-max entries.
+If no entry number is provided, find candidates by running `journal-tools standardize .claude/JOURNAL.md --list` and filtering for `action_needed == "condense"` - that's the validator's signal for over-Extended-max entries.
 
 ### 2. Ask the user (MANDATORY)
 
@@ -59,17 +57,26 @@ Write `docs/<slug>.md` with:
 - The entry body, restructured per the user's scope choice
 - A footer line linking back to the journal entry: `*Originally from `.claude/JOURNAL.md` entry <N>.*`
 
-Follow the workspace markdown standards (no em-dashes, no emoji, no triples, ASCII arrows, escape `$` as `\$`). Cross-link to other `docs/` articles or source files where relevant.
+Follow the markdown rules of the project. Cross-link to other `docs/` articles or source files where relevant.
 
 ### 4. Rewrite the journal entry through the CLI
 
-**NEVER edit `.claude/JOURNAL.md` directly.** `/journal:update` only appends or extends the last entry, so an older entry N goes through the deterministic path: write the new body to a file and apply it with `journal-tools standardize --apply N --decision condense --body-file <file> .claude/JOURNAL.md`. The new body is Standard-tier (50-150 words) and ends with a link to the article:
+**NEVER edit the journal directly.** `/journal:update` only appends or extends the last entry, so an older entry N goes through the deterministic path: write the new Result text to a file and apply it.
+
+```bash
+journal-tools standardize --apply N --decision condense --body-file <file> .claude/JOURNAL.md
+```
+
+The finished entry is:
 
 ```
-See [`docs/<slug>.md`](docs/<slug>.md) for the full architectural rationale.
+N. **Task - <the same title>** (<the same version stamp, if there was one>): <the same summary><br>
+    **Result**: <the new text, 50-150 words>. See [`docs/<slug>.md`](../docs/<slug>.md) for the full architectural rationale.
 ```
 
-Match the user's approved summary length. Preserve the entry's `(vX.Y.Z)` version stamp if present.
+- The `[Extended]` marker is gone: the command removes it when the new text is under 150 words
+- The link starts with `../` because the journal is the file `.agents/JOURNAL.md`, one folder below the project root
+- Match the user's approved summary length
 
 ### 5. Validate
 
@@ -89,9 +96,9 @@ entry N: extracted -> docs/<slug>.md (X words article + Y words journal summary)
 
 ## Rules
 
-- One entry per invocation. If multiple entries are over-max, run it per-entry; bulk extraction is intentionally not supported because each article needs its own title + scope decision.
-- The article path is always under `docs/` (workspace convention). Refuse if the project has no `docs/` folder - prompt the user to create it first.
-- Never delete the journal entry. The entry must remain in `.claude/JOURNAL.md` (append-only contract); only its body shrinks.
+- One entry per invocation. If multiple entries are over-max, run it per-entry: each article needs its own title + scope decision.
+- The article path is always under `docs/`. Refuse if the project has no `docs/` folder - prompt the user to create it first.
+- Never delete the journal entry; only its `**Result**:` body shrinks.
 - Never silently overwrite an existing article file. Warn the user, suggest a date suffix or alternate slug.
-- The journal entry's `**Task -` line stays unchanged (the audit trail keeps the original task name); only the `**Result**:` body is rewritten.
-- If the user declines the extraction, exit cleanly - the validator warning persists as a nudge, no harm done.
+- If the user declines the extraction, exit cleanly.
+<!-- improved 2026-12-20 | body 891→817w / 92→98L | quality 25/25 assertions, 1 blinded grader (n=5/cell, uncalibrated) | trigger 33/40 held-out (5 runs) | on haiku | via improve-skill -->

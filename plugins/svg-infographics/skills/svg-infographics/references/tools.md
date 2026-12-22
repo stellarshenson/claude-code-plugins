@@ -189,7 +189,7 @@ svg-infographics
  |   |-- collide                 Pairwise connector intersection with near-miss detection
  |   |-- validate                XML well-formedness + structural sanity: '-- in comment', missing viewBox, empty <path d>
  |   |-- geometry                Element bboxes as JSON, transforms applied - feeds finalize's visual checks
- |   '-- consistency             Cross-file deck check: card anatomy across sibling SVGs
+ |   '-- consistency             Cross-file deck check: card anatomy across sibling SVGs. finalize runs it when passed several files; call it alone only to re-check a deck without the per-file gates
  |
  '-- COMMANDS (user-invoked)
      |-- /svg-infographics:create        Full 6-phase workflow
@@ -214,9 +214,9 @@ render-png (its own console script, not an svg-infographics subcommand)
 | Speech / quote bubble | `primitives speech --x --y --w --h [--tip-x --tip-y] [--shape rect/soft-rect/ellipse]` |
 | Thought bubble | `primitives thought --x --y --w --h [--tip-x --tip-y --trail-bubbles N]` |
 | Terse top-level catalogue | `svg-infographics --caveman` / `document-processing --caveman` |
-| Connect two shapes | `connector --mode l-chamfer --src-rect ... --tgt-rect ... --standoff 2` |
+| Connect two shapes | `connector --mode l-chamfer --direction forward --src-rect ... --start-dir E --tgt-rect ... --end-dir S --standoff 2` |
 | Route around obstacles | `connector --auto-route --svg scene.svg --standoff 2` |
-| Fan N sources to M sinks | `connector --mode manifold --standoff 2` |
+| Fan N sources to M sinks | `connector --mode manifold --direction sources-to-sinks --auto-tune --standoff 2` (complete command in `rules/connector.md` "Connector tool reference") |
 | Align cards in a row | `geom align --edge top --rects "[...]"` |
 | Equal spacing | `geom distribute --axis h --rects "[...]"` |
 | Stack vertically | `geom stack --axis v --gap 12 --rects "[...]"` |

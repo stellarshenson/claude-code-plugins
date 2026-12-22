@@ -26,7 +26,7 @@ Selected by config `calibration.mode` / `calibration.engine`.
 - **What** - a cross-encoder scores `(premise = evidence, hypothesis = claim)` -> {entailment, neutral, contradiction} = {grounded, unconfirmed, contradicted}
 - **Model** - `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli`, multilingual (MNLI + XNLI), run via ONNX Runtime, torch-free; ships `onnx/model.onnx`, cached on first use (~560 MB)
 - **Cross-lingual** - entailment against an English source: NB 0.998, FR 0.998; the case lexical overlap and cosine similarity both cannot do
-- **Module** - `document_processing/nli.py` (`NLIGrounder.scores` / `.verdict`); pass an `nli_grounder` to `ground()` / `ground_batch`
+- **Module** - `groundrails/nli.py` (`NLIGrounder.scores` / `.verdict`); pass an `nli_grounder` to `ground()` / `ground_batch`
 - **Verdict role** - NLI argmax is a first-class signal: its contradiction folds into the guard, its entailment counts as signal so a cross-lingual hit with zero lexical overlap still confirms
 
 ## Calibrator
@@ -44,7 +44,6 @@ Selected by config `calibration.mode` / `calibration.engine`.
 - **Evidence** - JSON list of `{claim, sources:[paths] (or source_text), label:0|1, lang?, weight?}`
 - **Incremental** - `--from <profile>` seeds from a previous posterior
 - **Transfer to config** - `config set-calibrator --profile ...` writes the learned weights into the `calibration` block (`engine: calibrated`); grounding then uses them with no fitting
-- **Public-data validation** - `make grounding-validate [N= ENGINE=lexical|nli]` (cache only: `make grounding-dataset`)
 
 ## Metrics
 
@@ -58,19 +57,17 @@ Selected by config `calibration.mode` / `calibration.engine`.
 
 ### Cascade + NLI (back-compat / opt-in engines)
 
-Synthetic (CI suite, `make test`):
+Synthetic (the grounding test suite, measured when the grounding code was part of this library):
 
 - Deterministic monolingual end-to-end (`TestGroundingEndToEnd`) - precision 1.0, recall 1.0
 - Calibrated multilingual fixture, held-out - precision >= 0.90, recall >= 0.80, beats the prior
 
-Public real data - VitaminC dev, balanced (`make grounding-validate`):
+Public real data - VitaminC dev, balanced:
 
 | engine | CONFIRMED precision | recall | contradiction recall | cross-lingual |
 |--------|--------------------|--------|---------------------|---------------|
 | lexical | 0.33 | ~0.12 | ~0.05 | no |
 | NLI (integrated) | 0.57 | 0.56 | **0.81** | yes (entailment 0.998) |
-
-- 604 tests green, ruff clean
 
 ## Design rationale
 
@@ -81,12 +78,10 @@ Public real data - VitaminC dev, balanced (`make grounding-validate`):
 
 ## Files
 
-- **`document_processing/nli.py`** - multilingual cross-encoder NLI grounder (ONNX, torch-free)
-- **`document_processing/calibration.py`** - the Bayesian head: fit/predict, save/load, prior loader, evaluate
-- **`document_processing/grounding.py`** - layers, `extract_features` (incl. NLI), verdict engines, `nli_grounder`/`calibrated_verdict` in `ground()`/`ground_batch`
+- **`groundrails/nli.py`** - multilingual cross-encoder NLI grounder (ONNX, torch-free)
+- **`groundrails/calibration.py`** - the Bayesian head: fit/predict, save/load, prior loader, evaluate
+- **`groundrails/grounding.py`** - layers, `extract_features` (incl. NLI), verdict engines, `nli_grounder`/`calibrated_verdict` in `ground()`/`ground_batch`
 - **`document_processing/cli.py`** - `calibrate` and `config` subcommands
-- **`config_document_processing.yaml`** - `calibration` block (engine, threshold, prior incl. NLI features)
-- **`scripts/validate_public_grounding.py`** - VitaminC validation harness (`make grounding-validate`)
-- **`scripts/simulate_calibration.py`** - full real-pipeline simulation
+- **`groundrails/config_document_processing.yaml`** - `calibration` block (engine, threshold, prior incl. NLI features)
 - **`notebooks/01-kj-calibration-demo.ipynb`** - executed calibrator walkthrough
-- **`tests/test_calibration.py`, `tests/test_calibration_cli.py`, `tests/test_document_processing.py` (TestNLIGrounding), `tests/fixtures/calibration_multilingual.jsonl`** - suite + fixture
+- **`tests/fixtures/calibration_multilingual.jsonl`** - labelled multilingual feature fixture

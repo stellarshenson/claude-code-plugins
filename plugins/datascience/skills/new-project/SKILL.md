@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: Create a new data science project from copier template
+description: Use when a data science project does not exist yet and the user wants its repo - start, set up, create or scaffold a new or empty project, "I only have an idea", the standard Makefile, folders and environment, the copier-data-science template. For a repo that already holds notebooks, data or a .copier-answers.yml use datascience:fix-project.
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, AskUserQuestion]
 ---
 
@@ -24,43 +24,26 @@ Scaffold a new data science project using the copier-data-science template.
 
 2. Run copier:
    ```bash
-   copier copy https://github.com/stellarshenson/copier-data-science <project-name>
+   copier copy --trust --defaults \
+     --data project_name=<project-name> \
+     --data 'description=<one line>' \
+     --data 'author_name=<Full Name> <email>' \
+     --data python_version_choice=<3.12|3.13|3.14> \
+     https://github.com/stellarshenson/copier-data-science <project-name>
    ```
+   `--trust` is required: the template runs a task, and copier refuses it without the flag. Use these names: copier drops an unknown one (`python_version`, `author_email`) without a message and takes the default. The other questions are in the template's `copier.yml`.
 
-3. After scaffolding, seed the project `.claude/CLAUDE.md` (create the `.claude/` dir if absent; if the template already wrote a CLAUDE.md, append the sections below under a `## Project working rules` heading rather than overwriting):
-
-   ```markdown
-   # Project: <project-name>
-
-   Data science project scaffolded from copier-data-science. Extends the workspace / global configuration with the conventions this project runs by.
-
-   ## Core engineering rules (precedence over everything below)
-
-   1. **Think before coding** - state assumptions; surface tradeoffs; ask when unclear; present interpretations rather than silently picking one
-   2. **Simplicity first** - minimum code that solves the problem, nothing speculative; if 200 lines could be 50, rewrite
-   3. **Surgical changes** - touch only what the task needs; match existing style; remove only the orphans your change creates
-   4. **Goal-driven execution** - turn each task into a verifiable goal (write the test / define the metric, then satisfy it); loop until verified
-
-   ## Datascience plugin skills to use
-
-   - `datascience:notebook-standards` - notebook structure, GPU-by-UUID, grouped imports, config render, rich output, figures, progress bars, checkpointing long runs
-   - `datascience:hypothesis` - the experiments log + SOTA doc; run the project as falsifiable hypotheses (below)
-   - `datascience:papers` - download + digest every cited paper into `references/papers/`
-   - `datascience:progressbars` - a rich / tqdm progress bar for every medium or long loop
-   - `devils-advocate:adversarial-review` - hostile review: data-scientist (experiment rigor), architect (project architecture), popular-science (the writeup), ux-designer (notebook visuals)
-   - `datascience:prompt-engineering`, `datascience:footnotes` - prompt techniques; notebook / markdown footnotes
-   - `datascience` - naming, file-format, and project-structure conventions (auto-applies)
-
-   ## Run the project as hypotheses
-
-   - Maintain a canonical append-only experiments log (`docs/experiments/<project>-experiments.md`) and a SOTA design doc (`docs/<project>-sota.md`) via `datascience:hypothesis`
-   - Each hypothesis is `E<batch>-H<n>` with a 2-3 part memory slug (`E12-H37 graph-degree-lever`); refer by numeric id, add the slug where space allows; a batch may carry a focus slug (`E12 graph-theory-levers`)
-   - Record a self-contained, independently reproducible experiment setup per hypothesis - a reader re-runs it from the doc alone, not from the transcript or by reading the code
-   - Pre-register every hypothesis (prediction + falsifier / acceptance bar + diagnostic kill-gate) against a defined naive baseline; show the before / after summary as a markdown pipe table
-   - Execute a hypothesis or a whole batch as a spawned agent on the selected model (best executor by default; ask when cost or scale warrants); record the execution model
-   - Cite papers through `datascience:papers` (PDF + digest in `references/papers/`)
-   - Before concluding SOTA, run an ablative study of the strongest hypothesis or all survivors to settle each component's marginal worth
-   - Keep the executive summary and the research-at-a-glance table current every round
+3. Seed the project `.claude/CLAUDE.md`. Read `references/project-claude.md` before you write it: that file is the text. The template may have written a CLAUDE.md of its own; this command keeps its text and adds below it:
+   ```bash
+   cd <project-name> && mkdir -p .claude
+   if [ -e .claude/CLAUDE.md ]; then
+     printf '\n## Project working rules\n\n' >> .claude/CLAUDE.md
+   else
+     printf '# Project: <project-name>\n\nData science project scaffolded from copier-data-science. Extends the workspace / global configuration with the conventions this project runs by.\n\n' > .claude/CLAUDE.md
+   fi
+   cat >> .claude/CLAUDE.md <<'EOF'
+   <the text of references/project-claude.md, its two <project-name> paths filled in>
+   EOF
    ```
 
    Then finish setup:
@@ -75,6 +58,6 @@ Scaffold a new data science project using the copier-data-science template.
 
 ## Do NOT
 
-- Skip asking the user for project name
 - Run copier without user confirmation
-- Overwrite the template's own files (it follows all datascience standards already) - seeding `.claude/CLAUDE.md` is additive and expected
+- Overwrite the template's own files (it follows all datascience standards already)
+<!-- improved 2026-12-21 | body 597→303w / 75→57L | quality 25/25 assertions, 1 blinded grader (n=5/cell, uncalibrated) | trigger 6/8 held-out | on haiku | via improve-skill -->

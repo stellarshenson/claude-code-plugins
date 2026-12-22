@@ -85,4 +85,4 @@ Read the log's last 1-2 rounds and recommend; the user overrides freely.
 - Hybridizer super-additivity claims run jointly through the system, never summed from solo runs
 - The append-only registry is what prevents burning the same H-space twice - dedupe is mandatory
 - A persona round that matches no part of its verdict signature failed as a generator - the failure is recorded, the round still counts
-- The discipline is what makes the grinding compound - bars registered before results exist, labels frozen before any model sees them, kill criteria written down so a pet idea can die, and refutations promoted into the SOTA doc as knowledge, never buried as embarrassments
+- The discipline is what makes the grinding compound - bars registered before anyone reads the results, labels frozen before any model sees them, kill criteria written down so a pet idea can die, and refutations promoted into the SOTA doc as knowledge, never buried as embarrassments

@@ -53,10 +53,10 @@ CLOSURES (all applied so far):
 - <site>: <summary of the fix> [patch: <path to the fix's diff file>]
 
 OUTPUT (strict):
+- Open with EXACTLY ONE line:
+    VERDICT: SHIP (<n> findings)
+    VERDICT: DO-NOT-SHIP (<n> findings)
 - A bullet list of every VIOLATION, each prefixed with a severity label `[CRITICAL|MAJOR|MINOR]`: file:line, the class, the precise problem, why it's
   wrong, the blast radius, MATERIALITY (who is harmed on the primary path, or material=false),
   and in a confirming round the CLOSURE it reproduces or breaks. No praise. No restating. If a candidate is benign, omit it.
 - For each audited requirement, a short MET / NOT-MET assessment with evidence.
-- End with EXACTLY ONE final line:
-    VERDICT: SHIP (<n> findings)
-    VERDICT: DO-NOT-SHIP (<n> findings)

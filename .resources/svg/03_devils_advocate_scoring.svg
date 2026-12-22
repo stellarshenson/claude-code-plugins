@@ -1,9 +1,11 @@
 <!--
   03_devils_advocate_scoring.svg - devils-advocate plugin banner for README
-  Shows: left title block + right visual with 5x5 Fibonacci risk matrix and
-  three sample concerns showing risk score progression.
-  Intent: communicate that quantified Fibonacci risk scoring is the differentiator.
-  Theme: Stellars-Tech (teal primary, gold accent for high-risk cells).
+  Shows: left title block + right visual with two flows. First row, the primary
+  workflow: adversarial review (review, adjudicate, fix, confirm). Second row, the
+  document scorecard of /devils-advocate:improve-artefact (persona and facts,
+  score, correct and rescore, versioned file named with its residual).
+  Intent: show adversarial review first and the document scorecard as the second part.
+  Theme: Stellars-Tech (teal primary for review, gold accent for the scorecard).
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 200">
   <style>
@@ -14,6 +16,11 @@
     .accent-1 { fill: #005f7a; }
     .accent-2 { fill: #7a4a15; }
     .stroke-1 { stroke: #005f7a; }
+    .stroke-2 { stroke: #7a4a15; }
+    .arrow-stroke { stroke: #005f7a; }
+    .arrow-fill { fill: #005f7a; }
+    .arrow-stroke-2 { stroke: #7a4a15; }
+    .arrow-fill-2 { fill: #7a4a15; }
     @media (prefers-color-scheme: dark) {
       .fg-1 { fill: #b8e4f0; }
       .fg-2 { fill: #8fd4e6; }
@@ -22,153 +29,143 @@
       .accent-1 { fill: #5cc8e0; }
       .accent-2 { fill: #d4a04a; }
       .stroke-1 { stroke: #5cc8e0; }
+      .stroke-2 { stroke: #d4a04a; }
+      .arrow-stroke { stroke: #5cc8e0; }
+      .arrow-fill { fill: #5cc8e0; }
+      .arrow-stroke-2 { stroke: #d4a04a; }
+      .arrow-fill-2 { fill: #d4a04a; }
     }
   </style>
 
   <!-- === GRID REFERENCE ===
-    viewBox 900x200, margin 20
-    Left title:  x=20..238
+    viewBox 900x200, margin 20 (scaffold doc-header 1800x400 at half scale)
+    Left title:  x=20..238 (same block as the sibling banners 04-07)
     Divider:     x=250
-    Right zone:  x=260..880
-      Risk matrix:    x=300..422  (122 wide, 5x24 cells + axis)
-      Legend strip:   y=170..180
-      Sample concerns: x=460..880 (3 stacked rows)
+    Right zone:  x=260..880, 4 columns w=125 gap=40: x=260, 425, 590, 755
+      Row A header y=45, cards y=55..105 (adversarial review)
+      Row B header y=120, cards y=130..180 (document scorecard)
+      Card text: title at card top + 20, sub-line at card top + 35
   === -->
 
-  <!-- === LEFT TITLE ZONE === -->
-  <text x="20" y="50" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" class="fg-1">devils-advocate</text>
-  <text x="20" y="70" font-family="Segoe UI, Arial, sans-serif" font-size="10" class="fg-3">Persona-driven document critique</text>
+  <!-- === LAYOUT TOPOLOGY ===
+    h-stack: card-a1, card-a2, card-a3, card-a4 (gap=40)
+    h-stack: card-b1, card-b2, card-b3, card-b4 (gap=40)
+    v-align: card-aN, card-bN share column x
+    contain: card > accent-bar, title, sub-line
+  === -->
 
-  <rect x="20" y="86" width="86" height="14" rx="2" fill="#005f7a" fill-opacity="0.08"/>
-  <text x="63" y="96" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-2" text-anchor="middle">FIBONACCI 1-64</text>
-  <rect x="112" y="86" width="62" height="14" rx="2" fill="#005f7a" fill-opacity="0.08"/>
-  <text x="143" y="96" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-2" text-anchor="middle">ITERATIVE</text>
+  <rect x="0" y="0" width="900" height="200" fill="transparent"/>
 
-  <text x="20" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="9" class="fg-4">Risk-scored concerns +</text>
-  <text x="20" y="135" font-family="Segoe UI, Arial, sans-serif" font-size="9" class="fg-4">residual measurement</text>
-  <text x="20" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="9" class="fg-4">across iterations</text>
+  <g id="background">
+    <line x1="250" y1="35" x2="250" y2="180" class="stroke-1" stroke-width="0.5" opacity="0.25"/>
+  </g>
 
-  <text x="20" y="178" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="600" class="accent-2" letter-spacing="1">/DEVILS-ADVOCATE:RUN</text>
+  <g id="nodes">
+    <g id="card-a1">
+      <path d="M260.0,55.0 H385.0 V102.0 Q385.0,105.0 382.0,105.0 H263.0 Q260.0,105.0 260.0,102.0 Z" fill="#005f7a" fill-opacity="0.05" class="stroke-1" stroke-width="0.8"/>
+      <rect x="260.0" y="55.0" width="125.0" height="5" fill="#005f7a" opacity="0.6"/>
+    </g>
+    <g id="card-a2">
+      <path d="M425.0,55.0 H550.0 V102.0 Q550.0,105.0 547.0,105.0 H428.0 Q425.0,105.0 425.0,102.0 Z" fill="#005f7a" fill-opacity="0.05" class="stroke-1" stroke-width="0.8"/>
+      <rect x="425.0" y="55.0" width="125.0" height="5" fill="#005f7a" opacity="0.6"/>
+    </g>
+    <g id="card-a3">
+      <path d="M590.0,55.0 H715.0 V102.0 Q715.0,105.0 712.0,105.0 H593.0 Q590.0,105.0 590.0,102.0 Z" fill="#005f7a" fill-opacity="0.05" class="stroke-1" stroke-width="0.8"/>
+      <rect x="590.0" y="55.0" width="125.0" height="5" fill="#005f7a" opacity="0.6"/>
+    </g>
+    <g id="card-a4">
+      <path d="M755.0,55.0 H880.0 V102.0 Q880.0,105.0 877.0,105.0 H758.0 Q755.0,105.0 755.0,102.0 Z" fill="#005f7a" fill-opacity="0.05" class="stroke-1" stroke-width="0.8"/>
+      <rect x="755.0" y="55.0" width="125.0" height="5" fill="#005f7a" opacity="0.6"/>
+    </g>
+    <g id="card-b1">
+      <path d="M260.0,130.0 H385.0 V177.0 Q385.0,180.0 382.0,180.0 H263.0 Q260.0,180.0 260.0,177.0 Z" fill="#7a4a15" fill-opacity="0.05" class="stroke-2" stroke-width="0.8"/>
+      <rect x="260.0" y="130.0" width="125.0" height="5" fill="#7a4a15" opacity="0.6"/>
+    </g>
+    <g id="card-b2">
+      <path d="M425.0,130.0 H550.0 V177.0 Q550.0,180.0 547.0,180.0 H428.0 Q425.0,180.0 425.0,177.0 Z" fill="#7a4a15" fill-opacity="0.05" class="stroke-2" stroke-width="0.8"/>
+      <rect x="425.0" y="130.0" width="125.0" height="5" fill="#7a4a15" opacity="0.6"/>
+    </g>
+    <g id="card-b3">
+      <path d="M590.0,130.0 H715.0 V177.0 Q715.0,180.0 712.0,180.0 H593.0 Q590.0,180.0 590.0,177.0 Z" fill="#7a4a15" fill-opacity="0.05" class="stroke-2" stroke-width="0.8"/>
+      <rect x="590.0" y="130.0" width="125.0" height="5" fill="#7a4a15" opacity="0.6"/>
+    </g>
+    <g id="card-b4">
+      <path d="M755.0,130.0 H880.0 V177.0 Q880.0,180.0 877.0,180.0 H758.0 Q755.0,180.0 755.0,177.0 Z" fill="#7a4a15" fill-opacity="0.05" class="stroke-2" stroke-width="0.8"/>
+      <rect x="755.0" y="130.0" width="125.0" height="5" fill="#7a4a15" opacity="0.6"/>
+    </g>
+  </g>
 
-  <line x1="250" y1="35" x2="250" y2="180" class="stroke-1" stroke-width="0.5" opacity="0.25"/>
+  <g id="connectors">
+    <path d="M387.00,80.00 L415.00,80.00" fill="none" class="arrow-stroke" stroke-width="1.2" opacity="0.8" stroke-linecap="round"/>
+    <polygon points="423.00,80.00 415.00,76.50 415.00,83.50" class="arrow-fill" opacity="0.8"/>
+    <path d="M552.00,80.00 L580.00,80.00" fill="none" class="arrow-stroke" stroke-width="1.2" opacity="0.8" stroke-linecap="round"/>
+    <polygon points="588.00,80.00 580.00,76.50 580.00,83.50" class="arrow-fill" opacity="0.8"/>
+    <path d="M717.00,80.00 L745.00,80.00" fill="none" class="arrow-stroke" stroke-width="1.2" opacity="0.8" stroke-linecap="round"/>
+    <polygon points="753.00,80.00 745.00,76.50 745.00,83.50" class="arrow-fill" opacity="0.8"/>
+    <path d="M387.00,155.00 L415.00,155.00" fill="none" class="arrow-stroke-2" stroke-width="1.2" opacity="0.8" stroke-linecap="round"/>
+    <polygon points="423.00,155.00 415.00,151.50 415.00,158.50" class="arrow-fill-2" opacity="0.8"/>
+    <path d="M552.00,155.00 L580.00,155.00" fill="none" class="arrow-stroke-2" stroke-width="1.2" opacity="0.8" stroke-linecap="round"/>
+    <polygon points="588.00,155.00 580.00,151.50 580.00,158.50" class="arrow-fill-2" opacity="0.8"/>
+    <path d="M717.00,155.00 L745.00,155.00" fill="none" class="arrow-stroke-2" stroke-width="1.2" opacity="0.8" stroke-linecap="round"/>
+    <polygon points="753.00,155.00 745.00,151.50 745.00,158.50" class="arrow-fill-2" opacity="0.8"/>
+  </g>
 
-  <!-- === RIGHT ZONE - RISK MATRIX === -->
-  <text x="260" y="44" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="600" class="accent-1" letter-spacing="1.5">RISK = LIKELIHOOD x IMPACT</text>
+  <g id="content">
+    <g id="title-block">
+      <text x="20" y="50" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" class="fg-1">devils-advocate</text>
+      <text x="20" y="70" font-family="Segoe UI, Arial, sans-serif" font-size="10" class="fg-3">Adversarial review + document scorecard</text>
+      <rect x="20" y="86" width="70" height="14" rx="2" fill="#005f7a" fill-opacity="0.08"/>
+      <text x="55" y="96" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-2" text-anchor="middle">13 ADVERSARIES</text>
+      <rect x="96" y="86" width="58" height="14" rx="2" fill="#005f7a" fill-opacity="0.08"/>
+      <text x="125" y="96" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-2" text-anchor="middle">ADJUDICATOR</text>
+      <rect x="160" y="86" width="70" height="14" rx="2" fill="#005f7a" fill-opacity="0.08"/>
+      <text x="195" y="96" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-2" text-anchor="middle">FIBONACCI 1-64</text>
+      <text x="20" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="9" class="fg-4">Fresh expert reviewers +</text>
+      <text x="20" y="135" font-family="Segoe UI, Arial, sans-serif" font-size="9" class="fg-4">one change plan per round +</text>
+      <text x="20" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="9" class="fg-4">document residual risk</text>
+      <text x="20" y="178" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="600" class="accent-2" letter-spacing="0.5">/DEVILS-ADVOCATE:ADVERSARIAL-REVIEW</text>
+    </g>
+    <g id="row-a-header">
+      <text x="260" y="45" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="600" class="accent-1" letter-spacing="1.5">ADVERSARIAL REVIEW</text>
+      <text x="880" y="45" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4" text-anchor="end">rounds repeat until one is clean</text>
+    </g>
+    <g id="row-b-header">
+      <text x="260" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="600" class="accent-2" letter-spacing="1.5">DOCUMENT SCORECARD</text>
+      <text x="880" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="accent-2" text-anchor="end">/devils-advocate:improve-artefact</text>
+    </g>
+    <g id="label-a1">
+      <text x="322.5" y="75" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="700" class="fg-1" text-anchor="middle" letter-spacing="0.5">REVIEW</text>
+      <text x="322.5" y="90" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4" text-anchor="middle">1-3 expert lenses</text>
+    </g>
+    <g id="label-a2">
+      <text x="487.5" y="75" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="700" class="fg-1" text-anchor="middle" letter-spacing="0.5">ADJUDICATE</text>
+      <text x="487.5" y="90" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4" text-anchor="middle">one change plan</text>
+    </g>
+    <g id="label-a3">
+      <text x="652.5" y="75" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="700" class="fg-1" text-anchor="middle" letter-spacing="0.5">FIX</text>
+      <text x="652.5" y="90" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4" text-anchor="middle">main session applies it</text>
+    </g>
+    <g id="label-a4">
+      <text x="817.5" y="75" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="700" class="fg-1" text-anchor="middle" letter-spacing="0.5">CONFIRM</text>
+      <text x="817.5" y="90" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4" text-anchor="middle">re-attacks the fixes</text>
+    </g>
+    <g id="label-b1">
+      <text x="322.5" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="700" class="fg-1" text-anchor="middle" letter-spacing="0.5">PERSONA + FACTS</text>
+      <text x="322.5" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4" text-anchor="middle">the toughest reader</text>
+    </g>
+    <g id="label-b2">
+      <text x="487.5" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="700" class="fg-1" text-anchor="middle" letter-spacing="0.5">SCORE</text>
+      <text x="487.5" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4" text-anchor="middle">likelihood × impact, 1-64</text>
+    </g>
+    <g id="label-b3">
+      <text x="652.5" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="700" class="fg-1" text-anchor="middle" letter-spacing="0.5">CORRECT + RESCORE</text>
+      <text x="652.5" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4" text-anchor="middle">to an acceptable residual</text>
+    </g>
+    <g id="label-b4">
+      <text x="817.5" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="700" class="fg-1" text-anchor="middle" letter-spacing="0.5">VERSION + RESIDUAL</text>
+      <text x="817.5" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4" text-anchor="middle">report_v02_34.md</text>
+    </g>
+  </g>
 
-  <!-- Likelihood (y) axis label (rotated, placed inside right zone) -->
-  <text x="282" y="116" font-family="Segoe UI, Arial, sans-serif" font-size="6" class="fg-4" text-anchor="middle" transform="rotate(-90 282,116)" letter-spacing="1">LIKELIHOOD</text>
-
-  <!-- Y axis tick labels (top=8, bottom=1) -->
-  <text x="290" y="68" font-family="Segoe UI, Arial, sans-serif" font-size="6" class="fg-4" text-anchor="end">8</text>
-  <text x="290" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="6" class="fg-4" text-anchor="end">5</text>
-  <text x="290" y="116" font-family="Segoe UI, Arial, sans-serif" font-size="6" class="fg-4" text-anchor="end">3</text>
-  <text x="290" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="6" class="fg-4" text-anchor="end">2</text>
-  <text x="290" y="164" font-family="Segoe UI, Arial, sans-serif" font-size="6" class="fg-4" text-anchor="end">1</text>
-
-  <!-- 5x5 risk matrix cells. row top->bottom = L = 8,5,3,2,1 ; col left->right = I = 1,2,3,5,8 -->
-  <!-- Cell: 22x22 with 1px gap; origin x=294, y=60 ; cell(c,r) at x=294+c*23 y=60+r*23 -->
-
-  <!-- Cells use only "safe" opacities for AA contrast at 7px text:
-       0.05..0.18 = dark text passes; 0.85 = white text passes.
-       Cutoff: scores >=32 use white-on-dark, scores <32 use dark-on-light. -->
-
-  <!-- Row L=8 -->
-  <rect x="294" y="60" width="22" height="22" fill="#005f7a" fill-opacity="0.10"/>
-  <text x="305" y="74" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="700" class="fg-1" text-anchor="middle">8</text>
-  <rect x="317" y="60" width="22" height="22" fill="#005f7a" fill-opacity="0.14"/>
-  <text x="328" y="74" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="700" class="fg-1" text-anchor="middle">16</text>
-  <rect x="340" y="60" width="22" height="22" fill="#005f7a" fill-opacity="0.18"/>
-  <text x="351" y="74" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="700" class="fg-1" text-anchor="middle">24</text>
-  <rect x="363" y="60" width="22" height="22" fill="#005f7a" fill-opacity="0.85"/>
-  <text x="374" y="74" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="700" fill="#fff" text-anchor="middle">40</text>
-  <rect x="386" y="60" width="22" height="22" fill="#005f7a" fill-opacity="0.95"/>
-  <text x="397" y="74" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="700" fill="#fff" text-anchor="middle">64</text>
-
-  <!-- Row L=5 -->
-  <rect x="294" y="83" width="22" height="22" fill="#005f7a" fill-opacity="0.08"/>
-  <text x="305" y="97" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="700" class="fg-1" text-anchor="middle">5</text>
-  <rect x="317" y="83" width="22" height="22" fill="#005f7a" fill-opacity="0.12"/>
-  <text x="328" y="97" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="700" class="fg-1" text-anchor="middle">10</text>
-  <rect x="340" y="83" width="22" height="22" fill="#005f7a" fill-opacity="0.16"/>
-  <text x="351" y="97" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="700" class="fg-1" text-anchor="middle">15</text>
-  <rect x="363" y="83" width="22" height="22" fill="#005f7a" fill-opacity="0.18"/>
-  <text x="374" y="97" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="700" class="fg-1" text-anchor="middle">25</text>
-  <rect x="386" y="83" width="22" height="22" fill="#005f7a" fill-opacity="0.85"/>
-  <text x="397" y="97" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="700" fill="#fff" text-anchor="middle">40</text>
-
-  <!-- Row L=3 -->
-  <rect x="294" y="106" width="22" height="22" fill="#005f7a" fill-opacity="0.06"/>
-  <text x="305" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-1" text-anchor="middle">3</text>
-  <rect x="317" y="106" width="22" height="22" fill="#005f7a" fill-opacity="0.10"/>
-  <text x="328" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-1" text-anchor="middle">6</text>
-  <rect x="340" y="106" width="22" height="22" fill="#005f7a" fill-opacity="0.12"/>
-  <text x="351" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-1" text-anchor="middle">9</text>
-  <rect x="363" y="106" width="22" height="22" fill="#005f7a" fill-opacity="0.16"/>
-  <text x="374" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-1" text-anchor="middle">15</text>
-  <rect x="386" y="106" width="22" height="22" fill="#005f7a" fill-opacity="0.18"/>
-  <text x="397" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="700" class="fg-1" text-anchor="middle">24</text>
-
-  <!-- Row L=2 -->
-  <rect x="294" y="129" width="22" height="22" fill="#005f7a" fill-opacity="0.05"/>
-  <text x="305" y="143" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-1" text-anchor="middle">2</text>
-  <rect x="317" y="129" width="22" height="22" fill="#005f7a" fill-opacity="0.08"/>
-  <text x="328" y="143" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-1" text-anchor="middle">4</text>
-  <rect x="340" y="129" width="22" height="22" fill="#005f7a" fill-opacity="0.10"/>
-  <text x="351" y="143" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-1" text-anchor="middle">6</text>
-  <rect x="363" y="129" width="22" height="22" fill="#005f7a" fill-opacity="0.12"/>
-  <text x="374" y="143" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-1" text-anchor="middle">10</text>
-  <rect x="386" y="129" width="22" height="22" fill="#005f7a" fill-opacity="0.14"/>
-  <text x="397" y="143" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-1" text-anchor="middle">16</text>
-
-  <!-- Row L=1 -->
-  <rect x="294" y="152" width="22" height="22" fill="#005f7a" fill-opacity="0.04"/>
-  <text x="305" y="166" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-1" text-anchor="middle">1</text>
-  <rect x="317" y="152" width="22" height="22" fill="#005f7a" fill-opacity="0.06"/>
-  <text x="328" y="166" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-1" text-anchor="middle">2</text>
-  <rect x="340" y="152" width="22" height="22" fill="#005f7a" fill-opacity="0.08"/>
-  <text x="351" y="166" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-1" text-anchor="middle">3</text>
-  <rect x="363" y="152" width="22" height="22" fill="#005f7a" fill-opacity="0.10"/>
-  <text x="374" y="166" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-1" text-anchor="middle">5</text>
-  <rect x="386" y="152" width="22" height="22" fill="#005f7a" fill-opacity="0.12"/>
-  <text x="397" y="166" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-1" text-anchor="middle">8</text>
-
-  <!-- X axis tick labels (impact 1,2,3,5,8) -->
-  <text x="305" y="186" font-family="Segoe UI, Arial, sans-serif" font-size="6" class="fg-4" text-anchor="middle">1</text>
-  <text x="328" y="186" font-family="Segoe UI, Arial, sans-serif" font-size="6" class="fg-4" text-anchor="middle">2</text>
-  <text x="351" y="186" font-family="Segoe UI, Arial, sans-serif" font-size="6" class="fg-4" text-anchor="middle">3</text>
-  <text x="374" y="186" font-family="Segoe UI, Arial, sans-serif" font-size="6" class="fg-4" text-anchor="middle">5</text>
-  <text x="397" y="186" font-family="Segoe UI, Arial, sans-serif" font-size="6" class="fg-4" text-anchor="middle">8</text>
-  <text x="351" y="196" font-family="Segoe UI, Arial, sans-serif" font-size="6" class="fg-4" text-anchor="middle" letter-spacing="1">IMPACT</text>
-
-  <!-- === SAMPLE CONCERNS (right side) === -->
-  <text x="450" y="44" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="600" class="accent-1" letter-spacing="1.5">SAMPLE CONCERNS</text>
-
-  <!-- Concern 1: high risk -->
-  <rect x="450" y="58" width="36" height="22" rx="2" fill="#005f7a" fill-opacity="0.9"/>
-  <text x="468" y="73" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">40</text>
-  <text x="494" y="68" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" class="fg-1">Unsupported KPI claim</text>
-  <text x="494" y="80" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4">L=8 (auditor will flag) x I=5 (regulatory)</text>
-
-  <!-- Concern 2: medium -->
-  <rect x="450" y="92" width="36" height="22" rx="2" fill="#005f7a" fill-opacity="0.32"/>
-  <text x="468" y="107" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" class="fg-1" text-anchor="middle">15</text>
-  <text x="494" y="102" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" class="fg-1">Vague timeline claim</text>
-  <text x="494" y="114" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4">L=5 x I=3 (delivery confidence)</text>
-
-  <!-- Concern 3: low -->
-  <rect x="450" y="126" width="36" height="22" rx="2" fill="#005f7a" fill-opacity="0.10"/>
-  <text x="468" y="141" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" class="fg-2" text-anchor="middle">3</text>
-  <text x="494" y="136" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" class="fg-1">Inconsistent terminology</text>
-  <text x="494" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4">L=3 x I=1 (cosmetic)</text>
-
-  <!-- iteration arrow -->
-  <text x="450" y="170" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4">iter 0</text>
-  <line x1="486" y1="167" x2="616" y2="167" class="stroke-1" stroke-width="0.6" opacity="0.4"/>
-  <polygon points="616,167 612,164 612,170" fill="#005f7a" opacity="0.5"/>
-  <text x="640" y="170" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4">iter 1</text>
-  <line x1="672" y1="167" x2="798" y2="167" class="stroke-1" stroke-width="0.6" opacity="0.4"/>
-  <polygon points="798,167 794,164 794,170" fill="#005f7a" opacity="0.5"/>
-  <text x="822" y="170" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="accent-2">resolved</text>
-
-  <text x="664" y="184" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4" text-anchor="middle">residual risk drops each iteration until acceptable</text>
+  <g id="callouts"></g>
 </svg>

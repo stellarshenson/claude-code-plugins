@@ -7,7 +7,6 @@ Every item id is `PREFIX-CAT-N-CODE` (`DEF-LNCH-3-PARSER`). `add --code` writes 
 - `CODE` is one or two hyphen-separated segments of `A-Z0-9`, each starting with a letter: `PARSER`, `RETRY-LOOP`
 - A final all-digit segment is the regression ordinal, read from the right, so a code can never end in one: `DEF-JRNL-1-PARSER-1` is code `PARSER`, regression `1`
 - The code sits before the ordinal: a regression item is `<base>-<code>-<n>`
-- A base id `<PREFIX>-<CAT>-<N>` names one root and its regressions. Two roots in the scanned files cannot share a base with different codes; `check` errors and names both files and ids
 - A code is permanent once assigned. `edit` and `amend` keep it and `reopen` carries it into the new regression id; only `rename-code` changes it, and only to correct a wrong code
 
 ## The mapping file
@@ -52,7 +51,7 @@ DEF-UI-7 LAYOUT
 - a second `migrate-codes` run with the same mapping on a clean tracker reports `0 item(s) coded` and leaves the file byte-identical
 - after a rename, `check` reports no dangling relation and `refs --id ID` shows the links
 - `check` errors on a malformed code and warns, not errors, on a missing one
-- `check` warns on a base id written on an item's line or a sub-line other than `log:` and `attachment:`, naming the full id: `DEF-LNCH-2 has no code; write DEF-LNCH-2-RENDER`; a base id plus ordinal (`DEF-LNCH-2-1`) names the coded regression
+- `check` warns on a base id written on an item's line or a sub-line other than `log:` and `attachment:`, naming the full id: `DEF-LNCH-2 has no code; write DEF-LNCH-2-RENDER`; a base id plus ordinal (`DEF-LNCH-2-1`) names the coded regression; an id inside a file path or naming no item is not flagged
 
 ## Rules
 

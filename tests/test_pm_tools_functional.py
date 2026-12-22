@@ -479,13 +479,17 @@ def test_a_state_change_never_disturbs_the_record(defects: Path):
 
 def test_the_override_rule_is_documented_where_the_agent_reads_it():
     """A record that silently replaced the previous one would lose exactly what a
-    long hunt needs. The default is stated in the procedure the agent follows, not
-    only in the CLI reference it may never open."""
+    long hunt needs. The default is stated in the procedure the agent follows and in
+    the reference the skill body sends it to, not only in the CLI reference it may
+    never open."""
     plugin = Path(__file__).parent.parent / "plugins/project-management"
     skill = (plugin / "skills/project-management/SKILL.md").read_text(encoding="utf-8")
-    assert "## Mechanism and root cause" in skill
-    assert "A second write overrides by default" in skill
-    assert "`--update` replaces instead" in skill
+    assert "references/mechanism-and-root-cause.md" in skill
+    ref = plugin / "skills/project-management/references/mechanism-and-root-cause.md"
+    section = ref.read_text(encoding="utf-8")
+    assert "# Mechanism and root cause" in section
+    assert "A second write overrides by default" in section
+    assert "`--update` replaces instead" in section
     for name, call in (
         ("skills/acc-crit/SKILL.md", "pm-tools mechanism"),
         ("skills/defect/SKILL.md", "pm-tools root-cause"),
@@ -1619,13 +1623,14 @@ def test_the_override_link_is_documented_where_the_agent_reads_it():
     agent follows, in the references, and in --help."""
     plugin = Path(__file__).parent.parent / "plugins/project-management"
     skill = (plugin / "skills/project-management/SKILL.md").read_text(encoding="utf-8")
+    assert "references/relations.md" in skill and "- overrides: <ID>" in skill
+    relations = plugin / "skills/project-management/references/relations.md"
     for rule in (
         "An override is written on both items",
         "the newest link holds",
         "--overridden-by",
-        "- overrides: <ID>",
     ):
-        assert rule in skill, rule
+        assert rule in relations.read_text(encoding="utf-8"), rule
     for name in (
         "README.md",
         "skills/acc-crit/SKILL.md",

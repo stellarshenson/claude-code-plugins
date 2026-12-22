@@ -4,7 +4,7 @@ Extract text from scanned PDFs and image-based documents.
 
 ## Bundled engine (default)
 
-The package ships an offline OCR engine - OnnxTR detection + recognition models via `onnxtr[cpu-headless]`, no system tesseract, weights fetched once on first use.
+The package ships an offline OCR engine - OnnxTR detection + recognition models via `onnxtr[cpu-headless]`, no system tesseract. The models are bundled with the package, so nothing is downloaded.
 
 - **Through grounding** - `document-processing ground --ocr-lang <code> --source scanned.pdf ...` OCRs a source whose text extraction is sparse; without `--ocr-lang` the CLI stops and names the flag with a suggested language
 - **Cache** - the candidate is always written as `<stem>.ocr.txt` next to the source, even when quality is `failed`, so there is a file to edit; later runs read that sibling before anything else

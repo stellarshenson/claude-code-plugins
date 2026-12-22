@@ -1,5 +1,5 @@
 ---
-description: Standardize oversized / mis-marked journal entries via the ACP repair loop. For each offender, the shipped prompt YAML drives a focused `claude -p` subprocess that decides Extended vs Condense vs Drop-marker; the CLI applies the verdict. Triggers - "standardize journal", "fix journal entry tiers", "repair journal".
+description: Use when entries of the project journal have the wrong length for their marker and are to be put right in place - journal-tools check warns of entries over 150 words without [Extended] or marked [Extended] but short - or the user says "standardize journal", "fix journal entry tiers", "repair journal", "our entries are the wrong length". To move the text of one long entry into a page of its own use journal:article.
 allowed-tools: [Read, Write, Edit, Bash, Glob, Skill]
 argument-hint: "(optional) <journal-path>  -- default .claude/JOURNAL.md"
 ---

@@ -60,11 +60,11 @@ Acks reuse the standard pattern: `--ack-warning TOKEN='terse reason'` per warnin
 
 ## Cross-references
 
-- Warning ack mechanism: `SKILL.md` Warning ack gate section (top of file)
+- Warning ack mechanism: `SKILL.md` "Warning-ack gate"
 - Z-order placement of result: `references/standards-core.md` five-layer rule (boolean output usually slots into `nodes` layer where the source shape lived)
 - After running boolean: re-run `validate` + `overlaps` + `contrast` to confirm the new path doesn't break neighbouring elements' rhythm
 
-## Shape primitives (moved from standards.md)
+## Shape primitives
 
 ### Built-in shapes (18 types)
 
@@ -83,7 +83,7 @@ For shapes beyond the 18 built-ins (AWS icons, network, UML, BPMN, electrical): 
 
 **Shape selection rule**: check built-in primitives FIRST (faster, theme-matched, anchor-rich). Use draw.io only when no built-in matches. draw.io shapes get bbox-derived anchors only - no named semantic anchors.
 
-## Bars and shapes consistency (moved from standards.md)
+## Bars and shapes consistency
 
 | Primitive | Standard rx |
 |-----------|------------|
@@ -93,7 +93,7 @@ For shapes beyond the 18 built-ins (AWS icons, network, UML, BPMN, electrical): 
 | Container boxes | `rx="8"` |
 | Cards (path-based) | Q curves - see `rules/card.md` |
 
-## Data-driven curves (moved from standards.md)
+## Data-driven curves
 
 **MANDATORY**: For ANY curve through known waypoints - decision boundaries, distributions, trends, scores, ROC/PR, isolines, sigmoid/logistic - generate with `primitives spline`. Never hand-write `C` or `Q` bezier commands for data curves. Hand-rolled beziers guess control points, overshoot waypoints, kink at joins.
 

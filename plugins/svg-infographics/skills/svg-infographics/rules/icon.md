@@ -58,7 +58,7 @@ Plural container groups (`<g id="icons">`) are NOT counted as icons - only the i
 - In place of labelled text - if the icon needs a caption, an explicit text label would serve better
 - Below 16px - legibility drops; use a coloured dot or shape primitive instead
 
-## Default placement (moved from standards.md)
+## Default placement
 
 Place icons upper-right quadrant (graphic-level) or upper-right corner of each card (per-card). Western reading path terminates upper-right; the icon reinforces identity without competing with the title.
 

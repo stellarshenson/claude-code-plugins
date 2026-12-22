@@ -1,13 +1,13 @@
 # Defects
 
-A defect is one observed wrong behaviour plus the trail of what has been tried against it. A miss by a statistical or heuristic component - a classifier, a ranker, a regex tier, a threshold - on one input, or a score below its target, is not a defect: it is a sample of an error rate, measured on held-out data rather than fixed per input. A crash, a regression against HEAD, or a breach of a guarantee the product states, still is one. The store is `docs/defects-<project>.md`, ids are `DEF-<CAT>-<N>-<CODE>`. Shared format, ids, relations and tooling live in `SKILL.md`; this file carries only what is specific to defects.
+A defect is one observed wrong behaviour plus the trail of what has been tried against it. A miss by a statistical or heuristic component - a classifier, a ranker, a regex tier, a threshold - on one input, or a score below its target, is not a defect: it is a sample of an error rate, measured on held-out data rather than fixed per input. A crash, a regression against HEAD, or a breach of a guarantee the product states, still is one. The store is `docs/defects-<project>.md`, ids are `DEF-<CAT>-<N>-<CODE>`. Shared format, ids and tooling live in `SKILL.md`; this file carries only what is specific to defects.
 
 ## Writing a defect
 
 The body is one dense line: symptom, then cause, then fix, then the file.
 
 ```
-- [ ] `DEF-<CAT>-<N>-<CODE>` **<title>** - <SEVERITY>; <symptom>; cause <...>; fix <...>; `<file>`
+- [ ] `DEF-<CAT>-<N>-<CODE>` **<title>** - <SEVERITY>; <what happens, with its sometimes / only / not>, "<the message it shows, whole>"; cause <...>; fix <...>; `<file>`
 ```
 
 - **Symptom first, in the reporter's terms** - what was seen, not what was theorised
@@ -88,7 +88,7 @@ Three more sub-lines, one line each. The `repro:` line is the one another person
 
 ## Root cause
 
-`- root-cause: <stamp> @xx <one line>` is the standing answer to why the defect happens, written by `pm-tools root-cause FILE --id ID --text "..." --author @xx`, or by `add --root-cause` at filing time. The record's own rules - a second write overrides, `--update` replaces, the top one is current - are in `SKILL.md`.
+`- root-cause: <stamp> @xx <one line>` is the standing answer to why the defect happens, written by `pm-tools root-cause FILE --id ID --text "..." --author @xx`, or by `add --root-cause` at filing time. The record's own rules - a second write overrides, `--update` replaces, the top one is current - are in `mechanism-and-root-cause.md`.
 
 - **It is the field a long hunt is built on** - three days in, the file still shows what was believed on day one and what replaced it, which is what stops the same dead end being explored twice
 - **Not the same as the repro** - `repro:` is what another person does to see it, `root-cause:` is why it happens. `cause under investigation` in the body is what an unwritten root cause looks like
@@ -103,7 +103,6 @@ A defect that was fixed and broke again gets a derived id rather than a reopened
 - **No repro is carried over** - a regression may reproduce differently, so `check` warns until the new one is recorded with `edit --repro`
 - **Rejected is not regressed** - a rejected defect reopens normally; nothing was fixed, so nothing regressed
 - **Orphans are an error** - a `-N` id whose root is missing counts nothing and points nowhere, and `check` fails on it
-- **One root per base id** - a second root claiming an already-used base with a different full id makes base-id links ambiguous; `check` names both files and ids. A regression shares its root's base and is not a second root
 - **Counting** - `report` prints `N regressions across M defects` above the SUMMARY grid, in the summary form too
 
 ## Details document
@@ -131,8 +130,8 @@ pm-tools report docs/defects-app.md
 pm-tools check docs --strict
 ```
 
-`check` on the directory resolves a relation id into the file beside; on one file alone a cross-file link is reported as not found.
+`check` resolves a relation id into the file beside, also when it is given one file.
 
-A defect that shows a criterion wrong overrides it: `pm-tools relate docs/defects-app.md --id DEF-LNCH-3-TOKEN --overrides ACC-LNCH-8-LOGIN` writes `overrides:` here and `overridden-by:` on the criterion in the file beside. A later criterion may override the defect back; the newest link holds (SKILL.md, Relations).
+A defect that shows a criterion wrong overrides it: `pm-tools relate docs/defects-app.md --id DEF-LNCH-3-TOKEN --overrides ACC-LNCH-8-LOGIN` writes `overrides:` here and `overridden-by:` on the criterion in the file beside. A later criterion may override the defect back; the newest link holds.
 
-Lock a defect when you pick it up - `pm-tools lock FILE --id ID --author @xx` writes its `lock:` line - and ask before working on one locked by someone else. The lock never blocks a write: another author's `log`, `edit` or `close` warns once and proceeds. Expired locks clear themselves on the next write, `close` and `reject` clear the lock they find, and `pm-tools unlock FILE --author @xx --id ID` clears one at will; taking or clearing an active lock held by another handle is a transfer - `lock` and `unlock` print `TRANSFER: DEF-LNCH-3-TOKEN was locked by @yy until <stamp> - you are taking it over; ask @yy` and proceed, and a takeover with no `--note` records `taken over from @yy`. `report`, `list`, `search` and `refs` print `N item(s) currently worked on: DEF-LNCH-3-TOKEN by @xx until <stamp>` on stderr before the table - read it before choosing what to pick up.
+Lock a defect before your first write to it and `unlock` it when you stop - `pm-tools lock FILE --id ID --author @xx`; ask before working on one locked by someone else (SKILL.md, Soft lock).

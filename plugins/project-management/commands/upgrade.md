@@ -1,5 +1,5 @@
 ---
-description: Rebuild a legacy acceptance-criteria or defects document to the tracked schema - assigns permanent ids, puts a code on every category, converts dated notes to authored log lines, drops the hand-kept contents table; dry run first
+description: "Use when an acceptance-criteria document or a bug list was written before the tracked format: items without ids or with bare ones such as DEF-3, headings without a category code, dated notes, P1 or URGENT as severity, a hand-kept contents table, or pm-tools check or report fails on most of its lines. For one new or changed item use acc-crit or defect"
 allowed-tools: [Read, Write, Bash, Skill]
 argument-hint: "the document to upgrade, e.g. 'docs/acceptance-criteria.md' or 'the old bug list under docs/'"
 ---

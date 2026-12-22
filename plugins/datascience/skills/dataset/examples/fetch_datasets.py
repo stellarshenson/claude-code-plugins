@@ -41,6 +41,7 @@ DATASETS = {
         "so the documents are public-web register rather than business documents.",
         "mapping": "response span -> claim; retrieved passage -> evidence; "
         "any hallucinated span in a sentence -> that claim is unsupported",
+        "admitted": "<name>, <YYYY-MM-DD>",
     },
 }
 
@@ -62,7 +63,7 @@ SIDECAR = """# {title}
 
 ## Provenance
 
-Admitted against the licence / contents / task-shape gate; see the Licence bullet
+Admitted by {admitted}, against the licence / contents / task-shape gate; see the Licence bullet
 above for the terms this corpus may be used under.
 
 Fetched by `scripts/{script}`. The archive `dataset-{name}.zip` is
@@ -79,6 +80,7 @@ FIELDS = (
     "labels",
     "mapping",
     "caveats",
+    "admitted",
 )
 
 

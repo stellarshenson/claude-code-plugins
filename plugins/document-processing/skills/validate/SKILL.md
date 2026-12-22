@@ -1,16 +1,14 @@
 ---
 name: validate
-description: Validate a finished document against rules AND against its source - first grounds every claim via the grounding CLI, then checks tone, style, length, format, focus and custom rules. Produces a validation/ folder with grounding report, compliance checklist, summary, and a best-effort corrected copy. Use when asked to validate a document, validate against rules, check compliance and grounding, or audit a document against a source.
+description: Use when a finished document has to be checked against its sources and against writing rules in one go - "can I send this", validate or audit a report, statement or essay, facts plus word count, tone, style, length, format, forbidden words or a client's rules, a compliance check. For the facts alone, use grounding; to work a correction into a delivered document, use update; to write a new one, use process
 ---
 
 # Validate Skill
 
 Two layers:
 
-1. **Grounding** — full grounding chain from **`grounding`** skill: `extract-claims` → `ground` → `check-consistency`. Every load-bearing claim verified against source(s), plus document checked against itself. Outputs `claims.json`, `grounding-report.md`, `consistency-report.md`. Not re-implemented here — delegated to `grounding` skill verbatim, including its three core verdict rules, OCR fallback chain, semantic-consent gate.
-2. **Compliance** — tone, style, length, format, focus, custom rules (project criteria). Part `grounding` does *not* do; makes this `validate` skill rather than `grounding` skill.
-
-Skill gathers criteria (Phase 0), runs full grounding chain through `grounding` skill (Phase 2), adds compliance layer (Phase 3), produces verdict (Phase 4), ships best-effort corrected copy (Phase 5).
+1. **Grounding** - every load-bearing claim verified against the sources, and the document checked against itself. The `grounding` skill holds the procedure
+2. **Compliance** - tone, style, length, format, focus, custom rules (project criteria). The part that `grounding` does *not* do
 
 ## Output style (MANDATORY for all generated artefacts)
 
@@ -49,13 +47,11 @@ Ask if not provided.
 - **Format rules**: encoding, spacing, links (default: UTF-8, single spacing, no links)
 - **Custom rules**: key-value pairs
 
-If the user is unsure how to phrase rules, load the real rule-set examples in `${CLAUDE_PLUGIN_ROOT}/examples/` (a full `INSTRUCTIONS.md` with measurable uniformization rules R0-R4, plus a worked uniformization checklist) and use them to draft concrete, measurable criteria - word ranges with a preferred band, exclusion lists with example quotes, a falsifiable "does this sentence change what the reader knows" test. Adapt the shape, not the content.
-
-Store all criteria.
+If the user is unsure how to phrase rules, load the real rule-set examples in `${CLAUDE_PLUGIN_ROOT}/examples/` and use them to draft concrete, measurable criteria - word ranges with a preferred band, exclusion lists with example quotes, a falsifiable "does this sentence change what the reader knows" test. Adapt the shape, not the content.
 
 ## Phase 1: Setup
 
-Create `validation/` in project root. All artifacts here — single directory = one place to delete, diff, archive.
+Create `validation/` in project root. All artifacts here - single directory = one place to delete, diff, archive.
 
 ```
 validation/
@@ -68,13 +64,11 @@ validation/
 └── <filename>_corrected.<ext> <- best-effort corrected copy
 ```
 
-Write `criteria.md`.
+Write all criteria to `criteria.md`.
 
-## Phase 2: Grounding layer — run the full chain via the `grounding` skill
+## Phase 2: Grounding layer
 
-Run the full grounding chain (`extract-claims` → `ground` → `check-consistency`) per the **`grounding`** skill (`${CLAUDE_PLUGIN_ROOT}/skills/grounding/SKILL.md`) - it carries the canonical procedure: pre-flight install, semantic-consent gate, source-format + OCR fallback chain, the three core rules (agreement-beats-magnitude / contradiction-is-final / re-recommend-semantic), the per-claim workflow, `extract-claims` (step 1, review the `claims.json` it emits), the `ground` / `ground` CLI (step 2), `verification_needed` second-guessing, status mapping, and `check-consistency` (step 3 - the intra-document check). Do not skip step 3; a validated document must be both grounded against its source AND internally consistent.
-
-Concretely, in single-document mode (this is the `grounding` skill's Mode B chain):
+REQUIRED SUB-SKILL: `grounding`. Ask the user its semantic question before the first run; `--semantic` is added only when the user agrees. Apply its repair for each kind of source, its review of `claims.json` and its verdicts verbatim; do not write a parallel ruleset here. The commands with the paths of this skill:
 
 ```bash
 document-processing extract-claims --document <doc> --output validation/claims.json
@@ -82,19 +76,18 @@ document-processing extract-claims --document <doc> --output validation/claims.j
 document-processing ground \
   --manifest validation/claims.json \
   --source <source> [--source <other>] [--primary-source <source>] \
-  --output validation/grounding-report.md \
-  --semantic   # opt-in per call: enables the semantic + NLI bundle; omit for lexical-only
+  --output validation/grounding-report.md
 
 document-processing check-consistency --document <doc> --output validation/consistency-report.md
 ```
 
-Outputs: `validation/grounding-report.md` (claim verdicts: CONFIRMED / CONFIRMED-fuzzy / CONFIRMED-topical / CONFIRMED-semantic-VERIFY / UNCONFIRMED / CONTRADICTED / INFERRED / N-A, with quoted evidence + location) and `validation/consistency-report.md` (intra-document numeric / entity-set conflicts). For a batch of documents, run the `grounding` skill's `source_map.yaml` mode instead.
+Do not skip the third command; a validated document must be both grounded against its source AND internally consistent. For a batch of documents, the `grounding` skill says how to run them with one `source_map.yaml` instead.
 
-Apply the `grounding` skill's verdict rules verbatim - do not invent a parallel ruleset here. Carry the grounding-score and the list of UNCONFIRMED / CONTRADICTED items forward into Phases 3-5.
+Carry the grounding score, the list of UNCONFIRMED / CONTRADICTED items and the consistency findings forward into Phases 3-5.
 
 ## Phase 3: Compliance Checklist
 
-Check against all criteria. Generate `compliance-checklist.md` — telegram-style template:
+Check against all criteria. Generate `compliance-checklist.md`:
 
 ```markdown
 # Compliance Checklist
@@ -146,11 +139,11 @@ Check against all criteria. Generate `compliance-checklist.md` — telegram-styl
 - action: fix / ok
 ```
 
-Python scripts for measurable checks (word count, point length, links) — never eyeball; human counting on long docs is unreliable, off-by-N errors cascade into wrong verdicts.
+Python scripts for measurable checks (word count, point length, links) - never eyeball; human counting on long docs is unreliable, off-by-N errors cascade into wrong verdicts.
 
 ## Phase 4: Validation Summary
 
-Generate `validation-summary.md` — telegram-style template:
+Generate `validation-summary.md`:
 
 ```markdown
 # Validation Summary
@@ -186,7 +179,7 @@ PASS / PASS WITH WARNINGS / FAIL
 
 ## Phase 5: Apply Corrections (best effort)
 
-Always produce corrected copy — separate file so original stays reviewable:
+Always produce corrected copy - separate file so original stays reviewable; overwrite the original only on explicit request:
 
 1. Copy original → `validation/<filename>_corrected.<ext>`
 2. Apply corrections:
@@ -194,16 +187,13 @@ Always produce corrected copy — separate file so original stays reviewable:
    - CONTRADICTED: fix to match source
    - Consistency findings: reconcile the conflicting values
    - Compliance failures: fix formatting, trim, adjust tone
-3. Re-run grounding + compliance against the corrected version
+3. Re-run all three commands of Phase 2 and the compliance checks against the corrected version. `ground` reads only `claims.json`, so without a new `extract-claims` it checks the old text
 4. Update `validation-summary.md` with post-correction status
 5. Present diff to user
 
-## Important Notes
+## Rules
 
-- Never modify source document(s) — read-only; source integrity is the whole basis of grounding
-- All artifacts in `validation/` — single cleanup point
-- Python for measurements — never manual; eyeballing corrupts verdicts
-- Quote evidence — actual text, not "confirmed"; verdict without quote is assertion
-- Be specific — violations cite exact offending text + location
-- Preserve originals — corrected version separate file with `_corrected` suffix; overwrite only on explicit request
-- The grounding mechanics live in the `grounding` skill - this skill never re-implements them, it calls them
+- Never modify source document(s) - read-only; source integrity is the whole basis of grounding
+- Quote evidence - actual text, not "confirmed"; verdict without quote is assertion
+- Be specific - violations cite exact offending text + location
+<!-- improved 2026-12-20 | body 1317→1121w / 205→194L | quality 25/25 assertions, 1 blinded grader (n=5/cell, uncalibrated) | trigger 5/8 held-out | on haiku | via improve-skill -->

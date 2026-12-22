@@ -1,5 +1,5 @@
 ---
-description: Hostile independent review by spawning fresh reviewer subagents - invokes the devils-advocate:adversarial-review skill, picking the adversary a data science project needs (data-scientist, architect, popular-science, ux-designer); find, fix, re-confirm clean
+description: Use when a data science result is in doubt and independent data science reviewers must attack it - a metric that looks too good, a suspected leak, the split or evaluation design, the verdicts of an experiments log, a model comparison, a notebook conclusion, a feature pipeline, the figures or the story about a model; "red-team the experiment", "before I trust the numbers". Outside data science use devils-advocate:adversarial-review; to tick a notebook against the rules use datascience:review.
 allowed-tools: [Read, Write, Edit, Glob, Grep, Bash, Agent, TaskCreate, TaskUpdate, Skill]
 argument-hint: "what to review, e.g. 'the E12 experiments log before I trust it' or 'the architecture of the pipeline' or 'the article for a generalist reader'"
 ---

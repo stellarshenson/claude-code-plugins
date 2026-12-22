@@ -1,6 +1,6 @@
 ---
 name: validate
-description: Run the consolidated SVG validation gate (finalize - all checkers in one call) on one or more files. Triggers - "validate svg", "check svg", "audit svg", "validate infographic".
+description: Use when SVG files have to be judged and nobody asked for a change - before they go to print, to a customer or into a document, after edits by hand, for an accessibility or overlap audit, for counts per file ("validate svg", "check svg", "audit svg", "are these good enough to ship"). To have the defects repaired use svg-infographics:fix. Not for checking numbers or claims in a text against its sources.
 allowed-tools: [Read, Bash, Glob, Grep, Skill, TaskCreate, TaskUpdate]
 ---
 
@@ -41,27 +41,31 @@ Create ONE task per finalize run (not per checker - finalize runs all checkers i
    svg-infographics finalize <file1> --json             # machine-readable report
    ```
 
-   finalize runs validate, overlaps, connectors, contrast, collide, alignment
-   and css internally. Do NOT invoke the seven checkers separately - drill
-   into a single checker (`svg-infographics overlaps --svg <file>` etc.) only
+   It runs every checker. Call a single one (`svg-infographics overlaps --svg <file>` etc.) only
    when a specific finding needs more detail.
 
-3. **Batch-fix protocol**: fix ALL findings in one editing pass, re-run
+3. **Repairs - only when the user asked for them**; a request to check leaves the SVG files as they are. Fix ALL findings in one editing pass, re-run
    finalize ONCE. Hard cap 3 iterations; report residuals and stop.
 
 4. **Classify findings**:
-   - HARD findings: real defects until individually defended (Fixed / Accepted / Checker limitation)
+   - HARD findings: real defects until individually defended (Fixed / Accepted / Checker limitation). Not repaired, because nobody asked or the cap is reached = Open
    - SOFT findings: fix what is cheap, acknowledge remaining layers with `--ack-class SOFT-<LAYER>='reason'`
 
-5. **Generate `verification_checklist.md`** (if issues found):
+5. **Generate `verification_checklist.md`**, under that name, beside the files (if issues found), one entry per open finding:
    ```markdown
-   - [ ] `<filename>` | `"<text>"` | <ratio/overlap%> | <mode>
+   - [ ] `<filename>` | `"<text>"` | <ratio/overlap%> | <light, dark or both>
      - **Root cause**: <description>
      - **Fix**: <specific action>
    ```
 
-6. **Report summary**: files checked, hard/soft counts per file, top issues to fix
+6. **Report summary**. The message to the user opens with one line for every file, a clean one too. No new run was possible → the counts of the last one:
+   ```
+   <file>: hard <n>, soft <n> (acknowledged <n>)
+   <file>: hard <n>, soft <n> (acknowledged <n>)
+   Top issues: <file> - <finding> - <what has to change>
+   ```
 
-## Skill applied
+## Background
 
-The `svg-infographics:svg-infographics` skill (fork context) reads `references/validation.md` for checker usage, severity ladder (HARD FAIL / SOFT / HINT), justification rules, pre-delivery checklist. For heavy validation work across many files, invoke it via the `Skill` tool: `Skill(skill="svg-infographics:svg-infographics", args="Validate <paths>. Run finalize, batch-fix, classify findings.")` to keep main session responsive, or one `svg-infographics:svg-builder` agent per batch of files when each batch should be visible and stoppable on its own.
+Severity ladder, justification rules, what a finding means: `${CLAUDE_PLUGIN_ROOT}/skills/svg-infographics/references/validation.md`. For heavy validation work across many files, invoke the umbrella skill: `Skill(skill="svg-infographics:svg-infographics", args="Validate <paths>. Run finalize, classify findings.")` to keep main session responsive, or one `svg-infographics:svg-builder` agent per batch of files when each batch should be visible and stoppable on its own.
+<!-- improved 2026-12-20 | body 520→575w / 62→65L | quality 14/15 assertions, 1 blinded grader (n=5/cell, uncalibrated) | trigger 6/8 held-out | on haiku | via improve-skill -->

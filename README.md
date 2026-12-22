@@ -7,22 +7,25 @@
 
 ## Overview
 
-This repository is a Claude Code plugin marketplace. It contains the plugins and a Python library, `stellars-claude-code-plugins`, whose command-line tools the plugins call. Each plugin gives Claude a set procedure for one kind of work, with checks it has to pass before it reports the work as done. The plugins cover acceptance criteria and defects, data science projects, SVG diagrams, document critique and code review, grounding claims in their sources, and a project journal.
+This repository is a Claude Code plugin marketplace. It contains the plugins and a Python library, `stellars-claude-code-plugins`, whose command-line tools the plugins call. Each plugin gives Claude a set procedure for one kind of work, with checks it has to pass before it reports the work as done. The plugins cover acceptance criteria and defects, data science projects, SVG diagrams, code and document review, grounding claims in their sources, and a project journal.
 
 It is also packaged as a Codex plugin marketplace. Each plugin keeps its existing `skills/` directory and adds a `.codex-plugin/plugin.json` manifest. The local Codex marketplace index is [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json); add that marketplace in Codex to install the plugins individually. Claude Code manifests and command files remain unchanged.
 
 <img alt="stellars-claude-code-plugins marketplace overview - six plugins grouped by category" src=".resources/svg/01_marketplace_overview.svg" width="100%">
 
+From a terminal, add the marketplace and install the plugins:
+
 ```bash
-# Add the marketplace, then install the plugins
-/plugin marketplace add https://github.com/stellarshenson/claude-code-plugins.git
-/plugin install project-management@stellarshenson-marketplace
-/plugin install devils-advocate@stellarshenson-marketplace
-/plugin install svg-infographics@stellarshenson-marketplace
-/plugin install datascience@stellarshenson-marketplace
-/plugin install document-processing@stellarshenson-marketplace
-/plugin install journal@stellarshenson-marketplace
+claude plugin marketplace add https://github.com/stellarshenson/claude-code-plugins.git
+claude plugin install project-management@stellarshenson-marketplace
+claude plugin install devils-advocate@stellarshenson-marketplace
+claude plugin install svg-infographics@stellarshenson-marketplace
+claude plugin install datascience@stellarshenson-marketplace
+claude plugin install document-processing@stellarshenson-marketplace
+claude plugin install journal@stellarshenson-marketplace
 ```
+
+Restart Claude Code, or run `/reload-plugins` inside it, to load the plugins. Inside Claude Code, use the `/plugin` slash commands instead: `/plugin marketplace add ...`, then `/plugin install <plugin>@stellarshenson-marketplace`.
 
 ```bash
 # Example: file a defect; the agent assigns its id and severity as it files
@@ -37,18 +40,18 @@ The table lists what each plugin does. [Install](#install) adds the marketplace 
 
 | Plugin | What it solves |
 |--------|---------------|
-| [project-management](plugins/project-management/) | Tracks acceptance criteria and defects for the project inside the repository - permanent ids, mandatory triage, authored append-only logs, and reports computed on read by the deterministic `pm-tools` CLI |
-| [devils-advocate](plugins/devils-advocate/) | Produces high-quality documents for a specific audience using a scientific, measured, iterative approach - quantified critique with Fibonacci risk scoring and per-iteration residual measurement. Also red-teams code and artefacts via `adversarial-review` - fresh context-free reviewer subagents, pluggable expert adversaries, an adjudicator that turns findings into one change plan, multi-round until a confirming pass is clean |
-| [svg-infographics](plugins/svg-infographics/) | Produces high-quality standardised SVG infographics - grid-first design, theme-driven styling, dark/light mode, 5 routing modes (straight/L/L-chamfer/spline/manifold) with A* auto-routing, callout placement solver, chart generation, and 6 automated checkers |
-| [datascience](plugins/datascience/) | Produces high-quality data science projects and notebooks following consistent standards - scaffolds projects from copier templates, enforces notebook structure, applies rich output styling, keeps hypothesis ledgers, a paper library and dataset records, writes popular-science explainers, and supports prompt engineering techniques |
-| [document-processing](plugins/document-processing/) | Processes documents according to user requests with grounding in source materials - source tracing, compliance checking, PDF automation |
-| [journal](plugins/journal/) | Produces a work journal marking key changes, implementations, and decisions - append-only audit trail with continuous numbering, archiving, article extraction for oversized entries, and deterministic `journal-tools` CLI for validation, sorting, and word-count enforcement |
+| [project-management](plugins/project-management/) | Tracks acceptance criteria and defects inside the repository as markdown checklists - permanent ids, mandatory triage, append-only authored logs, and reports computed on read by the `pm-tools` CLI |
+| [devils-advocate](plugins/devils-advocate/) | Hostile adversarial review of code, artefacts and documents - fresh context-free reviewer subagents, pluggable expert adversaries, an adjudicator that turns findings into one change plan, multi-round until a confirming pass is clean. Also runs a document scorecard workflow - quantified critique with Fibonacci risk scoring and per-iteration residual measurement |
+| [svg-infographics](plugins/svg-infographics/) | Creates validated SVG infographics and diagrams - grid-first layout, themed light/dark styling, connector routing, callout placement and charts, checked by six validators before delivery |
+| [datascience](plugins/datascience/) | Data science project and notebook standards - project scaffolding from a copier template, notebook structure and rich output styling, hypothesis logs, paper and dataset records, popular-science explainers, and prompt engineering |
+| [document-processing](plugins/document-processing/) | Builds document deliverables grounded in their sources - source tracing, compliance validation, PDF tools, and a deterministic grounding CLI |
+| [journal](plugins/journal/) | Append-only project journal - continuous entry numbers, format and word-count checks, archiving, and article extraction for oversized entries through `/journal:article` |
 
 ## project-management
 
-Acceptance criteria and defects tracked inside the repository, as markdown checklists the whole team can read and git can merge. Sized for a repository, a personal project or a small team - it removes the second system without pretending to be Jira.
+Acceptance criteria and defects live in the repository as markdown checklists that git can merge and anyone can read. It is sized for a repository, a personal project or a small team, not a replacement for a hosted tracker.
 
-**Skill**: `project-management` (auto-triggered on "acceptance criteria", "acc crit", "defects list", "bug tracker", "file a bug", "what is still open")
+**Skill**: `project-management` (auto-triggered on tracker repairs and changes across items - a git conflict, an id to rename, links, overrides, locks, category notes, a refused hand edit - and on what the ids and boxes mean). Requests such as "acceptance criteria", "file a bug" or "what is still open" go to the same-named skills of the commands below
 
 The design goal is that nothing is recorded twice, so nothing can drift out of step. The item text, its checkbox and its category are stored once each; the next free id, the backlinks, the category index and the test-coverage table are computed on read. There is deliberately no contents table, no Open / Fixed sections and no reverse links - each would be a second copy of something the file already knows.
 
@@ -89,15 +92,11 @@ See [plugins/project-management/README.md](plugins/project-management/) for the 
 
 ## devils-advocate
 
-<img alt="devils-advocate Fibonacci risk matrix and sample concerns iterating to resolved" src=".resources/svg/03_devils_advocate_scoring.svg" width="100%">
+<img alt="devils-advocate adversarial review rounds (review, adjudicate, fix, confirm), then the document scorecard (persona and facts, score, correct and rescore, versioned file)" src=".resources/svg/03_devils_advocate_scoring.svg" width="100%">
 
-Systematically critiques documents from the perspective of their toughest audience. Builds a devil persona, harvests verifiable facts, generates a risk-scored concern catalogue, and iterates corrections until residual risk is acceptable.
+Adversarial review is the plugin's primary workflow. It spawns fresh, context-free reviewer subagents, or `claude -p` subprocesses where tools must be denied - Mode 1 hunts bugs inside a diff (no tools, one turn); Mode 2 audits the whole repo with tools on for the rot that lives between files (hardcodings, config drift, broken separation of concerns). Pluggable adversaries supply the expert lens - `architect`, `bug-hunter`, `qa-engineer`, `analyst`, `ux-designer`, `tui`, `data-scientist`, `methodologist`, `popular-science`, `devops`, `slop-hunter`, `ai-engineer`, `digital-marketer` - and any adversary runs in either mode. Reviews are multi-round: find, fix, then re-confirm clean, and the panel caps at 3 lenses unless you ask for more. The `adjudicator` turns each round's findings into one change plan grouped by root cause, and the shipped `adversarial-loop.js` workflow runs the rounds until a confirming round is clean.
 
-**Skills**: `setup` (build persona + fact repository), `evaluate` (concern catalogue + baseline scorecard), `iterate` (apply corrections or re-score), `run` (full workflow end-to-end), `improve` (now step 1 of `iterate`), `adversarial-review` (hostile review of code and artefacts). **Agents**: `adversarial-reviewer`, `adjudicator`. **CLI**: `review-tools` - reviewer dossier, merged findings table, per-round cost, adversary research cache
-
-Risk scoring uses a Fibonacci scale (1-8) for likelihood and impact, producing risk scores from 1-64. Each concern is scored 0-100% on how well the document addresses it, and the residual risk (what remains unaddressed) drives iteration priority.
-
-`adversarial-review` turns the same hostility on code. It spawns fresh, context-free reviewer subagents, or `claude -p` subprocesses where tools must be denied - Mode 1 hunts bugs inside a diff (no tools, one turn); Mode 2 audits the whole repo with tools on for the rot that lives between files (hardcodings, config drift, broken separation of concerns). Pluggable adversaries supply the expert lens - `architect`, `bug-hunter`, `qa-engineer`, `analyst`, `ux-designer`, `tui`, `data-scientist`, `methodologist`, `popular-science`, `devops`, `slop-hunter`, `ai-engineer`, `digital-marketer` - and any adversary runs in either mode. Reviews are multi-round: find, fix, then re-confirm clean, and the panel caps at 3 lenses unless you ask for more. The `adjudicator` turns each round's findings into one change plan grouped by root cause, and the shipped `adversarial-loop.js` workflow runs the rounds until a confirming round is clean.
+**Skills**: `adversarial-review` (hostile review of code and artefacts), `improve-artefact` (the document scorecard: persona and facts, baseline score, corrections and new score in one call). **Agents**: `adversarial-reviewer`, `adjudicator`. **CLI**: `review-tools` - reviewer dossier, merged findings table, per-round cost, adversary research cache
 
 ### Advantages over ad hoc review
 
@@ -132,19 +131,30 @@ Real review runs measured these effects:
 /devils-advocate:adversarial-review architect and bug-hunter on the auth middleware change before I merge
 ```
 
-See [plugins/devils-advocate/README.md](plugins/devils-advocate/) for scoring formula details, artefact format, the full concern catalogue methodology, and the adversary roster.
+### Document scorecard
+
+Systematically critiques documents from the perspective of their toughest audience. Builds a devil persona, harvests verifiable facts, generates a risk-scored concern catalogue, and iterates corrections until residual risk is acceptable.
+
+Risk scoring uses a Fibonacci scale (1-8) for likelihood and impact, producing risk scores from 1-64. Each concern is scored 0-100% on how well the document addresses it, and the residual risk (what remains unaddressed) drives iteration priority.
+
+```bash
+# Score and improve a document for its toughest reader
+/devils-advocate:improve-artefact proposal.md for the finance director
+```
+
+See [plugins/devils-advocate/README.md](plugins/devils-advocate/) for the adversary roster, the review modes, the loop details, the document scorecard methodology, scoring formula details, artefact format and the full concern catalogue methodology.
 
 ## svg-infographics
 
-<img alt="svg-infographics 6-phase workflow and 8 shipped CLI tools (validators + calculators)" src=".resources/svg/04_svg_infographics_workflow.svg" width="100%">
+<img alt="svg-infographics 6-phase workflow and 8 of its 29 CLI tools (validators + calculators)" src=".resources/svg/04_svg_infographics_workflow.svg" width="100%">
 
-Creates production-quality SVG infographics with a mandatory 6-phase workflow (research, grid, scaffold, content, finishing, validation). Every coordinate is Python-calculated, every colour traces to an approved theme swatch, and six validation tools check overlaps, WCAG contrast, alignment, connector quality, CSS compliance, and pairwise connector collisions before delivery.
+Creates validated SVG infographics with a mandatory 6-phase workflow (research, grid, structure, content, finishing, validation). Every coordinate is calculated by the Python CLI, every colour traces to an approved theme swatch, and six validators check overlaps, WCAG contrast, alignment, connectors, CSS compliance and connector collisions before delivery.
 
 Five connector routing modes (`straight`, `l`, `l-chamfer`, `spline`, `manifold`) with grid A* auto-routing around obstacles, container-scoped routing within specific shapes, straight-line collapse for near-aligned endpoints, and stem preservation guaranteeing clean cardinal segments behind arrowheads. Callout placement via greedy solver with leader and leaderless modes. Charts via pygal with dual light/dark palette and WCAG contrast audit.
 
 **Boolean / margin operations** on path shapes (`boolean` calculator): headless Inkscape Path menu - `union`, `intersection`, `difference`, `xor` (Exclusion) plus one-step `buffer` (Inset / Outset), `cutout` (cut-with-margin: subtract B inflated by N units from A), and `outline` (closed annulus of width N around a shape's boundary). The cutout-with-margin and outline-as-band ops are not exposed as one-button operations by Inkscape, Illustrator, Affinity, Figma, Sketch, or CorelDRAW - bundling them as primitives is the main agentic value-add. Operates polygon-only via `shapely`; Bezier / Arc inputs flatten to polylines, with the lossy round-trip surfaced as a CURVE-FLATTENED warning through the gate. Supports `--replace-id ID` for in-place rewrite of a named element's `d=` attribute.
 
-**Stop-and-think warning-ack gate**: every producer tool (`calc_connector`, `charts`, `drawio_shapes`, `empty-space`, `finalize`) blocks its primary output whenever any warning fires. The caller must acknowledge each warning explicitly with `--ack-warning TOKEN=reason` - one flag per warning, terse reasoning required, no bulk override. Tokens are deterministic per invocation so reruns reproduce them. Forces a conscious per-finding decision instead of letting warnings scroll past unread.
+**Stop-and-think warning-ack gate**: every producer tool (`calc_connector`, `charts`, `drawio_shapes`, `empty-space`, `finalize`) blocks its primary output whenever any warning fires. The caller must acknowledge each warning explicitly with `--ack-warning TOKEN=reason` - one flag per warning, terse reasoning required; `--ack-class NAME=reason` covers the warnings of one named class with one reason, and no flag acknowledges every warning at once. Tokens are deterministic per invocation so reruns reproduce them. Forces a conscious per-finding decision instead of letting warnings scroll past unread.
 
 **Skills**: `svg-infographics` (fork-context design agent with tool palette, 6-phase workflow, design rules, validation gates), `theme` (palette approval + swatch generation), and `create`, `fix`, `validate`, `beautify`, `export-png` behind their same-named commands. **Agent**: `svg-builder` - builds, fixes and validates one graphic; `create` dispatches one per graphic to build a deck in parallel
 
@@ -169,7 +179,7 @@ Includes 60+ production SVG examples, the `svg-infographics` CLI with 29 subcomm
 
 <img alt="datascience project scaffold and notebook section pipeline (header, GPU, imports, config, data, model, eval)" src=".resources/svg/05_datascience_pipeline.svg" width="100%">
 
-Enforces data science project standards derived from production notebook workflows. Its skills auto-trigger when working with notebooks, datasets, rich output, prompts, progress bars, footnotes, hypotheses or cited papers. Fifteen commands scaffold projects and notebooks, fix and review existing code, record experiments, papers and datasets, write explainers, and apply prompt engineering techniques.
+Enforces data science project and notebook standards. Its skills auto-trigger when working with notebooks, datasets, rich output, prompts, progress bars, footnotes, hypotheses or cited papers. Fifteen commands scaffold projects and notebooks, review and fix existing code, record experiments, papers and datasets, write explainers, and apply prompt engineering techniques.
 
 **Skills**: `datascience` (project conventions), `notebook-standards` (section order, GPU-first, rich colours + equation references), `prompt-engineering` (7 research-backed techniques), `progressbars` (tqdm/rich), `hypothesis` (experiments log + SOTA doc, pre-registered fanout of the next round via persona generators), `footnotes` (Jupyter-compatible anchor footnotes), `papers` (download each cited source and write its digest into `references/papers/`), `dataset` (acquire a dataset with a licence and provenance record), `popular-science` (explainers for a non-specialist reader). **CLI**: `hypothesis-tools` - ids, registration, results, verdicts and checks for the experiments log
 
@@ -226,9 +236,9 @@ See [plugins/datascience/README.md](plugins/datascience/) for the full list of s
 
 <img alt="journal append-only timeline with archive and continuous numbering" src=".resources/svg/07_journal_audit.svg" width="100%">
 
-Project journal management with append-only entry format, continuous numbering, and automatic archiving. Auto-triggers on journal-related phrases (see below) or after substantive work, maintaining a consistent audit trail in `.claude/JOURNAL.md`. Includes a deterministic `journal-tools` CLI for validation, sorting, layout, and word-count enforcement — the four pure-string subcommands run with no generative AI in the loop, and `standardize` orchestrates a focused `claude -p` subprocess per offender to repair word-count drift on entries `check` warned on.
+Append-only project journal in `.claude/JOURNAL.md`: one entry format, continuous numbering, archiving and word-count checks. It auto-triggers on journal phrases (see below) and on finished work the user wants on record. The `journal-tools` CLI validates, sorts, lays out and enforces word counts. Its four pure-string subcommands run with no generative AI in the loop, and `standardize` runs one focused `claude -p` subprocess per offender to repair word-count drift on entries `check` warned on.
 
-**Skill**: `journal` (auto-triggered by the phrases below or after finishing substantive work)
+**Skill**: `journal` (auto-triggered by questions about the journal - what gets logged, entry length, the markers, entry numbers, a `journal-tools` error); the phrases below go to the same-named skills of the commands
 
 ### Auto-trigger phrases
 
@@ -275,15 +285,15 @@ See [plugins/journal/README.md](plugins/journal/) for entry format, CLI tools, a
 
 <img alt="document-processing 3-stage flow: sources, grounding, compliant cited output" src=".resources/svg/06_document_processing_grounding.svg" width="100%">
 
-Structured document processing with source grounding and quality control. Takes input documents through a verified workflow (analyze, draft, ground, uniformize) and produces outputs where every factual claim is traceable to source material.
+Builds document deliverables from raw sources, with every factual claim traceable to source material. Input documents go through a verified workflow (analyze, draft, ground, uniformize) and end as quality-controlled outputs.
 
-**Skills** (each pairs with a same-named command): `process` (build a deliverable from sources - 4-phase workflow), `grounding` (the one verification flow - runs the CLI; single claim / one document / batch via `source_map.yaml`; no compliance), `validate` (grounding + tone/style/length/format compliance), `update` (update an existing output, with a mandatory CLI-grounding closing pass), `pdf` (toolkit - extract / merge / split / forms / OCR / batch). Grounding is delegated, not duplicated: `validate`, `process`'s verify phase, and `update`'s closing step all call the `grounding` skill.
+**Skills** (each pairs with a same-named command): `process` (build a deliverable from sources - 3-phase workflow), `grounding` (the one verification flow - runs the CLI; single claim / one document / batch via `source_map.yaml`; no compliance), `validate` (grounding + tone/style/length/format compliance), `update` (update an existing output, with a mandatory CLI-grounding closing pass), `pdf` (toolkit - extract / merge / split / forms / OCR / batch). Grounding is delegated, not duplicated: `validate`, `process`'s verify phase, and `update`'s closing step all call the `grounding` skill.
 
-**CLI**: ships the `document-processing` command with lexical-mode grounding (default, CPU-only, torch-free): a frozen-weight logistic over 13-18 signals selected by effort tier (low / medium / high, default high). Validated macro-F1 0.817 on private RAG / 0.691 on VitaminC; ~165 ms/claim warm CPU. Every hit returns line / column / paragraph / page / context snippet — the agent cites without rereading. **Saves tokens: measured 64-86% reduction vs batched generative grounding** on real sources. Semantic retrieval + NLI entailment are opt-in via `pip install 'stellars-claude-code-plugins[semantic]'` + `document-processing setup`. The whole `document-processing` CLI needs **Python 3.12 exactly** - its engine (`groundrails`) pins `~=3.12.0` and is skipped by an environment marker on every other interpreter, so on 3.10, 3.11 or 3.13 no subcommand runs, lexical included. The other seven CLIs run across the toolkit's full **Python 3.10+** band.
+**CLI**: ships the `document-processing` command with lexical-mode grounding (default, CPU-only, torch-free): a frozen-weight logistic over 13-18 signals selected by effort tier (low / medium / high, default high). Validated macro-F1 0.817 on private RAG / 0.691 on VitaminC; ~165 ms/claim warm CPU. Every hit returns line / column / paragraph / page / context snippet — the agent cites without rereading. **Saves tokens: measured 64-86% reduction vs batched generative grounding** on real sources. Semantic retrieval + NLI entailment are opt-in via `pip install 'stellars-claude-code-plugins[semantic]'` + `document-processing setup --semantic`. The toolkit installs its engine (`groundrails`) only on **Python 3.12**; on any other interpreter every `document-processing` subcommand, lexical included, stops with `ModuleNotFoundError` until `pip install groundrails` (`'groundrails[all]'` for `--semantic`) has run, and below Python 3.11 it cannot run. The other six CLIs run across the toolkit's full **Python 3.10+** band.
 
-**Native source format support** (Release F+): `.txt`, `.md`, `.rst`, `.pdf` (text), `.docx`, `.odt`, `.rtf`, `.html` extracted directly via pypdf / python-docx / odfpy / striprtf. Scanned PDFs go through a deterministic fallback chain: same-stem sibling lookup (`.ocr.txt` > `.txt` > `.docx` > ...) → optional auto-OCR via `[ocr]` extras (pytesseract + pdf2image + system tesseract; agent supplies `--ocr-lang`) → vision-OCR by Claude via the Read tool with `<stem>.ocr.txt` save convention. Auto-OCR results are quality-banded (good / candidate / failed) with a deterministic stop-and-think gate that surfaces per-source warnings the agent must ack with reasoning before grounding consumes the text.
+**Native source format support** (Release F+): `.txt`, `.md`, `.rst`, `.pdf` (text), `.docx`, `.odt`, `.rtf`, `.html` extracted directly via pypdf / python-docx / odfpy / striprtf. Scanned PDFs go through a deterministic fallback chain: same-stem sibling lookup (`.ocr.txt` > `.txt` > `.docx` > ...) → built-in offline auto-OCR (OnnxTR, no extras and no system tesseract; agent supplies `--ocr-lang`) → vision-OCR by Claude via the Read tool with `<stem>.ocr.txt` save convention. Auto-OCR results are quality-banded (good / candidate / failed) with a deterministic stop-and-think gate that surfaces per-source warnings the agent must ack with reasoning before grounding consumes the text.
 
-**Data-science validated**: the shipped lexical manifold was validated on a held-out private RAG dataset (macro-F1 0.817, 2752 gold) and VitaminC (0.691), with 0.808 zero-shot on the Liu 2023 / Ye 2024 / Han 2024 academic fixtures. For the deterministic cascade archive (six-iteration `autobuild` cycle, CV mean accuracy 1.0, same three academic papers), see [`references/grounding-results/`](references/grounding-results/) and [`references/README.md`](references/README.md). Current lexical manifold experiment results: [`docs/experiments/lexical-grounding-sota.md`](docs/experiments/lexical-grounding-sota.md).
+**Data-science validated**: the shipped lexical manifold was validated on a held-out private RAG dataset (macro-F1 0.817, 2752 gold) and VitaminC (0.691), with 0.808 zero-shot on the Liu 2023 / Ye 2024 / Han 2024 academic fixtures. For the deterministic cascade archive (six-iteration improvement cycle, CV mean accuracy 1.0, same three academic papers), see [`references/grounding-results/`](references/grounding-results/) and [`references/README.md`](references/README.md). Current lexical manifold experiment results: [`docs/experiments/lexical-grounding-sota.md`](docs/experiments/lexical-grounding-sota.md).
 
 ### Usage
 
@@ -303,7 +313,7 @@ Structured document processing with source grounding and quality control. Takes 
 # PDF toolkit - extract text and tables, merge, split, fill forms, OCR, batch
 /document-processing:pdf merge the three hearing transcripts into one PDF
 
-# First-run: interactive opt-in prompt for optional semantic grounding
+# First run: initialise the grounding engine offline; --semantic also fetches the semantic models (~1.4 GB)
 document-processing setup
 
 # Direct CLI: ground a single claim (all four layers when semantic enabled)
@@ -324,19 +334,24 @@ See [plugins/document-processing/README.md](plugins/document-processing/) for th
 
 ## Install
 
-In Claude Code, add the marketplace first, then install the plugins:
+Run these commands in a terminal. The HTTPS URL clones without a GitHub SSH key. The first command adds the marketplace, and each `claude plugin install` installs one plugin:
 
 ```bash
-# 1. Add the marketplace - the HTTPS URL clones without a GitHub SSH key
-/plugin marketplace add https://github.com/stellarshenson/claude-code-plugins.git
+claude plugin marketplace add https://github.com/stellarshenson/claude-code-plugins.git
+claude plugin install project-management@stellarshenson-marketplace
+claude plugin install devils-advocate@stellarshenson-marketplace
+claude plugin install svg-infographics@stellarshenson-marketplace
+claude plugin install datascience@stellarshenson-marketplace
+claude plugin install document-processing@stellarshenson-marketplace
+claude plugin install journal@stellarshenson-marketplace
+```
 
-# 2. Install the plugins
-/plugin install project-management@stellarshenson-marketplace
-/plugin install devils-advocate@stellarshenson-marketplace
-/plugin install svg-infographics@stellarshenson-marketplace
-/plugin install datascience@stellarshenson-marketplace
-/plugin install document-processing@stellarshenson-marketplace
-/plugin install journal@stellarshenson-marketplace
+Restart Claude Code, or run `/reload-plugins` inside it, to load the new plugins.
+
+Inside Claude Code, use the same commands as slash commands: `/plugin marketplace add https://github.com/stellarshenson/claude-code-plugins.git`, then `/plugin install <plugin>@stellarshenson-marketplace` for each plugin you want. To add the marketplace and install one plugin in a single terminal command:
+
+```bash
+claude plugin install devils-advocate --marketplace https://github.com/stellarshenson/claude-code-plugins.git
 ```
 
 The plugins drive the deterministic CLIs in the library. Each skill that calls one installs or upgrades the library first; without it the skills fall back to manual work. To install it yourself:
@@ -369,7 +384,7 @@ my-plugin/
     my-skill/SKILL.md                  # Skill definition with description and instructions
 ```
 
-The `plugin.json` registers your skills with Claude Code, defining when they trigger and what tools they have access to. Each `SKILL.md` contains the instructions Claude follows when the skill is invoked. The shared orchestration engine (`pip install stellars-claude-code-plugins`) provides the `orchestrate` CLI command that handles state management, FSM transitions, gate execution, and audit logging.
+The `plugin.json` registers your skills with Claude Code, defining when they trigger and what tools they have access to. Each `SKILL.md` contains the instructions Claude follows when the skill is invoked.
 
 Register your plugin in the marketplace by adding an entry to `.claude-plugin/marketplace.json`.
 For Codex, use `.agents/plugins/marketplace.json`; each plugin is exposed through its `.codex-plugin/plugin.json` manifest.

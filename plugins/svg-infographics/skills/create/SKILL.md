@@ -1,6 +1,6 @@
 ---
 name: create
-description: Create SVG infographic(s) following the full grid-first design workflow. Triggers - "create svg", "make svg", "create graphics", "make infographic", "create diagram", "make banner", "create timeline", "create flowchart".
+description: Use when new SVG graphics are wanted for a document, a slide or a web page - a timeline, flowchart, banner, card grid, diagram, chart or a set of infographics that have to match each other, scale, or work in light and dark mode ("create svg", "make an infographic", "draw a diagram"). To repair an existing SVG use svg-infographics:fix, to decorate one svg-infographics:beautify, to only check one svg-infographics:validate. Not for Mermaid, draw.io or matplotlib plots.
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, Agent, AskUserQuestion, Skill, TaskCreate, TaskUpdate]
 ---
 
@@ -23,67 +23,54 @@ echo "toolkit $LIB"
 
 Verify CLI: `svg-infographics --help`. **The gate above blocks on both failures** - an absent library (`FATAL`) and a version mismatch (`STALE`) each exit non-zero. Neither is advisory: this command documents the current plugin's flags, so a mismatched CLI may reject them and anything it does produce is unverified. Report the line and stop. No fallback, no hand-built output.
 
-Workflow: draft → preflight → scaffold → author → check → finalize.
-
-**Preflight first**: builder runs `svg-infographics preflight` (all components via flags) as its first action per image - pulls the rule cards before any `<rect>`. No authoring before preflight returns.
-
 ## Task tracking
 
 MANDATORY: task list at start, all phases per image. Update status as you go.
 
 ## Steps
 
-1. **Ask user** (one AskUserQuestion round):
-   - What infographic(s)? (type, content, purpose)
-   - **Draft mode** (MANDATORY, two options):
-     - **Interactive**: present draft as text, wait for approval/edits before generating
-     - **Headless**: proceed draft → finished SVGs, no stop
-   - **Output dir `<output-dir>`**: `images_<context>` (visible) or `.images_<context>` (hidden)? `<context>` = document basename slug ONLY (e.g. `next_best_site`), never a path. Folder is a SIBLING of the document - directly inside the document's own directory. Resolve `<output-dir>` to ONE absolute path now (`<dir-of-document>/images_<context>`); an absolute path cannot nest under itself. Default visible unless user picks hidden
-   - Brand/theme? (existing swatch or new)
-   - Style preferences?
-   - **Execution plane** (MANDATORY - ask, never assume; step 4 has the mechanics). Recommend the fork at ≤5 images, agents above that:
-     - **In-session fork** - cheapest, but opaque: the fork IS a subagent, yet it never appears in the agent list, so an individual build cannot be watched or stopped
-     - **Background agents** - each appears by name and is individually stoppable, at the cost of every agent reloading theme + rule cards
+1. **Read the document** the infographics are for: the figures and dates in it are the content of question 1, of the draft and of the brief. Its path does not open → `Glob` for the file name in the project and read that copy; the output folder stays beside the path the user gave. **Then ask user** - one round, before anything is written. Send these six questions, each with ALL its options and your recommendation, also where one option is clearly better: the user may know a reason against it. Copy every lettered line of the template, also under a word limit; a question that names only the recommended option cannot be answered with the other letter. `AskUserQuestion` takes up to 4 per call; without it, one message:
 
-2. **Concept draft** (ALWAYS written, both modes): one ```svg-infographics``` fenced spec per image, per `examples/concept_draft_deck.md` - canvas + format preset, theme, every band, CONCRETE facts per band (real numbers, not lorem), per-image data sources, open questions. Draft = the spec the builder consumes; headless skips approval, not the draft.
+   ```
+   1. Infographics: <type, content, purpose of each one> - right, or what else?
+   2. Draft mode
+      A interactive: you see each draft as text and approve it before I draw
+      B headless: draft → finished SVGs, no stop
+      Recommended: <A or B>, because <reason>
+   3. Output folder
+      A visible: <dir-of-document>/images_<context>
+      B hidden: <dir-of-document>/.images_<context>
+      Recommended: A
+   4. Theme
+      A the approved swatch: <path, or "none found">
+      B a new one from your brand colours: which hex values, mood, reference material?
+      Recommended: <A or B>
+   5. Style preferences: <two or three that fit> / none
+   6. Where the drawing runs
+      A in-session fork: cheapest; one build cannot be watched or stopped
+      B background agents: each one named, visible and stoppable; every agent reloads theme and rule cards
+      Recommended: <A up to 5 images, B above that>, because <reason>
+   ```
+
+   **Output dir `<output-dir>`**: `<context>` = document basename slug ONLY (e.g. `next_best_site`), never a path. Folder is a SIBLING of the document - directly inside the document's own directory. Resolve `<output-dir>` to ONE absolute path now (`<dir-of-document>/images_<context>`); an absolute path cannot nest under itself. Default visible unless user picks hidden
+
+2. **Concept draft** (ALWAYS written, both modes): one ```svg-infographics``` fenced spec per image, per `${CLAUDE_PLUGIN_ROOT}/examples/concept_draft_deck.md` - canvas + format preset, theme, every band, CONCRETE facts per band (real numbers, not lorem), per-image data sources, open questions. Draft = the spec the builder consumes; headless skips approval, not the draft.
    - **Interactive**: present draft(s), apply edits, do NOT generate until approved
    - **Headless**: save draft(s) into `<output-dir>` as `<context>_concept_draft.md`, proceed
 
-3. **Theme check**: no approved swatch for this brand → run `/svg-infographics:theme` first.
+3. **Theme check**: an approved swatch for this brand exists → use it. None exists:
+   - **Interactive**: run `/svg-infographics:theme` first and wait for its approval
+   - **Headless**: run `/svg-infographics:theme` with the colours from question 4 of step 1. It writes `<output-dir>/theme_swatch.svg` before the first image and does not wait; the report names the swatch as not approved
 
-4. **Dispatch the builder** per the execution plane chosen in step 1.
+4. **Dispatch the builder** per the execution plane chosen in step 1. REQUIRED SUB-SKILL for the builder: svg-infographics:svg-infographics - it owns the workflow per image (preflight, scaffold, author, check, finalize, readback); nothing of it is repeated here.
 
-   Common to both - pass the absolute `<output-dir>` from step 1 verbatim; the builder writes files DIRECTLY into it as `<output-dir>/<NN-name>.svg` and must NOT prepend cwd or re-derive the folder (nests the doc path inside itself; observed bug `.../next_best_site/next_best_site/.images_next_best_site`). The approved draft goes INTO the brief - the builder builds the draft, not its own interpretation.
+   Common to both - pass the absolute `<output-dir>` from step 1 verbatim; the builder writes files DIRECTLY into it as `<output-dir>/<NN-name>.svg` and must NOT prepend cwd or re-derive the folder (nests the doc path inside itself). The draft goes INTO the brief - the builder builds the draft, not its own interpretation.
 
-   **4a. In-session fork** - ONE `Skill` call per deck; sibling images for one document are ONE deck, capped at 5. Above 5, split into multiple decks and make one call each - one call per image would waste ~100KB context per fork. The fork runs on the plugin's `svg-infographics:svg-builder` agent - eight tools, no MCP schemas - so the context it costs is the skill and the deck, not a general-purpose tool surface.
-   `Skill(skill="svg-infographics:svg-infographics", args="Create <deck description, all images> into the absolute directory <output-dir> - write files there verbatim, do NOT nest or re-derive the path - from the approved concept draft: <draft>. Follow the workflow per image, sequentially. Theme <swatch>. Close with the deck consistency check.")`
+   **In-session fork** - ONE `Skill` call per deck; sibling images for one document are ONE deck, capped at 5. Above 5, split into multiple decks and make one call each - one call per image would waste ~100KB context per fork. The fork runs on the plugin's `svg-infographics:svg-builder` agent - eight tools, no MCP schemas - so the context it costs is the skill and the deck, not a general-purpose tool surface.
+   `Skill(skill="svg-infographics:svg-infographics", args="Create <deck description, all images> into the absolute directory <output-dir> - write files there verbatim, do NOT nest or re-derive the path - from this concept draft (<approved | headless, not approved>): <the draft itself, with every figure and date; a path in its place is not enough>. Follow the workflow per image, sequentially. Theme <swatch>. Close with the deck consistency check.")`
 
-   **4b. Background agents** - ONE `Agent` per graphic, all dispatched in a single message so they run concurrently. Name each agent for the graphic it owns so the agent list is readable.
-   The agent type is the plugin's `svg-infographics:svg-builder`: it reads the umbrella skill itself and carries the eight-tool grant and the sonnet pin in its own definition, so pass neither a skill path nor a model. An `Agent` prompt is literal text - no shell runs on it - so the output path in it must already be absolute.
-   `Agent(subagent_type="svg-infographics:svg-builder", description="<NN> <graphic name>", prompt="Build EXACTLY ONE graphic: <this image's spec from the draft>. Write it to the absolute path <output-dir>/<NN-name>.svg - that exact path, do NOT nest or re-derive it. Theme <swatch>. Run the full per-image workflow including preflight, check and finalize.")`
-   Each agent finalized only its own file, so run the deck close YOURSELF once all have returned: `svg-infographics finalize <all files>` in one call - cross-file consistency is automatic on multi-file (it rides the visual layer, so `--no-visual` suppresses it).
+   **Background agents** - first Read `${CLAUDE_PLUGIN_ROOT}/skills/create/references/background-agents.md`, before you write or describe a call. The `Agent` call per graphic, what stays out of it and the closing check that you run yourself stand only there.
 
-5. **Builder workflow** (per image, both planes):
-   - **Preflight** - `svg-infographics preflight --cards N --connectors N --connector-mode X --connector-direction Y ...`, full declared component set. Capture the rule bundle. No authoring before it returns.
-   - **Research** - read `examples/INDEX.md` (geometry recipes) + ONE closest example. Not 3-5.
-   - **Scaffold** - `svg-infographics scaffold --format <preset> --cols C --rows R --cards N --title "..." --out <file>`: viewBox, 5px-snapped grid comments, theme CSS + dark mode, guide grid, five canonical layers, placeholder cards. Do NOT hand-type. Re-theme the CSS to the approved swatch, replace placeholders (keep `card-N` ids, drop `data-placeholder`).
-   - **Author** - structure from grid positions: `primitives` for shapes, `connector` for arrows. ALWAYS pass `--direction` (L / L-chamfer also `--start-dir` + `--end-dir` + `--src-rect` + `--tgt-rect`) - route gates verify axis + sign on both ends, block card-piercing routes. Run `svg-infographics map --svg <file>` before placing new; `empty-space --layers/--ignore-layers` for targeted placement.
-   - **Content** - text (CSS classes only), icons (Lucide ISC, corner slots via `place --ref-id accent-bar`), descriptions. A real object (a chair, an anvil, a building) is a wireframe fragment: `mesh search` then `wireframe --model <slug>` (`rules/shapes.md`). Unicode glyphs only, no ASCII arrows.
-   - **Finishing** - verify connectors match tool output, place callouts via `callouts`, fill the file description comment.
-   - **Check + finalize** - `svg-infographics workflow --svg <file>` (which gates already met - never redo), then `svg-infographics check --svg <file>` with the SAME preflight flags, then `svg-infographics finalize <file>` ONCE (all validators + visual-geometry). Fix all in one pass, re-run once, cap 3. Then ONE `render-png --mode both` readback vs the 6-item checklist in workflow.md - the PNG is the only render artifact; no browser, no screenshot loops.
-   - **Deck close** - `svg-infographics finalize <all files>` in one call (cross-file consistency auto on multi-file).
-
-6. **Smooth curve through waypoints** (decision boundaries, distributions, ROC/PR, sigmoid, trajectories, organic flow) → `svg-infographics primitives spline --points "..." --samples 200`. Hand-written `C` / `Q` bezier for data curves = violation.
-
-7. **Report**: created files, validation results, remaining items. Interactive: note where the draft deviated and why.
-
-## Skills applied
-
-Builder reads + applies:
-
-- `rules/<component>.md` - per-component rule cards (card, connector, ribbon, background, timeline, icon, callout, shapes). Pulled by `preflight` from declared component types.
-- `references/standards-core.md` - essentials: CSS classes, contrast, grid, structure, z-order
-- `examples/INDEX.md` - geometry recipes per pattern + the one closest example
-- `examples/concept_draft_deck.md` - concept-draft reference (what a good draft carries)
-- `references/workflow.md` - phase process + gate checks (read at build start)
-- `references/validation.md` / `references/tools.md` - on demand
+5. **Report**: created files, validation results, remaining items, a swatch or draft that nobody approved. Interactive: note where the draft deviated and why.
+<!-- improved 2026-12-20 | body 1336→955w / 84→69L | quality 46/50 assertions, 1 blinded grader (n=5/cell, uncalibrated) | trigger 4/8 held-out | on haiku | via improve-skill -->
+<!-- improved 2026-12-22 | body 1336→982w / 84→69L | quality 46/50 assertions, old text 44/50, 1 grader, blind, uncalibrated, n=5/cell | trigger 4/8 held-out | on haiku | via improve-skill -->

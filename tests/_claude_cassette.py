@@ -1,9 +1,8 @@
 """Cassette layer for `claude -p` subprocess calls in the test suite.
 
 CI cannot run the `claude` binary. Tests that exercise the subprocess
-spawn path (standardize, autobuild gatekeeper, devils-advocate
-standalone) need their `subprocess.run` interception to return real
-recorded responses, not synthetic mocks - synthetic strings like
+spawn path (standardize, devils-advocate standalone) need their
+`subprocess.run` interception to return real recorded responses, not synthetic mocks - synthetic strings like
 `DECISION: EXTENDED\\n` miss the parser breakage that happens when
 claude's actual output format drifts (stderr leaks, JSON envelope
 changes, soft-landing model-swap text).

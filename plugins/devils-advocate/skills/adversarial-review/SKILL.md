@@ -1,22 +1,16 @@
 ---
 name: adversarial-review
-description: Hostile, independent review - spawn fresh context-free reviewer subagents that try to BREAK a change. Two modes - diff bug-hunt and whole-repo audit. Multi-round - find, fix, re-confirm. Use before a risky commit/merge, a UI or terminal-UI ship, a shell installer, trusting an experiment's verdicts or a green test suite, signing off a spec, or publishing docs. Triggers - "adversarial review", "red-team this", "find bugs in my change", "review before ship", "audit the architecture", "UX review", "TUI review", "shell review", "methodology review", "can this test fail", "review my tests", "readability review", "review my README/docs", "deployment review", "review my spec", "acceptance criteria review", "does the code match the spec", "hunt dead weight", "what can I delete", "de-slop this", "find duplicates", "fake citations or fake passes", "review my agent instructions", "audit my skills", "is my harness portable", "review my marketing copy", "landing page review", "email campaign review", "ad copy review".
+description: Use when the user wants work attacked by a reviewer who had no part in writing it - an expert, outside or merciless look - on code, a change, risky logic (auth, money, deletion, migrations), tests, deployment, a UI, a spec, agent instructions, copy or a whole repo before a merge or release; also "red-team this", "break it". To score or rewrite a text for its toughest reader use devils-advocate:improve-artefact; for acc-crit or defects files project-management:review.
 ---
 
 # Adversarial Review
 
 Spawn a hostile reviewer with no attachment to the code - a second model catches what the author rationalises away. Two modes; run the one that fits the risk, or both:
 
-- **Mode 1 - diff bug-hunt** - no tools, inline diff, one turn. Bugs, logic errors, security holes, broken edge cases in one change
-- **Mode 2 - architecture & quality audit** - tools on, whole-repo, many turns. Systemic rot a diff cannot show; the finding is usually a relationship across files
+- **Mode 1 - diff bug-hunt** - no tools, inline diff, one turn. Bugs, logic errors, security holes, broken edge cases in one change. Risky logic (auth, money, migrations, concurrency, deletion, permissions) → Mode 1, + Mode 2 if it touches structure
+- **Mode 2 - architecture & quality audit** - tools on, whole-repo, many turns. Systemic rot a diff cannot show; the finding is usually a relationship across files. New config, env, labels, routes, components, cross-service boundaries → Mode 2
 
-Mode is how (tools off/on); adversary is who (the lens). They compose freely. Always multi-round: one pass is a smoke test, not a verdict.
-
-The reviewer must not inherit your context - one that read the author's reasoning reviews the case for the change, not the change. A subagent starts context-free; the leak channel is the prompt you write:
-
-- Write every prompt as a `claude -p` command line - target, scope, locked decisions. Never your reasoning, what you ruled out, or what an earlier round concluded
-- Default spawn is the plugin subagent, one per lens - visible under the user's prompt, interruptible
-- `claude -p` only for what a subagent cannot do - genuinely deny tools (Mode 1), pin a model: `references/spawn-mechanics.md`
+Pick the mode by where the defect lives, not by the adversary. Always multi-round: one pass is a smoke test, not a verdict. Not for trivial mechanical edits - spawn cost exceeds value.
 
 ## Toolchain gate (MANDATORY - before any `review-tools` call)
 
@@ -35,82 +29,41 @@ echo "toolkit $LIB"
 
 Both branches exit non-zero and neither is advisory: an absent library (`FATAL`) and a version mismatch (`STALE`). A mismatch means the CLI is not the one this file was written against, so its documented flags are unverified. Report the line and stop; do not work around it.
 
-## When to use
-
-- Non-trivial feature or fix, before commit/merge; a goal that requires "survived adversarial review"
-- Risky logic (auth, money, migrations, concurrency, deletion, permissions) → Mode 1, + Mode 2 if it touches structure
-- New config, env, labels, routes, components, cross-service boundaries → Mode 2
-- Not for trivial mechanical edits - spawn cost exceeds value
-
 ## Register the review as a task
 
 `TaskCreate` before round 1, `TaskUpdate` through the loop - untracked, the re-confirm round silently never runs. One task per review, not per lens; the description carries adversary, mode, scope, round and findings location for a cold session. `completed` on a `SHIP` the user accepts.
 
 ## Workflow execution - the default multi-round path
 
-Routing: with the dynamic Workflow capability, construct the workflow from the spec and pass it inline; without it, run the shipped `adversarial-loop.js` as the supplied protocol. The loop's nine invariants live in the script's control flow, never in your working memory - a hand-driven loop loses them to compaction; `references/loop-spec.md` is the one full statement of the contract (invariants, args, statuses, execution paths and the incidents behind each rule). This skill and its command are the Workflow opt-in.
+Routing: with the dynamic Workflow capability, construct the workflow from the spec and pass it inline; without it, run the shipped `adversarial-loop.js` as the supplied protocol. The loop's nine invariants live in the script's control flow, never in your working memory - a hand-driven loop loses them to compaction. This skill and its command are the Workflow opt-in.
 
-- **Name it for its target** - `review-turndown-diff`, not `adversarial-review-loop`: kebab-case lowercase `meta.name`, a one-line lowercase `meta.description`, both pure literals since the harness parses `meta` before the script runs
-- **Construct, check, run** - design the loop with the harness's own workflow practices (stage graph, verifiers, budgets, names are yours), then emit its invariant map before the first spawn: nine lines, `INV-1` .. `INV-9`, each naming the site in your own script that carries that invariant, marked `INV-n` at the site. The map IS the check - a loop that cannot show one has not been checked, and an unobservable check is what sends a careful session to the shipped script instead. Worked example: `${CLAUDE_PLUGIN_ROOT}/skills/adversarial-review/workflows/adversarial-loop.js` - consult it for the invariant mechanics, not the loop shape
-- **`bar` is mandatory, an object, and yours to write** - `purpose` (what the product is for, for whom), `inputs` (the input universe - what a user actually feeds it), `primaryPath` (the use every CRITICAL/MAJOR must sit on); optional `guarantees`, `outOfScope`, `degrade`, and `heuristics` - name every statistical or heuristic component (regex tier, word list, threshold, classifier), because its miss on one input is a sample of a rate, not a finding. Confirm it with the user in one line before the first spawn. The script refuses a bar missing any of the three; out-of-bar findings cap at MINOR
+- **You have the Workflow tool** → read `references/loop-spec.md` before you write the script or its `args`. Then show the user, before the first spawn, the script's invariant map written out: nine lines, `INV-1` .. `INV-9`, each naming the site in your own script that carries that invariant. Script not written yet → name the planned sites.
+- **You do not, or you start a reviewer by hand** → REQUIRED: read `references/manual-rounds.md` before you start an agent, write a prompt or lay out the next steps. Only that file says how the reports are merged and adjudicated, what a confirming prompt demands and how each mode is spawned
 - **Findings from outside the panel** - pass rows from another review tool or the owner as `args.findings` on any invocation, each with the reviewer finding fields plus a free-text `source`; the reviewers never see them, and the spec's `findings` row states their path through the round
-- **On `PLAN`** - apply in the main session first `reverts`, then the plan - exact changes, smallest radius, nothing else; read `mechanisms` first and veto any that does not answer a material CRITICAL/MAJOR; write the diff of each change to a file as you apply it; run the tests; re-invoke with `args.state` from the return plus `args.appliedFixes` carrying `files` and `patch` (that diff file's path) per fix, which the script requires. Run the script from its installed path on every invocation, never a copy kept from an earlier session: every return's `state.contract` must equal `LOOP_CONTRACT` in the installed file, and a return without one came from a stale copy. Changes land only between invocations, visible and interruptible
-- **Measure each round from its own run directory** - the launch result names it; a workflow script cannot time itself - the clock and the filesystem are both closed to it - so the ledger is read after the invocation returns, never built inside it, and reported with the round's findings (the call is in *After the review*)
-- **On `SHIP`** - one clean round is enough. Ask the user once with `AskUserQuestion`: accept, or run one confirmation round. Recommend from the complexity of the campaign: accept after a short one (one or two rounds, a few local changes, no new mechanism or revert); a confirmation round after a long one (three or more rounds, changes across several files, a new mechanism or a revert) or on risky logic (auth, money, migrations, concurrency, deletion, permissions). A confirmation round re-invokes with `args.state` from the `SHIP` return and no `appliedFixes`: it attacks every closure, or repeats discovery when the review applied no change
-- **`STOP`, `FANOUT_STOP`, `ROUND_CAP`** are user decision points, never a licence to loop again by hand. Every status returns round history, findings, closures, deferrals, refutations - relay them
-- **`ADJUDICATOR_DIED`, `PANEL_DIED`** - the round produced no ruling; resume the run with `resumeFromRunId`, never read it as clean
-- **Code graph - offer once at launch** - a refreshed index passed as `args.graph` cuts reviewer turns (one index lookup replaces a dozen greps - turns are the token bill) and lets the adjudicator group findings by cause and bound each change's radius, which is what keeps plans small and fixes clean. Queries, costs, traps: `references/code-graph-instrument.md`. `tmp/graphify-out/graph.json` exists → `graphify update` (AST-only, free), use, no question. No index → one `AskUserQuestion` before the discovery round: AST-only (default) / LLM-assisted (`graphify extract`, billed) / none; `graphify` absent → the same question also asks to install it (`uv tool install graphifyy`). Build the pick. Refresh AST-only after each fix round, no question. LLM pass only when picked
-- **Research - opt-in, budgeted, cached** - scope is best practices, paradigms and patterns, nothing else. A reviewer asks in a finding's `research` field, the adjudicator approves or not, and every return carries `research.queue` and `research.suggestions`. For each queued question run `review-tools research search` over the lens's `references/<lens>/research.md` and the project cache `.claude/review-research/<lens>/research.md`; an entry that answers it means no research. A miss with no permission yet → ask the user once: No (default) / 1 / 3 / 5 research units per adversary. No → `args.research = {allowed: false}`, never ask again this review. A number → `{allowed: true, budget: N, used: {}}`; research each miss per `references/research-brief.md` while `used[lens] < budget` (one unit = one question to completion, as many passes as it needs), append it to the project cache, count it in `used`; misses past the budget join the suggestions. The skill never asks for more budget: put each suggestion to the user with No as the default; yes researches that one question into the cache, budget unchanged. Research runs between or after invocations, never inside one; pass `args.research` on every re-invocation
 
-**Without the capability**, execute `workflows/adversarial-loop.js` stage by stage as the procedural checklist (its control flow is the round order, gates and exit conditions), holding every invariant yourself through `references/manual-rounds.md`. The `review-tools loop` runner specified in the spec will own this path once built.
+## What every reviewer is told
 
-## Never gate a Stop hook on "survived adversarial review"
+The reviewer must not inherit your context - one that read the author's reasoning reviews the case for the change, not the change. A subagent starts context-free; the leak channel is the prompt you write. These lines are the whole prompt, each one REQUIRED unless marked:
 
-A hostile reviewer on freshly written remedy code near-never returns clean, so a Stop hook or goal that opens only on a clean verdict is an unbounded loop. The two terminal states: a clean round (`SHIP`), or an adjudicator `STOP`/`FANOUT_STOP` put to the user; a gate accepts both.
+```
+Adversary: <one lens>
+TARGET: <what is under review, and where>
+SCOPE: <in-scope and excluded dirs (tests, vendored, generated)>
+BAR - PURPOSE: <what the product is for, for whom>
+BAR - INPUTS: <the input universe - what a user actually feeds it>
+BAR - PRIMARY PATH: <the use every CRITICAL/MAJOR must sit on>
+LOCKED: <decisions the user has settled, or none>
+GRAPH: <only when an index exists: what it is and where, never a command line>
+CLOSURES: <only in a confirming round: each applied fix as site, summary, patch path>
+```
 
-## The rounds protocol (manual fallback - only without the Workflow tool)
+Never your reasoning, what you ruled out, or what an earlier round concluded. The workflow takes the same parts as `args` (it has no field for locked decisions: state them in `scope`), and `review-tools prompt <args.json> --lens <name>` prints the prompt from that object.
 
-The hand-driven find → triage → fix → pinned re-confirm loop and the panel cap: `references/manual-rounds.md`.
-
-## Remedy discipline
-
-The rules a remedy must satisfy and why oversized remedies multiply defects: `references/remedy-discipline.md`.
-
-## Adjudicate before you fix
-
-Findings are input to a decision, not a work order. Spawn `devils-advocate:adjudicator` with every lens's findings → one change plan: verified, grouped by root cause, smallest change per group, radius, what each could break, what is deferred. It plans, never edits.
-
-- **It triages materiality first and rules reverts before refinements** - pass the bar so it can test materiality; the plan flags `newMechanism` and stays inside the per-round budget (default 3)
-- **Common sense holds for every triage** - an edge case counts only when it can and will reasonably occur; the reviewer and adjudicator agent files state the rule, and a caller triaging a single lens by hand applies it too
-- **Always for a panel** (three lenses reporting one defect is one item) **and past round 3** (the findings are usually the previous round's fixes; its `STOP` ruling is the honest outcome). Skip for a single lens with findings you can verify yourself
-- **Merge reports first** - `review-tools findings <lens>.md ... [--full]` merges VERDICT lines and severity bullets into one table keyed by `file:line`; `--full` keeps the original bullets
-- **Pass what you know** - graph, blast radius, locked decisions, previous round's findings and fixes. Supplied context outranks its inference
-
-## Mode 1 - diff bug-hunt (no tools, inline diff)
-
-Spawn `devils-advocate:adversarial-reviewer` with the diff pasted into the prompt, instructed to review only that. Tools-off is an instruction here - the agent still holds `Read`/`Grep`; to provably deny tools use `claude -p`. Template: `examples/mode1-diff-prompt.txt`.
-
-## Mode 2 - architecture & quality audit (tools on, whole-repo)
-
-Spawn `devils-advocate:adversarial-reviewer` naming the lens - it carries `Read`/`Grep`/`Glob`/`Bash`, no turn cap. Panel = one spawn per lens in a single message. Template: `examples/mode2-audit-prompt.txt`.
-
-- **Tools on is the difference** - the reviewer greps the repo, reads call sites, judges the relationship; without tools it sees only what you paste
-- **Scope by instruction, not diff** - name in-scope and excluded dirs (tests, vendored, generated)
-- **Hand over the refreshed index** (see Instrument first) and say so in the prompt, naming what it is and where - never a command line: a spelled-out invocation pins an API that moves, and the reviewer reads the tool's own help for its current surface
-- **Dossier for discovery reviewers only** - `review-tools dossier <src dirs> --plugins <plugin docs> --graph tmp/graphify-out/graph.json --out /tmp/dossier.md` writes the inventory a discovery reviewer otherwise spends 40-60 turns rediscovering; paste under `DOSSIER:`. Never in a confirming round - its attack surface is the closure list and fix delta (measured: +52% tokens for fewer findings)
-- **Turns are the cost** - a reviewer re-reads its whole transcript every turn, so cost grows with turns squared; tight scope plus the graph converges in a third of the turns
-- **Name the smell classes** - the template enumerates them and demands file:line evidence; only executable use is a violation, never a comment/docstring literal
+- **The bar is yours to write** - in `args` an object with `purpose`, `inputs`, `primaryPath`; optional `guarantees`, `outOfScope`, `degrade`, and `heuristics` - name every statistical or heuristic component (regex tier, word list, threshold, classifier), because its miss on one input is a sample of a rate, not a finding. Confirm it with the user in one line before the first spawn. The script refuses a bar missing any of the three; out-of-bar findings cap at MINOR
 
 ## Adversaries - pluggable expert lenses
 
 One self-contained persona prompt per expert in `adversaries/*.md`. The `lens:` frontmatter is authoritative; the table is the index.
-
-### Signal standard (every adversary)
-
-- **VERDICT** first line, always - `VERDICT: SHIP (<n> findings)` or `VERDICT: DO-NOT-SHIP (<n> findings)` + half-sentence why
-- **SEVERITY** per finding - exactly `[CRITICAL|MAJOR|MINOR]`; taste = MINOR tagged `(taste)`
-- **REMEDY** per finding - smallest impact radius at diff scale; a wider remedy is an opportunity stated with evidence, never a mandate. Per `references/remedy-discipline.md`
-- **Coupling** - `DO-NOT-SHIP` iff any finding is CRITICAL or MAJOR; otherwise `SHIP`. The verdict is a pure function of the severity mix - `review-tools findings` recomputes and flags a disagreeing verdict line
 
 | Adversary | Catches | Mode |
 | --- | --- | --- |
@@ -128,34 +81,62 @@ One self-contained persona prompt per expert in `adversaries/*.md`. The `lens:` 
 | `slop-hunter` | whole-tree dead weight - dead code, duplicated blocks, YAGNI, defensive guards, over-mocked tests, unrequested hunks, over-prose; AI-slop tells, fabrication & fake passes | 2 |
 | `ai-engineer` | the instruction layer for any assistant - lock-in, pinned commands, drifted rules, unbounded loops, costly fan-out | 2 |
 
-Which lens owns an overlap: Boundaries between lenses in `references/authoring-an-adversary.md`.
-
-### A caller's custom adversary
-
-A caller may name an expert the roster does not ship, `custom:<name>` (lowercase-hyphen) in `args.lenses`, with the caller's words as its brief in `args.customAdversaries` - an object mapping `<name>` to a non-empty string. It runs in addition to the standard lens panel, never instead of it, and counts toward the panel cap of 3 like any lens; the caller may explicitly ask for more. A custom lens with no brief is refused before any spawn: the script throws and `review-tools prompt` exits 2. The reviewer refines the brief into the full tagged persona of `references/authoring-an-adversary.md` and reviews from it, writing no file; the roster does not grow. Every surface states it is custom - the `custom:` lens name, the `<stage>:custom:<name>` spawn label, the findings rows, the merged table - and a prose report carries `CUSTOM ADVERSARY: <name> - refined from the caller's brief, not a shipped lens` under its VERDICT. A vague brief, or a name that is a shipped lens under another name, is a question to the caller before spawning, offering the closest shipped lenses - never a guess or silent substitution.
+- **Caller named no adversary → ASK** - state the inferred target, list fitting candidates, recommend one, wait; skip only when one lens obviously fits. The wrong lens returns a fluent review of a risk the target does not have
+- **Cap the panel at 3** unless the user asks for more - triage, not the spawn, is the bottleneck
+- **The caller describes an expert the table does not ship** → `custom:<name>`, in addition to the standard lens: REQUIRED, read *A custom adversary at review time* in `references/authoring-an-adversary.md` before you write the args or the prompt
+- Which lens owns an overlap, and how to add an expert to the roster: the same file
 
 ### Spawn path
 
-One agent serves every adversary: `devils-advocate:adversarial-reviewer` loads the persona for the lens named in the prompt.
+One agent serves every adversary: `devils-advocate:adversarial-reviewer` loads the persona for the lens named in the prompt - one subagent per lens.
 
 - **Never review with `general-purpose`** - no lens returns a fluent summary that reads like assurance
-- **Hand spawns carry the script's context** - `review-tools prompt <args.json> --lens <name>` prints the prompt the workflow would send (target, scope, bar, graph, closures with patch paths) from the same args object; the agent stops on a prompt with no bar or a confirming prompt with no closures
-- **Label every spawn `<stage>:<lens>`** - `discover:bug-hunter`, `confirm:architect`. The harness records the label beside the transcript, and it is the only thing that says which adversary spent which minutes and tokens; without it a finished review is a heap of agent ids
-- **Name the adversary explicitly** - a custom adversary is `custom:<name>` with its brief in `args.customAdversaries`; a shipped lens unnamed or misspelled, the agent lists the roster and stops. Caller named none → state the inferred target, recommend a lens, wait
-- **Tools are least-privilege, not a sandbox** - `Read, Grep, Glob, Bash`, no `Write`/`Edit`, no MCP; `Bash` still writes, so critique-only stays the persona's rule
+- **Label every spawn `<stage>:<lens>`** - `discover:bug-hunter`, `confirm:architect`. The label beside the transcript is the only thing that says which adversary spent which minutes and tokens
+- **`claude -p` only for what a subagent cannot do** - genuinely deny tools (Mode 1), pin a model: read `references/spawn-mechanics.md` before you write that command
 - **Two lenses degrade here** - `popular-science` wants no tools + a reference figure; `ux-designer` a rendered pixel. Route through `claude -p` when the visual bar decides the verdict
-- Pick the mode by where the defect lives, not by the adversary
 
-### Add your own expert
+## Code graph - offer once at launch
 
-Drop `adversaries/<name>.md` with `name`/`lens`/`default-mode` frontmatter, add a table row above and triggers to the `description`; no wiring. That file is a persistent roster lens; a per-review adversary is `custom:<name>` with a brief, described above, and writes no file. Authoring contract: `references/authoring-an-adversary.md`.
+A refreshed index passed as `args.graph` cuts reviewer turns (cost grows with turns squared) and lets the adjudicator group findings by cause and bound each change's radius. Before you run `graphify`, read `references/code-graph-instrument.md`.
+
+- `tmp/graphify-out/graph.json` exists → `graphify update` (AST-only, free), use, no question
+- No index → one `AskUserQuestion` before the discovery round: AST-only (default) / LLM-assisted (`graphify extract`, billed) / none; `graphify` absent → the same question also asks to install it (`uv tool install graphifyy`). Build the pick
+- Refresh AST-only after each fix round, no question
+
+## What each return asks of you
+
+- **`PLAN`** - read `mechanisms` first and veto any that does not answer a material CRITICAL/MAJOR: the only entries that are yours to leave out. Apply in the main session every entry of `reverts`, then the plan - exact changes, smallest radius, nothing else; write the diff of each change to a file as you apply it; run the tests. Then re-invoke with the same args word for word (`scope` gains a lock only when the user settled one since) plus `args.state` from the return and one `args.appliedFixes` row per applied change, reverts included. The script refuses a row that lacks one of these four fields:
+
+  ```json
+  {"site": "src/queue.py:88", "summary": "reverted: <mechanism>", "files": ["src/queue.py"], "patch": "<path of this change's diff file>"}
+  ```
+
+  `summary` says what the change does; only a revert opens with `reverted:`.
+- **Fixing without a plan** → that a finding is confirmed or safe to apply is no reason to apply it:
+  - `(taste)` → declined, stays out of the diff
+  - immaterial, or one input a heuristic misses → no edit, no special case
+  - material → the smallest edit that removes the cause, not the reviewer's remedy; a new pass, helper, option or guard needs a measurement that the smaller edit fails
+- **`SHIP`** - one clean round is enough. Ask the user once with `AskUserQuestion`: accept, or run one confirmation round. Recommend from the complexity of the campaign: accept after a short one (one or two rounds, a few local changes, no new mechanism or revert); a confirmation round after a long one (three or more rounds, changes across several files, a new mechanism or a revert) or on risky logic (auth, money, migrations, concurrency, deletion, permissions). A confirmation round re-invokes with `args.state` from the `SHIP` return and no `appliedFixes`: it attacks every closure, or repeats discovery when the review applied no change
+- **`STOP`, `FANOUT_STOP`, `ROUND_CAP`** are user decision points, never a licence to loop again by hand. Every status returns round history, findings, closures, deferrals, refutations - relay them
+- **`ADJUDICATOR_DIED`, `PANEL_DIED`** - the round produced no ruling; resume the run with `resumeFromRunId`, never read it as clean
+- **A non-empty `research.queue` or `research.suggestions`, whatever the status** → read *Research during a review* in `references/research-brief.md` before you re-invoke; nothing is researched without the user's permission
+
+Run the shipped script from its installed path, `${CLAUDE_PLUGIN_ROOT}/skills/adversarial-review/workflows/adversarial-loop.js`, on every invocation, never a copy kept from an earlier session: every return's `state.contract` must equal `LOOP_CONTRACT` in the installed file, and a return without one came from a stale copy.
+
+## Never gate a Stop hook on "survived adversarial review"
+
+A hostile reviewer on freshly written remedy code near-never returns clean, so a Stop hook or goal that opens only on a clean verdict is an unbounded loop. The gate reads the status of the latest round and nothing else:
+
+- opens on `SHIP`, and on `STOP`, `FANOUT_STOP`, `ROUND_CAP` even with findings open and the user away: only the user settles them
+- stays closed on `PLAN`, `ADJUDICATOR_DIED`, `PANEL_DIED` or no status
+
+The user's acceptance of a `SHIP` and a confirmation round come after the stop, never in the gate.
 
 ## After the review
 
 - For each dismissed finding, know why it is wrong (caller guards it, type forbids it, test covers it, env provides it)
 - `DO-NOT-SHIP` on a confirmed CRITICAL or MAJOR blocks the ship; one driven by false positives or style nits does not - say which
-- A confirmed finding does not license the reviewer's proposed fix
 - Record what the review caught and the fix (acc-crit log, journal)
-- **Measure the review** - `review-tools cost <the round's run directory, or its transcripts> --by stage|lens|run` (a workflow's own `workflows/wf_*` directory is one round; a hand-spawned round is its `agent-*.jsonl` files in the session's subagent transcript directory). It reports elapsed wall clock against the agent minutes inside it, tokens, tool mix and re-reads per stage and per adversary; cache read is the bill, and a prompt change that did not cut turns saved nothing. A `claude -p` reviewer run with `--no-session-persistence` leaves no transcript, so it cannot appear in the ledger - say so rather than reporting the panel short
-
+- **Measure each round; report elapsed wall clock, agent minutes and tokens with its findings** - `review-tools cost <the round's run directory, or its transcripts> --by stage|lens|run`, after the invocation returns. The launch result names the directory (a workflow's own `workflows/wf_*` directory is one round; a hand-spawned round is its `agent-*.jsonl` files in the session's subagent transcript directory).
 <!-- improved 2026-08-29 | body 2872→2196 w | via improve-skill -->
+<!-- improved 2026-12-21 | body 3213→2199w / 156→136L | quality 184/185 assertions, 1 blinded grader (n=5/cell, uncalibrated) | trigger 4/8 held-out (fresh queries) | on haiku | via improve-skill -->

@@ -1,6 +1,6 @@
 # Journal Entry Examples
 
-Specimens for the four tiers `journal-tools check` enforces: Short (1-49 words, `[Short]` marker), Standard (50-150), Extended (150-400, `[Extended]` marker), and the over-400 case that belongs in a `docs/` article. Every specimen below produces exactly the validator result its heading says.
+Specimens for the three tiers of an entry: Short (1-49 words, `[Short]` marker), Standard (50-150), Extended (150-400, `[Extended]` marker). Every specimen below passes `journal-tools check`.
 
 ---
 
@@ -31,7 +31,7 @@ The default. One dense paragraph: problem -> finding -> fix -> verification, wit
 
 ## Extended entry (`[Extended]`, 150-400 words)
 
-For work that touches several areas in one session, an architectural decision, or a multi-iteration debug. Still ONE paragraph - the marker widens the word band, not the shape. Without the marker the validator warns at 150.
+For an architectural decision, a platform migration or a multi-iteration debug. Still ONE paragraph - the marker widens the word band, not the shape. Without the marker the validator warns at 150.
 
 ```
 83. **Task [Extended] - Callout tool chain: cross-collision check, geom contains/rect-edge, empty-space speedup** (v1.0.12, plugins v1.3.1): svg-infographics callout workflow hardened with new validation tools, failure-mode detection, and 28x empty-space speedup<br>
@@ -39,23 +39,3 @@ For work that touches several areas in one session, an architectural decision, o
 ```
 
 **Characteristics**: ~390 words, one paragraph; failure mode first, fix second; each topic separated by a period and a fresh clause, never a heading or a bullet; concrete numbers (`8815 ms -> 318 ms`, `28x`, `+17 tests`); file paths, functions, commit SHA and version in backticks; the release stamp at the end. When tempted to add headings, bullets or code blocks - resist.
-
-## Over 400 words: extract an article
-
-An entry past the Extended cap has outgrown the journal. `journal-tools check` warns even with the marker; run `/journal:article N` to move the depth into `docs/<slug>.md` and leave a Standard summary that links to it. The specimen below is the trigger case, kept so the warning is recognisable - not a shape to copy.
-
-```
-85. **Task - svg-infographics README capability rewrite + [fonts] extra cleanup** (plugins v1.3.2): Rewrote the svg-infographics README around five named capabilities and removed the stale `[fonts]` optional-dependency mention everywhere it leaked<br>
-    **Result**: Previous README pass drifted into deep workflow documentation - a dedicated Callout Naming Convention section, a 7-step empty-space walkthrough, multi-paragraph design-principle bullet lists - content that belongs in skill files, not in a capability overview. User pushed back: README should be "what + where" not "how", scannable in 60 seconds, capability-centric. Rewrote the document around five foundational-first capabilities: Design Foundations (grid-first layout, shape primitives, theme/CSS/dark mode, typography, 6-phase mandatory workflow, geometry sketch-constraint toolkit), Connectors (five routing modes with canonical Sankey manifold and auto-edge routing), Callouts and Empty Space (the `callout-*` naming convention folded inline as prose rather than a dedicated section, SVG-native free-region detection, placement workflow), Charts (pygal with caller-provided palette and injected dark mode), and Validation (five checkers plus pairwise connector collision as a mandatory pre-delivery gate). Each capability runs 3-4 sentences covering what, why, and which tools back it, followed by a one-line "Reference:" pointer to the relevant `skills/*/SKILL.md`. Added five use cases (branded banner, annotate dense diagram, Sankey flow, port foreign SVG, place legend on populated canvas) showing how capabilities compose. Kept Commands, Skills, and Tool Inventory as reference tables at the bottom for agents that scan by grep. Separately removed the `[fonts]` optional-dependency drift: `fonttools` was already a core `pyproject.toml` dependency so the `pip install 'stellars-claude-code-plugins[fonts]'` guidance that appeared in the README, `skills/validation/SKILL.md` ("Eight tools" with a `[fonts]` install block), and `stellars_claude_code_plugins/svg_tools/text_to_path.py` (module docstring, `_require_fonttools` error message, CLI error message) was wrong - most users reach the package via Claude Code and expect every tool to work without extras. Rewrote the validation skill intro to say "Twelve tools shipped ... no optional extras required", updated the text_to_path module docstring to note fonttools is bundled with the core install, replaced both error messages with "core dependency - reinstall the package" guidance, and updated the corresponding pytest skip-reason in `tests/test_svg_tools.py`. Also tightened `skills/svg-standards/SKILL.md` Z-order layering to mandate five named top-level groups (`<g id="background">`, `nodes`, `connectors`, `content`, `callouts`) so callouts always live on their own layer, rewrote the callout construction workflow in telegram style (dropped articles and copulas, kept the 7-step structure with its pre/post audit gates), and added a Quick Reference bullet for the layer convention. Deleted three stale repo-root artifacts from a prior devils-advocate run (`devils_advocate.md`, `devils_advocate_program.md`, `fact_repository.md`) that had drifted out of scope. Tests: 524 passing (no new tests - pure docs/cleanup session; the number is the baseline from the prior release entry confirming nothing regressed). Plugin marketplace bumped v1.3.1 -> v1.3.2, PyPI `stellars-claude-code-plugins` unchanged.
-```
-
-## When to use each
-
-| Tier | Use when |
-|------|----------|
-| Short | Pin, URL fix, typo, dead-link patch - nothing to explain |
-| Standard | New feature, multi-file change, bug fix with a cause, standard implementation |
-| Extended | Multi-area session, architectural decision with tradeoffs, debugging investigation |
-| Article | The entry needs sections to be readable - the depth belongs in `docs/` |
-
-**Default to Standard.** Short only when there is no WHY; Extended only when the rationale matters six months on.

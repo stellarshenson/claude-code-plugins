@@ -1,15 +1,14 @@
 ---
 name: progressbars
-description: Use this skill when implementing progress bars in Python scripts or notebooks. Covers tqdm (classic) and rich (modern) styles, library configuration, Jupyter compatibility, and completion fixes.
+description: Use when Python code gets a progress bar, or when a bar misbehaves - it stops at 999 of 1000, freezes, disappears, the spinner does not stop, log lines appear below or inside it, the tqdm widget does not show in JupyterLab - and when the choice is between tqdm and rich. To work through a whole file the user names use datascience:apply-progressbar.
 ---
 
-# Progress Bars Skill
-
-Progress bars for Python scripts and Jupyter.
+# Progress Bars
 
 ## Selection Rule
 
-**MANDATORY**: ASK user which style (classic or modern) before implementing. Never assume.
+- **New bar** - MANDATORY: ASK user which style (classic or modern) before implementing. Never assume
+- **Existing bar to repair** - it keeps the library it uses; send the repair without asking
 
 ## Quick Reference
 
@@ -17,9 +16,9 @@ Progress bars for Python scripts and Jupyter.
 
 Works everywhere - terminals, Jupyter, IDE. Renders native ipywidgets in Jupyter when `ipywidgets` installed.
 
-**Deps**: `tqdm`, `ipywidgets` (Jupyter widgets)
+**Deps** in `pyproject.toml`: `tqdm` in `dependencies`, `ipywidgets` (Jupyter widgets) in the `dev` extra
 
-**Import**: `from tqdm.auto import tqdm` - `.auto` auto-selects backend.
+**Import**: always `tqdm.auto`, not `tqdm.tqdm` - `.auto` auto-selects backend.
 
 ```python
 from tqdm.auto import tqdm
@@ -41,7 +40,7 @@ with ThreadPoolExecutor(max_workers=16) as executor:
 
 Spinners, elapsed time, ETA. Terminals + Jupyter.
 
-**Deps**: `rich`
+**Deps** in `pyproject.toml`: `rich` in `dependencies`
 
 ```python
 from rich.progress import (
@@ -75,12 +74,6 @@ with Progress(
 - **Bar frozen**: default refresh 10/sec. `refresh_per_second=10` or call `progress.refresh()`
 - **Multiple bars overwrite**: create tasks before loop, use `progress.reset(task, total=...)` per batch
 
-## Jupyter Compatibility
-
-- **tqdm.auto** + `ipywidgets` = native widget bars
-- **rich Progress** renders in JupyterLab
-- Always `tqdm.auto` (not `tqdm.tqdm`) for classic style
-
 ## Jupyter Output Ordering (rich)
 
 `logger.info()` and `print()` bypass Jupyter display (stderr/stdout), causing messages to appear below or interleaved with rich Progress. Use `rich.print()` instead - shares Progress pipeline:
@@ -93,19 +86,4 @@ with Progress(...) as progress:
     task = progress.add_task("Processing", total=len(items))
     ...
 ```
-
-## pyproject.toml
-
-```toml
-[project]
-dependencies = [
-    "tqdm",      # classic progress bars
-    # or
-    "rich",      # modern progress bars
-]
-
-[project.optional-dependencies]
-dev = [
-    "ipywidgets",  # tqdm widget rendering in Jupyter
-]
-```
+<!-- improved 2026-12-20 | body 364→331w / 107→84L | quality 15/15 assertions, 1 blinded grader (n=5/cell, uncalibrated) | trigger 4/8 held-out | on haiku | via improve-skill -->

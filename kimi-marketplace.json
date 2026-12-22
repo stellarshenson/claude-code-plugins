@@ -27,11 +27,6 @@
       "source": "./plugins/document-processing"
     },
     {
-      "id": "autobuild",
-      "displayName": "Autobuild",
-      "source": "./plugins/autobuild"
-    },
-    {
       "id": "project-management",
       "displayName": "Project Management",
       "source": "./plugins/project-management"

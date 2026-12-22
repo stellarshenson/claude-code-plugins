@@ -6,9 +6,11 @@ Unlike ad-hoc notebook cleanups, this plugin treats the notebook as a standardis
 
 ## Installation
 
+Run in a terminal, then restart Claude Code or run `/reload-plugins`:
+
 ```bash
-/plugin marketplace add https://github.com/stellarshenson/claude-code-plugins.git
-/plugin install datascience@stellarshenson-marketplace
+claude plugin marketplace add https://github.com/stellarshenson/claude-code-plugins.git
+claude plugin install datascience@stellarshenson-marketplace
 ```
 
 ## Commands
@@ -37,8 +39,8 @@ Auto-triggered based on context.
 
 | Skill | Triggers when |
 |-------|--------------|
-| `datascience` | Working with data science projects, datasets, ML models, PyTorch, Polars, sklearn |
-| `notebook-standards` | Creating or modifying Jupyter notebooks (`.ipynb` or Jupytext `.py`) - includes the rich colour palette and equation conventions as `references/` |
+| `datascience` | Naming or placing a project's notebooks, models, dataframes and tables, or a house rule for Polars, sklearn and PyTorch code |
+| `notebook-standards` | Writing a cell or section of a Jupyter notebook (`.ipynb` or Jupytext `.py`), or asking what a notebook must look like - includes the rich colour palette and equation conventions as `references/` |
 | `progressbars` | Adding progress bars with tqdm (classic) or rich (modern) |
 | `footnotes` | Adding references, citations, or notes in notebooks and markdown |
 | `prompt-engineering` | Crafting system prompts, agent instructions, or LLM prompts |
@@ -97,7 +99,7 @@ Create a new project, scaffold the first notebook, then review it:
 - [`skills/footnotes/SKILL.md`](skills/footnotes/SKILL.md) - JupyterLab-compatible anchor pattern (standard `[^1]` does not render in JupyterLab)
 - [`skills/prompt-engineering/references/`](skills/prompt-engineering/references/) - per-technique papers, templates, and usage guidance
 - [`skills/datascience/SKILL.md`](skills/datascience/SKILL.md) - project conventions, naming, file format standards
-- [`skills/hypothesis/SKILL.md`](skills/hypothesis/SKILL.md) - hypothesis-driven experiments log + SOTA doc structure, the per-hypothesis template, and canonical-doc-across-runs management; four worked examples under [`skills/hypothesis/examples/`](skills/hypothesis/examples/) (`quantized-inference-experiments.md` is the primary reference); fanout mechanics in [`skills/hypothesis/references/fanout.md`](skills/hypothesis/references/fanout.md) with persona generators under [`skills/hypothesis/generators/`](skills/hypothesis/generators/)
-- [`skills/dataset/SKILL.md`](skills/dataset/SKILL.md) - two artifacts per corpus (gitignored `dataset-<name>.zip`, tracked `dataset-<name>.md` sidecar) in `data/external/<task>-datasets/` (location confirmed with the user first), the licence-first admission gate applied before downloading, and the restriction fields a private corpus carries; the sidecar is rendered from the fetcher's spec so it cannot drift from what was downloaded. Prototype sidecars and the fetcher skeleton under [`skills/dataset/examples/`](skills/dataset/examples/)
+- [`skills/hypothesis/SKILL.md`](skills/hypothesis/SKILL.md) - hypothesis-driven experiments log + SOTA doc structure and canonical-doc-across-runs management; the per-hypothesis template in [`skills/hypothesis/references/per-hypothesis-template.md`](skills/hypothesis/references/per-hypothesis-template.md); four worked examples under [`skills/hypothesis/examples/`](skills/hypothesis/examples/) (`quantized-inference-experiments.md` is the primary reference); fanout mechanics in [`skills/hypothesis/references/fanout.md`](skills/hypothesis/references/fanout.md) with persona generators under [`skills/hypothesis/generators/`](skills/hypothesis/generators/)
+- [`skills/dataset/SKILL.md`](skills/dataset/SKILL.md) - two artifacts per corpus (gitignored `dataset-<name>.zip`, tracked `dataset-<name>.md` sidecar) in `data/external/<task>-datasets/` (location confirmed with the user first), the licence-first admission gate applied before downloading, and the restriction fields a private corpus carries ([`skills/dataset/references/restricted.md`](skills/dataset/references/restricted.md)); the sidecar is rendered from the fetcher's spec so it cannot drift from what was downloaded. Prototype sidecars and the fetcher skeleton under [`skills/dataset/examples/`](skills/dataset/examples/)
 - [`skills/papers/SKILL.md`](skills/papers/SKILL.md) - paper reference library: every cited source downloads into `references/papers/` as a verified PDF plus a structured digest (overview, main findings, key takeaways, tags) whose `**Source**` is a resolvable online link, never a local path - a citation without both artifacts is a defect
 - [copier-data-science](https://github.com/stellarshenson/copier-data-science) - project scaffolding template used by `/datascience:new-project` and `/datascience:fix-project`

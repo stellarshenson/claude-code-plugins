@@ -1,14 +1,16 @@
 # journal
 
-Append-only project journal with continuous numbering, archiving, and entry format enforcement. Auto-triggers after completing substantive work to maintain a consistent, machine-readable audit trail in `.claude/JOURNAL.md`.
+Append-only project journal with continuous numbering, archiving, and entry format enforcement. Auto-triggers on finished work the user wants on record, to maintain a consistent, machine-readable audit trail in `.claude/JOURNAL.md`.
 
 Unlike ad-hoc changelog updates, this plugin enforces a single entry shape, guarantees new entries land at the end of the file, preserves continuous numbering across archive boundaries, and verifies each write by reading the last lines back.
 
 ## Installation
 
+Run in a terminal, then restart Claude Code or run `/reload-plugins`:
+
 ```bash
-/plugin marketplace add https://github.com/stellarshenson/claude-code-plugins.git
-/plugin install journal@stellarshenson-marketplace
+claude plugin marketplace add https://github.com/stellarshenson/claude-code-plugins.git
+claude plugin install journal@stellarshenson-marketplace
 ```
 
 The `journal-tools` CLI ships as part of the shared Python package:
@@ -36,11 +38,11 @@ All five commands auto-run `journal-tools check` after writing and refuse to pro
 
 | Skill | Triggers when |
 |-------|--------------|
-| `journal` | Auto-triggered on any of the phrases above or after finishing substantive work - enforces append-only entries, format, numbering, and post-write CLI validation |
+| `journal` | Auto-triggered on questions about the journal - what gets logged, entry length, the `[Short]` and `[Extended]` markers, entry numbers, a `journal-tools` error; the phrases above go to the same-named skills of the commands - carries the append-only rule, the entry format, the numbering and the post-write CLI validation |
 
 ## CLI tools
 
-Deterministic validation, archiving, sorting, layout, and word-count repair - the four pure-string subcommands run with no generative AI in the loop; `standardize` orchestrates a focused `claude -p` subprocess per offender for the edit step itself.
+Deterministic validation, archiving, sorting, layout, and word-count repair - the four pure-string subcommands run with no generative AI in the loop; `standardize` runs a focused `claude -p` subprocess per offender for the edit step itself.
 
 ```bash
 # Validate format, numbering, and word counts
@@ -92,5 +94,5 @@ Three detail tiers (Short, Standard, Extended) cover the span from typo fix to m
 
 ## Documentation
 
-- `skills/journal/SKILL.md` - full entry spec, verification, append-only enforcement, archive flow
+- `skills/journal/SKILL.md` - full entry spec, verification, append-only enforcement
 - `skills/journal/references/examples.md` - worked examples for each detail tier

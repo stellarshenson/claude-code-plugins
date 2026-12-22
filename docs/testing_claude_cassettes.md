@@ -1,6 +1,6 @@
 # Testing code that spawns `claude -p`
 
-CI cannot run the `claude` binary. Tests that exercise subprocess spawn paths (the standardize ACP loop, the autobuild gatekeeper/readback gates, the devils-advocate standalone scorer, the toolchain-gate comprehension pair) need to replay real recorded responses instead of either hand-crafted synthetic strings or live binary calls. This doc captures how that layer is built, when to re-record, and where to read the contracts.
+CI cannot run the `claude` binary. Tests that exercise subprocess spawn paths (the standardize ACP loop, the devils-advocate standalone scorer, the toolchain-gate comprehension pair) need to replay real recorded responses instead of either hand-crafted synthetic strings or live binary calls. This doc captures how that layer is built, when to re-record, and where to read the contracts.
 
 ## The cassette layer in three pieces
 
@@ -16,7 +16,7 @@ Synthetic mocks (the `monkeypatch.setattr(module.subprocess, "run", lambda args,
 
 Cassettes are correct for **realism** tests — verifying that the parser actually handles real claude output. Format drift in the binary (stderr leaks, JSON envelope changes, model-swap retry text, the literal "API Error: ... violate our Usage Policy" string the soft-landing code grep-matches on) would silently break a synthetic-mock test because the mock is hand-crafted. A cassette would expose the drift the first time it lands.
 
-The current realism tests are in `tests/test_claude_cassette_realism.py`. They render the same prompts the production code would render (via `render_standardize_prompt`, hand-crafted PASS/FAIL question, etc.), install the cassette layer, and assert on the parsed output.
+The current realism tests are in `tests/test_claude_cassette_realism.py`. They render the same prompts the production code would render (via `render_standardize_prompt`), install the cassette layer, and assert on the parsed output.
 
 ## Re-recording
 
@@ -38,7 +38,7 @@ Adding a new scenario:
 
 The standardize prompts trigger the default-model usage-policy refusal (`"violate our Usage Policy"`) on benign technical content — this is exactly the soft-landing case the slash command + CLI handle in production. For RECORDING, pass `model="sonnet"` to `spawn()` (the alias; `claude-sonnet-4-20250514` was retired on 2026-06-15) so the cassette captures a parseable response. The retry logic itself is tested via synthetic mocks in `test_journal_tools.py::TestSpawnSubprocessSoftLanding`, which mocks the refusal text directly without needing a recorded refusal cassette.
 
-The orchestrator's `_claude_evaluate` PASS/FAIL prompts do not hit the refusal — record those with default model.
+The toolchain-gate prompts do not hit the refusal - record those with the default model.
 
 ## Why cassettes are content-addressed
 

@@ -1,5 +1,23 @@
 # research brief
 
+## Research during a review
+
+Opt-in, budgeted, cached. Scope is best practices, paradigms and patterns, nothing else. A reviewer asks in a finding's `research` field (a `research:` line in a prose report), the adjudicator approves or not, and every return carries `research.queue` and `research.suggestions`.
+
+1. **Cache first** - for each queued question, over the lens's shipped file and the project cache; an entry that answers it means no research:
+
+   ```bash
+   review-tools research search "<question>" <base directory of this skill>/references/<lens>/research.md .claude/review-research/<lens>/research.md
+   ```
+
+2. **A miss with no permission yet** → ask the user once: No (default) / 1 / 3 / 5 research units per adversary. No → `args.research = {allowed: false}`, never ask again this review. A number → `{allowed: true, budget: N, used: {}}`
+3. **Research each miss** by the steps below while `used[lens] < budget` (one unit = one question to completion, as many passes as it needs), append it to the project cache, count it in `used`; misses past the budget join the suggestions
+4. **Suggestions** - the skill never asks for more budget: put each suggestion to the user with No as the default; yes researches that one question into the cache, budget unchanged
+
+Research runs between or after invocations, never inside one; pass `args.research` on every re-invocation.
+
+## The research file
+
 Produces research file = best practices, paradigms, patterns the adversary reviews against. Nothing else: no product fact, API doc, bug lookup. Reader = frontier reviewer model, which already knows most of it: the file points, it does not teach. Not prose. Not for humans. Token budget first.
 
 In: ADVERSARY. TOPICS = persona axes needing a sourced rule (author time) or adjudicator-approved questions (review time). OUT = plugin baseline `references/<adversary>/research.md` (author time) or project cache `.claude/review-research/<adversary>/research.md` (review time, append). NOTES = belief log: `tmp/research/<adversary>/beliefs.md` at author time (not shipped); `/tmp/review-research/<adversary>-beliefs.md` at review time, never inside the reviewed project.

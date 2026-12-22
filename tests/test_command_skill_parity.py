@@ -22,14 +22,24 @@ from pathlib import Path
 import re
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_ROOT = ROOT / "plugins"
 
 COMMANDS = sorted(PLUGIN_ROOT.glob("*/commands/*.md"))
+SKILLS = sorted(PLUGIN_ROOT.glob("*/skills/*/SKILL.md"))
+SKILL_IDS = [f"{p.parents[2].name}:{p.parent.name}" for p in SKILLS]
+
 
 def _ids(paths: list[Path]) -> list[str]:
     return [f"{p.parents[1].name}:{p.stem}" for p in paths]
+
+
+def _description(path: Path) -> str:
+    front = re.match(r"^---\n(.*?)\n---\n", path.read_text(encoding="utf-8"), re.S)
+    assert front, f"{path.relative_to(ROOT)} has no frontmatter"
+    return yaml.safe_load(front.group(1))["description"]
 
 
 def _body(text: str) -> str:
@@ -104,3 +114,47 @@ def test_no_frontmatter_description_carries_angle_brackets() -> None:
             if line.startswith("description:") and ("<" in line or ">" in line):
                 offenders.append(str(path.relative_to(ROOT)))
     assert not offenders, f"angle brackets in a description: {offenders}"
+
+
+@pytest.mark.parametrize("skill", SKILLS, ids=SKILL_IDS)
+def test_skill_description_says_only_when_to_use_it(skill: Path) -> None:
+    """An agent that reads a summary of the procedure in the description follows
+    the summary and never opens the skill."""
+    text = _description(skill)
+    assert text.startswith("Use when"), f"{skill.relative_to(ROOT)}: {text[:60]!r}"
+    assert len(text) <= 500, f"{skill.relative_to(ROOT)}: {len(text)} characters, 500 allowed"
+
+
+@pytest.mark.parametrize("command", COMMANDS, ids=_ids(COMMANDS))
+def test_command_carries_the_description_of_its_skill(command: Path) -> None:
+    """The skill listing shows the command's description under the shared name."""
+    skill = command.parents[1] / "skills" / command.stem / "SKILL.md"
+    if not skill.is_file():
+        pytest.skip("covered by test_command_has_a_same_named_skill")
+    assert _description(command) == _description(skill)
+
+
+@pytest.mark.parametrize("skill", SKILLS, ids=SKILL_IDS)
+def test_references_named_in_a_skill_exist(skill: Path) -> None:
+    """A path without a folder in front belongs to this skill or to a sibling
+    skill that the same line names."""
+    skills = skill.parents[1]
+    for line in skill.read_text(encoding="utf-8").splitlines():
+        for owner, name in re.findall(r"(?<![\w-])(?:([\w-]+)/)?references/([\w-]+\.md)", line):
+            named = [d for d in skills.iterdir() if d.name in line]
+            homes = [skills / owner] if owner else [skill.parent, *named]
+            assert any((home / "references" / name).is_file() for home in homes), (
+                f"{skill.relative_to(ROOT)} names references/{name}, which does not exist"
+            )
+
+
+def test_no_file_names_a_skill_merged_into_improve_artefact() -> None:
+    old = re.compile(r"devils-advocate:(?:run|setup|evaluate|iterate|improve)(?![\w-])")
+    files = [p for p in PLUGIN_ROOT.rglob("*") if p.is_file()] + [ROOT / "README.md"]
+    hits = [
+        f"{path.relative_to(ROOT)}:{number}"
+        for path in files
+        for number, line in enumerate(path.read_bytes().decode(errors="replace").splitlines(), 1)
+        if old.search(line)
+    ]
+    assert not hits, f"name of a skill that improve-artefact replaced: {hits}"

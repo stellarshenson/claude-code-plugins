@@ -1,6 +1,6 @@
 ---
 name: papers
-description: Paper reference workflow - download every cited paper, article, report or book and write a structured digest (overview, main findings, key takeaways, tags) carrying a resolvable online provenance link into the project's references/papers/ library. The digest is named for the source kind - paper digest, book digest, article digest, course digest or presentation digest - never paper digest for a book or an article. Use whenever a source is cited in a design / experiment / hypothesis / research document, recommended by a research agent, or handed over by the user - even without the word "paper". Triggers - "paper", "digest", "arxiv", "cite this paper", "reference this paper", "summarize this article", "digest this book", any citation added to project docs.
+description: Use when a published source on the subject of the project - a paper, arXiv link, DOI, article, blog or vendor post, report, book, course or slide deck, also only its title or author - is wanted in the project's paper library under references/papers/, when a project document cites a source that has no local copy, or when a digest there is broken, mislabelled or cites a local file as its source.
 allowed-tools: Read, Write, Edit, Glob, Grep, WebFetch, Bash
 ---
 
@@ -21,7 +21,7 @@ Every source cited in a project document (design docs, experiment registrations,
 | course, lecture notes, syllabus | `[course]` | `[course digest]` |
 | slide deck | `[presentation]` | `[presentation digest]` |
 
-Never write a `[paper digest]` for a book or an article: the prefix is how a reader tells from the filename what the digest covers. Classify before naming - a work with an ISBN, publisher imprint or book length is a book; prose published on a site under a byline is an article; an abstract with numbered sections is a paper.
+Classify before naming - a work with an ISBN, publisher imprint or book length is a book; prose published on a site under a byline is an article; an abstract with numbered sections is a paper.
 
 `<short name>` is a compact human-readable title (not the arXiv id), identical between the two files - e.g. `[book] the rust programming language, 2019.pdf` and `[book digest] the rust programming language.md`.
 
@@ -31,7 +31,7 @@ A digest already written under the wrong prefix is renamed to match its source; 
 
 The digest's `**Source**` section carries the online provenance link: the actual downloadable or access URL for the original. Never a local filename, never a path.
 
-- A digest outlives its PDF - it is read, quoted, and grounded against on other machines, in other repos, after the local file has moved or gone. A local path resolves for exactly one reader; a URL resolves for every reader
+- A digest outlives its PDF: a local path resolves for exactly one reader, a URL resolves for every reader
 - Durability order: DOI URL (`https://doi.org/<doi>`) > arXiv abs page > publisher OA / PMC / OpenReview / ACL Anthology landing page > direct PDF URL. Prefer the landing page over a CDN link that rots
 - Verify the URL resolves before writing it - a fabricated or dead DOI is worse than no link
 - Paywalled - link the DOI anyway and add one line: `- Access: paywalled; digest written from abstract and published summaries`
@@ -46,26 +46,13 @@ The digest's `**Source**` section carries the online provenance link: the actual
 
 ## Digest prompt - the authoring contract
 
-Apply this verbatim to produce the body of every `[<type> digest] <short name>.md`. It governs papers, articles, reports, and books alike. Plain markdown with ASCII bullets, so the digest survives being quoted, diffed, and grounded against by tooling that does not render tables or Unicode decoration.
+Apply this verbatim to produce the body of every `[<type> digest] <short name>.md`. It governs papers, articles, reports, and books alike. Before you write the first digest of a session, read `examples/digest-automem.md`, a whole digest at target quality.
+
+**Form** - the file holds three kinds of line and no other: bold titles, the overview paragraph, and bullets that open with an ASCII hyphen and end without a full stop, also when the bullet is a whole sentence. A table, a numbered list or a divider of the source becomes bullets, so the digest survives being quoted, diffed, and grounded against by tooling that does not render tables or Unicode decoration (Unicode bullets, em dashes, icons, emojis). Around 500-900 words across all sections; extend it if the source warrants more detail. The tone is factual, professional, technically precise, and free of hype or FOMO.
+
+**Structure** - these titles in this order and no other title, all of them REQUIRED except Relevance. The first bullet under a title below is a filled-in one in the required form; the others say what the section holds.
 
 ---
-
-You are preparing a professional research digest for a technical team.
-
-Read the attached paper, article, report, or book carefully and produce a concise but informative summary.
-
-Formatting rules:
-- Use standard ASCII hyphens "-" for every bullet point
-- Do not use numbered lists
-- Do not use Unicode bullets, em dashes, icons, emojis, tables, dividers, or decorative formatting
-- Do not place full stops at the end of bullet points
-- Keep the title and section headers in bold Markdown
-- Use 1-3 tags at the end, each beginning with #
-- Keep the total length around 500-900 words across all sections, but extend it if the source warrants more detail
-- Keep the tone factual, professional, technically precise, and free of hype or FOMO
-- Do not include a separate "Direct assessment" section
-
-Required structure:
 
 **[Full title of source] ([year])**
 
@@ -76,6 +63,7 @@ Overview paragraph of no more than 200 words explaining:
 - why the result matters
 
 **Key mechanism**
+- `- The task model stays frozen while the memory specialist trains, so memory behavior improves without catastrophic forgetting on the task policy`
 - Provide 3-6 bullets on how it actually works: the algorithm, the loop structure, the training
   signal, or the mathematical object
 - Enough detail to sketch a reimplementation, not a restatement of the abstract
@@ -83,6 +71,7 @@ Overview paragraph of no more than 200 words explaining:
 - For a non-technical source, use the causal mechanism the work argues for and how it was measured
 
 **Main findings**
+- `- Scaffold optimization alone roughly doubles or triples success: Crafter 25.0 to 47.3%, MiniHack 7.5 to 27.5%, NetHack 0.42 to 1.57%`
 - Provide 5-10 substantive findings
 - Include concrete numbers, benchmarks, model names, datasets, costs, latency, token counts, accuracy, confidence intervals, or effect sizes when available
 - Explain important mechanisms, not only headline results
@@ -92,6 +81,7 @@ Overview paragraph of no more than 200 words explaining:
 - Use nested hyphen points only when necessary for numerical breakdowns
 
 **Key takeaways**
+- `- Budget scaffold optimization before parameter scaling - on these benchmarks a 32B model plus memory optimization outperformed a 72B model without it, which is the cheaper axis`
 - Provide 5-10 actionable conclusions for an engineering or data science team
 - Translate the findings into architecture, experimentation, deployment, governance, evaluation, security, or cost implications
 - State what the team should consider adopting, testing, measuring, avoiding, or validating
@@ -100,6 +90,7 @@ Overview paragraph of no more than 200 words explaining:
 - Avoid repeating the Main findings verbatim
 
 **Relevance**
+- `- Benchmarks are synthetic game environments, so the multiples do not transfer to our document workflows without our own measurement`
 - Provide 1-3 bullets on honest relevance to THIS project, or omit the section entirely when the
   source was not read against a specific project
 - Negative verdicts are the point - "scale-inappropriate for our graph", "baseline too weak to
@@ -107,18 +98,18 @@ Overview paragraph of no more than 200 words explaining:
 - Name the project artifact the source bears on (design doc, experiment, hypothesis) where one exists
 
 **Tags**
-- #tag
-- #tag
-- #tag
+- `- #LLMAgents`
+- 1-3 tags, one per bullet
 
 **Source**
+- `- https://arxiv.org/abs/<id>`
 - The online provenance link, per the provenance rule above
 
+---
+
 Analysis requirements:
-- Base the summary strictly on the supplied source
+- Base the summary strictly on the supplied source; do not infer unsupported facts and do not exaggerate conclusions
 - Read tables, charts, diagrams, appendices, and footnotes where relevant
-- Do not infer unsupported facts
-- Do not exaggerate conclusions
 - If the source is promotional, vendor-authored, a preprint, or not peer-reviewed, state this briefly and explain how it affects confidence
 - If results are based on a small sample, observational data, modeled estimates, synthetic tasks, or a narrow domain, state that clearly
 - When the work compares methods, identify whether the baseline is strong, weak, naive, or incomplete
@@ -127,13 +118,10 @@ Analysis requirements:
 - Preserve technical terminology where useful, but explain uncommon concepts briefly
 - Avoid marketing phrases such as "game-changing", "revolutionary", "must-read", or "paradigm shift" unless directly quoting and critically qualifying the source
 
----
-
-Calibration reference at target quality - `examples/digest-automem.md`.
-
 ## Batch workflow (research rounds)
 When a round cites several sources (e.g. a hypothesis slate grounded in a literature sweep):
 1. Collect all (title, year, provenance URL, PDF URL, digest content) tuples - from research agents or your own reading
 2. Download all PDFs in one pass, verify each is a real PDF
 3. Write all digests in one pass using the prompt above
 4. Only then finalize the citing document - the citation and the library land together
+<!-- improved 2026-12-21 | body 1357→1401w / 134→121L | quality 24/25 assertions, 1 blinded grader (n=5/cell, uncalibrated) | trigger 5/8 held-out | on haiku | via improve-skill -->

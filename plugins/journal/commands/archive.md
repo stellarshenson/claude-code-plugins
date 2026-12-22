@@ -1,5 +1,5 @@
 ---
-description: Archive older journal entries via `journal-tools archive`. Keeps last 20 in main, appends rest to JOURNAL_ARCHIVE.md. Triggers - "archive journal", "prune journal", "compact journal".
+description: Use when the user wants to file away, move or split off older entries of a project journal (.claude/JOURNAL.md or .agents/JOURNAL.md) into an archive or history file of any name while the newest entries stay - those of one year or period, all but a given count, or because the journal is slow to read or has grown again - or says "archive journal", "prune journal", "compact journal", "shorten the journal". When a single entry is too long use journal:article.
 allowed-tools: [Read, Write, Edit, Bash, Glob, Skill]
 argument-hint: "(optional) --keep-last N, --threshold N"
 ---

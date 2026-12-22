@@ -1,25 +1,25 @@
 ---
 name: notebook
-description: Create a new Jupyter notebook with proper structure, styling, and progress bars
+description: Use when the deliverable is a Jupyter notebook (.ipynb or Jupytext .py) that does not exist yet and has to be written, started or put together - an exploratory data analysis to share, a notebook that loads data and plots it, the next numbered notebook in a series, a baseline or calibration analysis, a notebook that trains, fine-tunes or compares models. Not for an existing notebook (datascience:fix-notebook, datascience:review), one cell or notebook rules (datascience:notebook-standards).
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep, AskUserQuestion, Skill, TaskCreate, TaskUpdate]
 ---
 
 # Create New Notebook
 
-Scaffold a properly structured notebook. Uses skills for standards - do NOT duplicate their rules here.
+Scaffold a properly structured notebook.
 
 ## Skills to apply
 
-- **`datascience:notebook-standards`** - section order, GPU selection, imports, config cell; its `references/rich-output.md` (colour palette, print patterns) and `references/equations.md` (unicode inline + display math)
-- **`datascience:progressbars`** - progress bar style and patterns (if long-running ops)
+Read these skills before generating the notebook. They are the source of truth for structure, colors, and patterns - this file does not repeat their rules.
 
-Read these skills before generating the notebook. They are the source of truth for structure, colors, and patterns.
+- **REQUIRED SUB-SKILL: `datascience:notebook-standards`** - section order, GPU selection, imports, config cell, figures, the Post-write checklist; its `references/rich-output.md` (colour palette, print patterns) and `references/equations.md` (unicode inline + display math)
+- **REQUIRED SUB-SKILL: `datascience:progressbars`** - progress bar style and patterns (if long-running ops)
 
 ## Steps
 
 1. ASK the user:
    - **Purpose** (what the notebook does - used for header narrative)
-   - **Author initials** (default: kj)
+   - **Author initials** (default: the rule under Notebook Naming in `datascience:datascience`, REQUIRED BACKGROUND)
    - **GPU needed?** (yes/no) - if yes, **GPU selection**: pin a specific GPU by UUID (default, reproducible) or auto-pick the freest GPU at runtime? See `notebook-standards/references/gpu-setup.md`
    - **Libraries needed** (torch, polars, sklearn, transformers, etc.)
    - **Long-running operations?** (yes/no - if yes, ask classic tqdm or modern rich per `progressbars` skill)
@@ -30,20 +30,11 @@ Read these skills before generating the notebook. They are the source of truth f
 
 4. Create `<NN>-<initials>-<description>.ipynb` (default) or `.py` if user prefers.
 
-5. **Header**: brief narrative paragraph (purpose, method, rationale - 2-4 sentences of flowing prose, not bullets). Approach section with numbered phases explaining "what AND why". Output section listing specific artifacts.
+5. **Header**: purpose, method, rationale in flowing prose, not bullets. Approach section with numbered phases explaining "what AND why". Outputs section listing specific artifacts.
 
-6. **Structure**: follow `notebook-standards` skill exactly - GPU first, imports grouped with autoreload, reproducibility seeds, config cell with sectioned Rich render. **Section overview MANDATORY** - every `## Section Name` header gets a 1-2 sentence overview (or 3-5 bullets when listy) directly below, BEFORE the first code cell.
+6. **Cells**: follow `notebook-standards` exactly - its section order, an overview under every `## Section Name` header, the config cell with its Rich render (Device sub-section when a GPU is used), equations, colours, inline figures with no file export. Long-running ops follow `progressbars` for the chosen style.
 
-7. **Configuration cell**: hyperparameters with inline comments + sectioned Rich render at the END of the same cell. When GPU is enabled, the render MUST include `[bold]Device[/bold]` sub-section showing `torch.cuda.get_device_name(0)` so the resolved GPU is visible in the output. See `notebook-standards/SKILL.md` Configuration template + `notebook-standards/references/gpu-setup.md` section 5.
+7. **Verify**: fill in the Post-write checklist from `notebook-standards/SKILL.md` and fix every unticked box before reporting. A box ticked without the notebook actually satisfying it is worse than an honest fail.
 
-8. **Equations and math in markdown**: follow `notebook-standards` `references/equations.md` - write math liberally, unicode glyphs inline (`τ(i) = Σⱼ Tᵢⱼ·posⱼ / Σⱼ Tᵢⱼ`), every full/display equation as a standalone `$$...$$` block on its own line (rasterised to images later). Escape stray dollar amounts as `\$`.
-
-9. **Styling**: follow `notebook-standards` `references/rich-output.md` for all `rprint()` calls - semantic colors per the palette.
-
-10. **Progress bars**: if long-running ops, follow `progressbars` skill for the chosen style. Setup text in separate cell.
-
-11. **Verify**: fill in the Post-write checklist from `notebook-standards/SKILL.md` and fix every unticked box before reporting. A box ticked without the notebook actually satisfying it is worse than an honest fail.
-
-12. Report: filename created, pyproject.toml changes, the filled-in checklist, next steps.
-
-**Figures**: plots render inline (`plt.show()`) - do NOT add `plt.savefig` / file export unless the user explicitly asks to export. The notebook is the artefact. See `notebook-standards/SKILL.md` "Figures (inline by default)".
+8. Report: filename created, pyproject.toml changes, the filled-in checklist, next steps.
+<!-- improved 2026-12-20 | body 466→317w / 44→34L | quality 60/60 assertions, 1 blinded grader (n=10/cell, uncalibrated) | trigger 5/8 held-out | on haiku | via improve-skill -->

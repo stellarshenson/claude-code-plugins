@@ -1,5 +1,5 @@
 ---
-description: Hostile independent review of the acceptance-criteria or defects document - spawns the devils-advocate adversary the discipline calls for (analyst on criteria, qa-engineer on defects); find, fix through pm-tools, re-confirm clean
+description: "Use when the project's acceptance-criteria or defects document, acc-crit*.md or defects*.md, is to be judged critically as a whole, before anybody opens it: a second opinion, a sceptic or an outside reader, doubt that items are testable, reproducible, rated right, complete or free of contradictions, or a look before a release. For counts, status or a format check use report; to review code, a plan or any other document use devils-advocate:adversarial-review"
 allowed-tools: [Read, Write, Bash, Agent, TaskCreate, TaskUpdate, Skill]
 argument-hint: "what to review, e.g. 'the acc-crit doc before the sprint starts' or 'the defects list - is anything untestable or mis-triaged'"
 ---

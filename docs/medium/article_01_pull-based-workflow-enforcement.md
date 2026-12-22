@@ -113,7 +113,7 @@ The execution model is inspired by Andrej Karpathy's [autoresearch](https://x.co
 This is what makes run-until-complete possible. With `--iterations 0`, the orchestrator runs indefinitely until the benchmark score reaches zero or plateaus for 2 consecutive iterations. The benchmark informs each iteration's planning - the forensicist agent reads prior scores and feeds insights into the next cycle's research phase.
 
 ```bash
-pip install stellars-claude-code-plugins
+pip install stellars-claude-code-plugins==1.8.34
 
 orchestrate new --type full \
   --objective "Implement the program defined in PROGRAM.md (read PROGRAM.md)" \
@@ -201,7 +201,7 @@ The comprehension gate is lenient and rarely fails. Multi-agent panels add real 
 
 ## The pattern is the point
 
-Pull-based enforcement works for any domain where autonomous AI agents need structure. The three principles - FSM-enforced control, process-isolated verification, accumulated knowledge - are independent of tooling. Install with `pip install stellars-claude-code-plugins` and edit the YAML to orchestrate any workflow. But the method matters more than the tool. If your agents cut corners, the fix isn't better prompts. It's external enforcement.
+Pull-based enforcement works for any domain where autonomous AI agents need structure. The three principles - FSM-enforced control, process-isolated verification, accumulated knowledge - are independent of tooling. Install with `pip install stellars-claude-code-plugins==1.8.34` and edit the YAML to orchestrate any workflow. But the method matters more than the tool. If your agents cut corners, the fix isn't better prompts. It's external enforcement.
 
 ---
 

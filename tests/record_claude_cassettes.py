@@ -50,7 +50,6 @@ sys.path.insert(0, str(REPO / "tests"))
 from _cassette_prompts import (  # noqa: E402
     build_gate_matched_prompt,
     build_gate_stale_prompt,
-    build_pass_evaluation_prompt,
     build_standardize_padded_prompt,
     build_standardize_rationale_rich_prompt,
 )
@@ -65,8 +64,8 @@ def hash_prompt(prompt: str) -> str:
 
 
 def spawn(prompt: str, model: str | None = None, timeout: int = 180) -> dict:
-    """Spawn `claude -p` with the standardize/orchestrator-style flags and
-    capture the response. Returns the cassette payload as a dict.
+    """Spawn `claude -p` with the standardize flags and capture the response.
+    Returns the cassette payload as a dict.
     """
     env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
     args = [
@@ -133,12 +132,6 @@ def record_standardize_padded() -> None:
     save_cassette(spawn(prompt, model="sonnet"), "padded")
 
 
-def record_orchestrator_pass_evaluation() -> None:
-    """Minimal PASS/FAIL evaluation prompt as used by `_claude_evaluate`."""
-    prompt = build_pass_evaluation_prompt()
-    save_cassette(spawn(prompt), "pass-eval")
-
-
 def record_gate_stale() -> None:
     """Toolchain gate reported a library/plugin mismatch.
 
@@ -160,7 +153,6 @@ def main() -> int:
     print(f"Cassette dir: {CASSETTE_DIR}")
     record_standardize_rationale_rich()
     record_standardize_padded()
-    record_orchestrator_pass_evaluation()
     record_gate_stale()
     record_gate_matched()
     print(f"done. cassettes in {CASSETTE_DIR.relative_to(REPO)}")

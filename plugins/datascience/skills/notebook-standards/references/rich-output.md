@@ -1,6 +1,6 @@
 # Rich Output - Semantic Colour Palette
 
-Resource for the `notebook-standards` skill. Semantic colour assignments for the `rich` library - colour by role, not by taste. Used in notebook Configuration renders, status output, and any `rprint()` styling; the `/datascience:apply-style` and `/datascience:fix-notebook` commands defer here for colours.
+Resource for the `notebook-standards` skill. Semantic colour assignments for the `rich` library - colour by role, not by taste. Used in status output and any `rprint()` styling; the Configuration render has its own colour grammar in `../examples/config-cell.md`; the `/datascience:apply-style` and `/datascience:fix-notebook` commands defer here for colours.
 
 ## Text Colors
 
@@ -43,10 +43,10 @@ Resource for the `notebook-standards` skill. Semantic colour assignments for the
 
 ## Colour selection
 
-Choosing the colour, once the palette above has named the options. The SKILL.md Colours section carries the four rules governing whether a colour appears and stays consistent; these three govern which colormap family fits the data and whether the result stays readable for every reader and every theme. All seven have equal force - none of these is optional detail.
+Choosing the colour, once the palette above has named the options. The SKILL.md Colours section carries the rules governing whether a colour appears and stays consistent; these three govern which colormap family fits the data and whether the result stays readable for every reader and every theme. None of these is optional detail.
 
 - **Colormap by data kind** - sequential (`viridis`) for magnitudes, diverging (`coolwarm`) for data centred on a midpoint, qualitative (`tab10`) for UNORDERED categories. An ordered discrete variable (batch size, epoch, quantile bin) is a magnitude, not a category - sample a sequential map at N points so the ramp tracks the order; a qualitative palette throws the ordering away. The wrong family misreads the data
-- **Never colour alone** - pair it with a label, marker or pattern so the figure survives greyscale print and colourblind readers
+- **Never colour alone** - each series gets its own marker, pattern or label at the line beside its colour, so the figure survives greyscale print and colourblind readers
 - **Legible on both themes** - notebooks get read in light AND dark JupyterLab; avoid pale-on-white and near-black-on-dark. Rich standard colour names (not hex) keep terminal output readable across themes
 
 ## Rules

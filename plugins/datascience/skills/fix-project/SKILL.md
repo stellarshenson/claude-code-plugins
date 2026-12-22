@@ -1,6 +1,6 @@
 ---
 name: fix-project
-description: Port an existing project to copier-data-science standards or update an existing copier project
+description: Use when an existing data science or ML repo has to be reorganised, migrated or ported to the standard layout of the copier-data-science template, or a newer template release has to come into it - an inherited, hand-made or legacy repo, notebooks and data files mixed together, no Makefile, data/ or src/, a .copier-answers.yml, a copier update. For a project that does not exist yet use datascience:new-project.
 allowed-tools: [Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion]
 ---
 
@@ -25,49 +25,13 @@ If `.copier-answers.yml` exists:
 copier update --trust
 ```
 
-This pulls the latest template changes while preserving user modifications. Review the diff and resolve any conflicts.
+This pulls the latest template changes while preserving user modifications. Review the diff and resolve any conflicts. `--trust` is needed for `copier copy` too: the template runs a task, and copier refuses it without the flag.
 
 If `copier` is not installed: `pip install copier` or `uv tool install copier`.
 
 ## Mode B: Port legacy project to copier
 
-If no `.copier-answers.yml`:
-
-1. **Audit current structure**:
-   - List all directories and their contents
-   - Identify: data directories, notebooks, source modules, model artifacts, configs
-   - Map existing structure to copier-data-science conventions
-
-2. **ASK user**:
-   - Project name (for copier)
-   - Author name and email
-   - What to preserve vs what to reorganize
-   - Any directories that should NOT be moved
-
-3. **Create copier scaffold alongside**:
-   ```bash
-   copier copy https://github.com/stellarshenson/copier-data-science .copier-temp
-   ```
-
-4. **Port existing files**:
-   - Move `*.py` notebooks to `notebooks/` (if not already there)
-   - Move data files to `data/{raw,processed,interim}/` based on content
-   - Move model artifacts to `models/`
-   - Move source modules to `src/<project_name>/`
-   - Merge Makefiles (keep existing targets, add missing copier targets)
-   - Merge `.gitignore` (union of both)
-   - Merge `pyproject.toml` / `setup.py` (keep deps, adopt structure)
-
-5. **Install copier answers**:
-   - Move `.copier-answers.yml` from temp scaffold to project root
-   - Remove temp scaffold
-   - Now `copier update` works for future template updates
-
-6. **Verify**:
-   - `make install` or equivalent works
-   - `make test` passes (if tests exist)
-   - All notebooks still run
-   - git status shows the reorganization
+No `.copier-answers.yml` and the user wants the full port: before you plan the first move, read `references/port-legacy.md` - the copier command with its answer names, the moves, the copy of the scaffold's own files, the merges.
 
 ## Mode C: Fix specific structure issues
 
@@ -88,8 +52,9 @@ If user doesn't want a full port, fix individual issues:
 
 ## Rules
 
-- Restructure aggressively - move files, merge configs, create directories
 - Use `git mv` to preserve history where possible
 - User confirms each significant change through normal tool approval flow
-- If project has CI/CD, warn and fix paths after restructuring
+- If project has CI/CD, warn and fix paths after restructuring: every step that ran before still runs, with its new path
+- If `git ls-files` lists data or model files, they stay tracked after the move, also when `.gitignore` names their directory; a CI step or a colleague may need them. Ask before you untrack one
 - Archive replaced config files to `@archive/` (old Makefile, old setup.py)
+<!-- improved 2026-12-21 | body 528→436w / 90→54L | quality 20/20 assertions, 1 blinded grader (n=5/cell, uncalibrated) | trigger 7/8 held-out | on haiku | via improve-skill -->

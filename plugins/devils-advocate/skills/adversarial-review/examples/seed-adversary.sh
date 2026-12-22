@@ -7,7 +7,7 @@
 # Strip the adversary's YAML frontmatter; paste the body in place of the mode
 # prompt's generic "You are a hostile senior reviewer" role line.
 
-ADV=~/.claude/skills/adversarial-review/adversaries/architect.md
+ADV="<base directory of this skill>/adversaries/architect.md"
 body() { awk 'c>=2; /^---$/{c++}' "$1"; }   # everything below the frontmatter
 
 # --- Mode 2 (tools ON, whole-repo) ---------------------------------------

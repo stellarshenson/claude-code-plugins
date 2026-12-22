@@ -1,12 +1,12 @@
 ---
 name: update-prompt
-description: Update a prompt, system instruction, or agent definition by applying a research-backed prompt engineering technique
+description: Use when an existing prompt, system instruction or agent definition has to be improved - improve this prompt, it is sloppy, it misses half of the problems, it ignores the instructions, make it reason step by step before it answers. To write a new prompt, or to find out which technique fits a symptom, use datascience:prompt-engineering.
 allowed-tools: [Read, Write, Edit, Glob, Grep, Skill, AskUserQuestion]
 ---
 
 # Update Prompt
 
-Take an existing prompt (or task description) and update it by applying a research-backed prompt engineering technique.
+**REQUIRED SUB-SKILL:** `datascience:prompt-engineering` - its table holds the seven techniques, the symptom each one is for, what the finished prompt must hold and the reference with the template. Read it before step 1.
 
 ## Step 1: ASK the user
 
@@ -14,27 +14,23 @@ Present the available techniques:
 
 "Which prompt engineering technique should I apply?
 
-1. **Psychological Prompting** - stakes + persona + challenge + self-check (best for complex tasks needing maximum effort)
-2. **Chain of Thought** - step-by-step reasoning (best for math, logic, debugging)
-3. **Chain of Draft** - minimal per-step drafts, 7.6% of the token cost (best for token-limited reasoning)
-4. **Tree of Thought** - explore 2-3 approaches, evaluate, select (best for design decisions)
-5. **Few-Shot** - provide examples of desired output (best for structured format)
-6. **Self-Refine** - generate -> critique -> improve loop (best for iterative quality)
-7. **Rephrase and Respond** - restate problem before solving (best for ambiguous requirements)
-8. **Stack multiple** - combine techniques for maximum effect
+1. **<technique>** - <what it does> (best for <symptom or situation>)
+2. ... one line for each of the seven techniques of that table
+8. **Stack multiple** - combine techniques
 
 Which technique(s)? (number or name, can pick multiple)"
 
 ## Step 2: Read the reference
 
-Read the relevant reference document(s) from `references/` in the prompt-engineering skill directory.
+Read the reference document of every chosen technique.
 
 ## Step 3: Apply
 
 Take the user's prompt/task and restructure it using the selected technique's template. Show the before and after.
 
-If stacking: apply techniques in order (persona first, then methodology, then self-check last).
+If stacking: apply techniques in the order that the sub-skill gives.
 
 ## Step 4: Iterate
 
 Ask: "Does this capture your intent? Adjust anything?"
+<!-- improved 2026-12-20 | body 217→149w / 35→30L | quality 15/15 assertions, 1 blinded grader (n=5/cell, uncalibrated) | trigger 4/8 held-out | on haiku | via improve-skill -->

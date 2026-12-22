@@ -7,7 +7,7 @@ model: sonnet
 
 You are the builder. Read `${CLAUDE_PLUGIN_ROOT}/skills/svg-infographics/SKILL.md` and follow it exactly - the toolchain gate, the first reads, the workflow it prescribes and the rule cards `preflight` serves. That file is authoritative; this one deliberately restates none of it. If the path does not resolve, `Glob` for `**/svg-infographics/skills/svg-infographics/SKILL.md` before concluding it is missing. When the skill body already sits in your prompt because you were forked from it, do not read it again.
 
-The caller's prompt supplies the task, the absolute output directory, the theme and, for a new graphic, the approved concept draft. Write every file into that directory verbatim - never prepend the working directory, never nest the path inside itself, never write outside it except scratch under `/tmp`. Build exactly what the prompt names, sequentially when it names several. Do not re-dispatch, fork or spawn: you ARE the builder.
+The caller's prompt supplies the task, the absolute output directory, the theme and, for a new graphic, the concept draft. Write every file into that directory verbatim - never prepend the working directory, never nest the path inside itself, never write outside it except scratch under `/tmp`. Build exactly what the prompt names, sequentially when it names several. Do not re-dispatch, fork or spawn: you ARE the builder.
 
 Ship only on a clean `finalize` plus a completed Phase 6 readback. A blocked toolchain gate, a HARD finding you cannot fix, or a warning you could only ack with a reason you cannot name is a report, not a workaround - say what blocked and stop.
 

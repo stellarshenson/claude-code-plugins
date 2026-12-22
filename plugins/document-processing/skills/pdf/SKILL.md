@@ -1,6 +1,6 @@
 ---
 name: pdf
-description: Comprehensive PDF toolkit - extract text and tables, create / merge / split PDFs, fill and flatten forms, OCR scanned PDFs, batch-process many PDFs with error handling and exit codes. When Claude needs to fill in a PDF form or programmatically process, generate, analyze, or OCR PDF documents - one-off or at scale.
+description: Use when a PDF or scanned pages have to be filled in, read, turned into text or a table, made or changed - an application or form to fill in, scanned letters, invoices or forms without a text layer, text or tables wanted from a PDF in Excel or CSV, PDFs to merge, split, rotate, watermark or protect with a password, pages needed as images, a folder with many PDFs. For claims that must be checked against a PDF, use grounding
 license: Proprietary. LICENSE.txt has complete terms
 ---
 
@@ -23,97 +23,69 @@ echo "toolkit $LIB"
 
 Both branches exit non-zero and neither is advisory: an absent library (`FATAL`) and a version mismatch (`STALE`). A mismatch means the CLI is not the one this file was written against, so its documented flags and rules are unverified. Report the line and stop; do not work around it.
 
-## Overview
+## Read the guide first
 
-PDF ops via Python libraries, pre-built scripts, CLI tools. Basic operations (pypdf, pdfplumber, reportlab, pdftotext, qpdf, pdftk), advanced features, JS libraries: see `reference.md`. Form filling: `forms.md` (and `forms-production.md` for production form pipeline). OCR of scanned PDFs: `ocr.md`. Advanced table extraction: `tables.md`. Pre-built scripts live in `scripts/`.
+**Open the guide for the task first, then plan, answer or run a command.** Reading it is not a later step of the plan, because the plan follows from it.
 
-## Quick Start
+| The task | Guide |
+|---|---|
+| Fills in a form, with or without fillable fields | `forms.md`, and follow its steps in order |
+| Fills a form for many people, checks the data first, or flattens the result | `forms.md`, then `forms-production.md` |
+| Extracts tables that run over pages, have merged cells, or go to CSV or Excel | `tables.md` |
+| Needs text from a scan | `ocr.md` |
+| Watermarks, passwords, embedded images, page ranges, damaged files, JavaScript libraries, code samples for pypdf, pdfplumber, reportlab, qpdf | `reference.md` |
 
-```python
-from pypdf import PdfReader, PdfWriter
+Default tools: pypdf to merge, split and rotate, pdfplumber for text and tables, reportlab to create, qpdf on the command line.
 
-# Read a PDF
-reader = PdfReader("document.pdf")
-print(f"Pages: {len(reader.pages)}")
+## Shipped scripts
 
-# Extract text
-text = ""
-for page in reader.pages:
-    text += page.extract_text()
-```
+**When a script in this table does a step of the task, run that script.** Do not write your own code for the step, and do not embed another library for it in a larger script: call the shipped script with `subprocess`. The guides build on the file names and formats that these scripts write.
 
-## Common Tasks
+| Call | Result |
+|---|---|
+| `check_fillable_fields.py input.pdf` | One sentence: whether the PDF has fillable fields |
+| `extract_form_field_info.py input.pdf field_info.json` | Id, type, page, position and allowed values of every field |
+| `analyze_form.py input.pdf [--output fields.json] [--summary] [--verbose]` | Type, required and read-only flag of every field |
+| `fill_fillable_fields.py input.pdf field_values.json output.pdf` | Fills the fields, refuses unknown ids and values |
+| `convert_pdf_to_images.py input.pdf output_directory` | `page_1.png`, `page_2.png`, ... with at most 1000 pixels per side. The directory must exist. Needs `pip install pdf2image` and poppler (`pdftoppm`) |
+| `check_bounding_boxes.py fields.json` | Reports boxes that overlap or are too small for their text |
+| `create_validation_image.py page_number fields.json page_image.png output.png` | The page with the boxes drawn on it |
+| `fill_pdf_form_with_annotations.py input.pdf fields.json output.pdf` | Writes the answers onto a form without fields |
 
-Watermarks, image extraction, password protection, and the pypdf / pdfplumber / reportlab / CLI basics: `reference.md`, Basic operations.
+- All arguments are positional, in this order. Only `analyze_form.py` has options and `--help`
+- The scripts are in `scripts/` in the folder of this file. Write the absolute path into a command or a script that the user starts from another folder
 
-### Extract text from scanned PDFs
+## Scanned PDFs
 
-The plugin ships an offline OCR engine - OnnxTR detection + recognition, installed with the package (`onnxtr[cpu-headless]`), no system tesseract. `document-processing ground --ocr-lang <code> --source scanned.pdf ...` OCRs any source whose text extraction is sparse, writes the candidate as `<stem>.ocr.txt` beside it, and reads that sibling first on every later run. The candidate opens with a `# OCR candidate for` header; grounding raises `OCR-CANDIDATE` while it is there, and deleting the header after review marks the text accepted. Standalone use and the tesseract fallback: `ocr.md`.
+The plugin ships an offline OCR engine, no system tesseract. `document-processing ground --ocr-lang <code> --source scanned.pdf ...` OCRs any source whose text extraction is sparse and writes the text as `<stem>.ocr.txt` beside it. How to review that file, the use without grounding, and the tesseract fallback: `ocr.md`.
 
-## Quick Reference
+## Many files in one run
 
-| Task | Best Tool | Command/Code |
-|------|-----------|--------------|
-| Merge PDFs | pypdf | `writer.add_page(page)` |
-| Split PDFs | pypdf | One page per file |
-| Extract text | pdfplumber | `page.extract_text()` |
-| Extract tables | pdfplumber | `page.extract_tables()` |
-| Create PDFs | reportlab | Canvas or Platypus |
-| Command line merge | qpdf | `qpdf --empty --pages ...` |
-| OCR scanned PDFs | bundled OnnxTR via `document-processing ground --ocr-lang` | caches `<stem>.ocr.txt`; tesseract fallback in `ocr.md` |
-| Fill PDF forms | pdf-lib or pypdf (see forms.md) | See forms.md |
-
-## Pre-built scripts
-
-`scripts/` holds ready-to-run helpers - all expose `--help`, validate inputs, return automation-friendly exit codes:
-
-- `analyze_form.py input.pdf [--output fields.json] [--verbose]` - extract all form fields, types, positions
-- `extract_form_field_info.py` - detailed per-field metadata
-- `check_fillable_fields.py` - list fillable fields and their state
-- `fill_fillable_fields.py` - fill AcroForm fields from data
-- `fill_pdf_form_with_annotations.py` - fill forms that use annotations
-- `check_bounding_boxes.py` (+ `check_bounding_boxes_test.py`) - verify text/element bounding boxes
-- `convert_pdf_to_images.py` - rasterise pages to images (for OCR or visual diff)
-- `create_validation_image.py` - render a page with overlays for visual QA
-
-## Production patterns
-
-For complex / high-volume PDF work, follow these conventions (carried over from production toolkit):
-
-**Exit codes** (use across custom scripts, check them in automation):
-
-```
-0 - success
-1 - file not found
-2 - invalid input
-3 - processing error
-4 - validation error
-```
-
-**Batch processing** - process many PDFs, fail fast per file, keep going:
+One damaged file must neither stop the run nor hold it up. Every batch script has these four parts: the output directory is created, the call has a `timeout`, a failure is recorded with its reason, and the failures are listed at the end.
 
 ```python
-import glob, subprocess
+import subprocess, sys
 from pathlib import Path
 
-for pdf_file in glob.glob("invoices/*.pdf"):
-    out = Path("processed") / Path(pdf_file).name
-    r = subprocess.run(["python", "scripts/convert_pdf_to_images.py", pdf_file, "--output", str(out)],
-                       capture_output=True, text=True)
-    if r.returncode == 0:
-        print(f"ok: {pdf_file}")
-    else:
-        print(f"fail ({r.returncode}): {pdf_file} - {r.stderr.strip()}")
+SCRIPT = "/absolute/path/to/skills/pdf/scripts/convert_pdf_to_images.py"
+failed = []
+for pdf in sorted(Path("scans").glob("*.pdf")):
+    out = Path("images") / pdf.stem
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        r = subprocess.run([sys.executable, SCRIPT, str(pdf), str(out)],
+                           capture_output=True, text=True, timeout=120)
+        error = r.stderr.strip()[-300:] if r.returncode else None
+    except subprocess.TimeoutExpired:
+        error = "timeout after 120 s"
+    if error is not None:
+        failed.append((pdf.name, error))
+for name, error in failed:
+    print(f"FAILED {name}: {error}")
+sys.exit(3 if failed else 0)
 ```
 
-**Best practices**: validate inputs before processing; wrap custom scripts in try/except; log every operation; test on sample PDFs before a production run; set timeouts on long-running ops; back up originals before modification; for PDFs >50MB stream page-by-page (`for page in pdf.pages: ...`) rather than loading the whole file.
-
-**OCR**: the bundled engine installs with the package; tesseract is the fallback for a platform or language it does not cover. See `ocr.md`.
-
-## Topic guides
-
-- Advanced pypdfium2 usage, JavaScript libraries (pdf-lib), troubleshooting: `reference.md`
-- PDF form filling (basics): `forms.md`
-- PDF form processing in production (analysis, validation, multi-page, flattening): `forms-production.md`
-- Table extraction (multi-page, merged cells, nested tables, CSV/Excel export): `tables.md`
-- OCR of scanned PDFs (bundled OnnxTR engine and its `<stem>.ocr.txt` cache; tesseract fallback with language support, preprocessing, confidence scoring, batch OCR): `ocr.md`
+- Exit codes of your own scripts: 0 success, 1 file not found, 2 invalid input, 3 processing error, 4 validation error
+- Test on a few sample files before the full run, and back up originals before you change them
+- Read PDFs over 50 MB page by page (`for page in pdf.pages: ...`), not as a whole
+<!-- improved 2026-12-21 | body 872→874w / 114→85L | quality 40/40 assertions, 1 blinded grader (n=5/cell, uncalibrated) | trigger 4/8 held-out | on haiku | via improve-skill -->

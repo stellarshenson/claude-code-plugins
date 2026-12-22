@@ -50,7 +50,7 @@
   <text x="20" y="135" font-family="Segoe UI, Arial, sans-serif" font-size="9" class="fg-4">archive workflow keeps</text>
   <text x="20" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="9" class="fg-4">history searchable</text>
 
-  <text x="20" y="178" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="600" class="accent-2" letter-spacing="1">/JOURNAL:ADD</text>
+  <text x="20" y="178" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="600" class="accent-2" letter-spacing="1">/JOURNAL:UPDATE</text>
 
   <!-- === RIGHT ZONE === -->
   <text x="260" y="44" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="600" class="accent-2" letter-spacing="1.5">JOURNAL_ARCHIVE.md  +  JOURNAL.md</text>
@@ -63,7 +63,7 @@
   <text x="310" y="100" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" class="fg-2" text-anchor="middle">1..58</text>
   <text x="310" y="116" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4" text-anchor="middle">older entries</text>
   <text x="310" y="128" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4" text-anchor="middle">numbering preserved</text>
-  <text x="310" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="6" class="fg-4" text-anchor="middle">archive after 40 entries</text>
+  <text x="310" y="139" font-family="Segoe UI, Arial, sans-serif" font-size="6" class="fg-4" text-anchor="middle">archive after 40 entries</text>
 
   <!-- Arrow chevron from archive to active timeline -->
   <polygon points="368,98 380,102 368,106" fill="#7a4a15" opacity="0.5"/>
