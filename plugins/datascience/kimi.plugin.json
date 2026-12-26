@@ -1,7 +1,7 @@
 {
   "name": "datascience",
   "version": "1.8.35",
-  "description": "Data science project standards, notebook scaffolding, rich output styling, project creation via copier, and compliance review.",
+  "description": "Data science project standards - project creation and adoption via copier, notebook writing, repair and review, prompt writing with DSPy optimisation, dataset and paper records, research plans, experiments logs, popular-science explainers and adversarial review.",
   "license": "MIT",
   "author": "Stellars Henson",
   "keywords": ["datascience", "notebook", "jupyter", "rich", "pytorch", "polars", "copier", "scaffold"],
@@ -9,7 +9,7 @@
   "commands": "./commands/",
   "interface": {
     "displayName": "Data Science",
-    "shortDescription": "Data science project standards, notebook scaffolding, and compliance review",
+    "shortDescription": "Data science projects, notebooks, prompts, datasets, papers and research plans",
     "developerName": "Stellars Henson"
   }
 }

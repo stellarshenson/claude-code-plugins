@@ -6,12 +6,12 @@ argument-hint: "the paper(s) to reference, e.g. 'arxiv 2401.12345' or 'the EAGLE
 
 # Papers
 
-Read this plugin's skill file `skills/papers/SKILL.md` first - it is the single source of truth for the artifact naming, the digest format, and the download / verify rules.
+Read this plugin's skill file `skills/datascience/SKILL.md`, then its reference `skills/datascience/references/papers.md`, and follow them exactly. The reference is the single source of truth for the artifact naming, the digest format, and the download / verify rules.
 
 ## What to do
 
-1. Classify each source by the type table of the skill - paper, book, article, course, presentation; the type is the prefix of both files
-2. Download each source under the skill's naming rule into `references/papers/` and verify that it is a real PDF
-3. Write the digest with the skill's digest prompt, with the online provenance link under `**Source**`
+1. Classify each source by the type table of the reference - paper, book, article, course, presentation; the type is the prefix of both files
+2. Download each source under the reference's naming rule into `references/papers/` and verify that it is a real PDF
+3. Write the digest with the reference's digest prompt, with the online provenance link under `**Source**`
 4. Cite the digest from the calling document by its local filename; a citation without both artifacts is a defect
-5. Several sources in one round - follow the skill's batch workflow
+5. Several sources in one round - follow the reference's batch workflow

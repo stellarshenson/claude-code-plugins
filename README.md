@@ -43,7 +43,7 @@ The table lists what each plugin does. [Install](#install) adds the marketplace 
 | [project-management](plugins/project-management/) | Tracks acceptance criteria and defects inside the repository as markdown checklists - permanent ids, mandatory triage, append-only authored logs, and reports computed on read by the `pm-tools` CLI |
 | [devils-advocate](plugins/devils-advocate/) | Hostile adversarial review of code, artefacts and documents - fresh context-free reviewer subagents, pluggable expert adversaries, an adjudicator that turns findings into one change plan, multi-round until a confirming pass is clean. Also runs a document scorecard workflow - quantified critique with Fibonacci risk scoring and per-iteration residual measurement |
 | [svg-infographics](plugins/svg-infographics/) | Creates validated SVG infographics and diagrams - grid-first layout, themed light/dark styling, connector routing, callout placement and charts, checked by six validators before delivery |
-| [datascience](plugins/datascience/) | Data science project and notebook standards - project scaffolding from a copier template, notebook structure and rich output styling, hypothesis logs, paper and dataset records, popular-science explainers, and prompt engineering |
+| [datascience](plugins/datascience/) | Data science project and notebook standards - project creation and adoption from a copier template, notebook writing, repair and review, prompt writing with DSPy optimisation, dataset and paper records, research plans, hypothesis logs and popular-science explainers |
 | [document-processing](plugins/document-processing/) | Builds document deliverables grounded in their sources - source tracing, compliance validation, PDF tools, and a deterministic grounding CLI |
 | [journal](plugins/journal/) | Append-only project journal - continuous entry numbers, format and word-count checks, archiving, and article extraction for oversized entries through `/journal:article` |
 
@@ -179,43 +179,29 @@ Includes 60+ production SVG examples, the `svg-infographics` CLI with 29 subcomm
 
 <img alt="datascience project scaffold and notebook section pipeline (header, GPU, imports, config, data, model, eval)" src=".resources/svg/05_datascience_pipeline.svg" width="100%">
 
-Enforces data science project and notebook standards. Its skills auto-trigger when working with notebooks, datasets, rich output, prompts, progress bars, footnotes, hypotheses or cited papers. Fifteen commands scaffold projects and notebooks, review and fix existing code, record experiments, papers and datasets, write explainers, and apply prompt engineering techniques.
+Enforces data science project and notebook standards. Its skills auto-trigger when working with projects, notebooks, prompts, datasets, papers, research plans, hypotheses or explainers. Nine commands create and adopt projects, write, fix and review notebooks, write and improve prompts, record datasets, papers and experiments, plan research, write explainers and run an adversarial review.
 
-**Skills**: `datascience` (project conventions), `notebook-standards` (section order, GPU-first, rich colours + equation references), `prompt-engineering` (7 research-backed techniques), `progressbars` (tqdm/rich), `hypothesis` (experiments log + SOTA doc, pre-registered fanout of the next round via persona generators), `footnotes` (Jupyter-compatible anchor footnotes), `papers` (download each cited source and write its digest into `references/papers/`), `dataset` (acquire a dataset with a licence and provenance record), `popular-science` (explainers for a non-specialist reader). **CLI**: `hypothesis-tools` - ids, registration, results, verdicts and checks for the experiments log
+**Skills**: `datascience` (project conventions, with dataset records, the paper library and research plans as references), `notebook` (write, fix or review a notebook - section order, GPU-first, rich colours, equations, progress bars, footnotes), `project` (create a project from the copier template or adopt an existing one to it), `prompt` (write or improve a prompt with 7 research-backed techniques, or optimise it with DSPy GEPA and MIPROv2), `hypothesis` (experiments log + SOTA doc, pre-registered fanout of the next round via persona generators), `popular-science` (explainers for a non-specialist reader), `adversarial-review` (hostile review of a data science result). **CLI**: `hypothesis-tools` - ids, registration, results, verdicts and checks for the experiments log
 
 ### Usage
 
 ```bash
-# Create a new project from copier template
-/datascience:new-project
+# Create a new project from the copier template, or adopt the current project to it
+/datascience:project
 
-# Fix an existing notebook to comply with standards
-/datascience:fix-notebook notebooks/01-kj-analysis.py
+# Create, fix or review a notebook (asks which when the request does not say)
+/datascience:notebook new: 01 baseline training
+/datascience:notebook fix notebooks/01-kj-analysis.py
+/datascience:notebook review notebooks/02-kj-train.py
 
-# Apply rich styling fixes (wrong colors, multiple prints)
-/datascience:apply-style notebooks/02-kj-train.py
-
-# Add or fix progress bars (choose tqdm or rich)
-/datascience:apply-progressbar notebooks/02-kj-train.py
-
-# Update a prompt by applying a technique (CoT, CoD, ToT, few-shot, etc.)
-/datascience:update-prompt
-
-# Full psychological prompting stack for hard problems
-/datascience:challenge
-
-# Port legacy project to copier-data-science template
-/datascience:fix-project
-
-# Create a notebook with the standard structure, or review one against the standards
-/datascience:notebook
-/datascience:review notebooks/02-kj-train.py
-
-# Add or fix footnotes
-/datascience:apply-footnotes notebooks/02-kj-train.py
+# Write or improve a prompt, or optimise a DSPy program against a metric
+/datascience:prompt
 
 # Record a hypothesis, its experiment and its verdict
 /datascience:hypothesis
+
+# Build a research plan - hypotheses, yes/no gates, dead avenues, cost and critical path
+/datascience:research
 
 # Download a cited paper and write its digest
 /datascience:papers

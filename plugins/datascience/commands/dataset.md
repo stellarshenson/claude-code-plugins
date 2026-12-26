@@ -6,6 +6,6 @@ argument-hint: "the corpus to acquire or audit, e.g. 'fetch ragtruth for the gro
 
 # Dataset
 
-Read this plugin's skill file `skills/dataset/SKILL.md` and follow it exactly. It owns the whole procedure; this command only routes into it.
+Read this plugin's skill file `skills/datascience/SKILL.md`, then its reference `skills/datascience/references/dataset.md`, and follow them exactly. The reference owns the whole procedure; this command only routes into it.
 
 Pass the remainder of this invocation through unchanged as the skill's arguments.

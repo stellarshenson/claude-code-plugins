@@ -39,7 +39,7 @@
       "name": "datascience",
       "source": "./plugins/datascience",
       "version": "1.8.35",
-      "description": "Data science project standards - notebook structure, rich output styling, copier scaffolding, and compliance review",
+      "description": "Data science project standards - copier project creation and adoption, notebook writing, repair and review, prompts with DSPy optimisation, datasets, papers, research plans, experiments logs and explainers",
       "keywords": [
         "datascience",
         "notebook",

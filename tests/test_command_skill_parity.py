@@ -10,7 +10,10 @@ The fix is the router pattern: `skills/<name>/SKILL.md` owns the procedure and
 The command names the skill's file, not the skill's name: the two share one
 name and the Skill tool resolves it to the command (DEF-SKILLC-76).
 This test pins the parity - the skill exists, is addressable, and the command
-points at it rather than standing alone as the only copy of the procedure. It
+points at it rather than standing alone as the only copy of the procedure. A
+command may instead route into another skill's file and a reference in it
+(ACC-SKILLC-77-PARITY): `datascience:dataset` reads the datascience skill and its
+`references/dataset.md`; both files must exist. It
 deliberately does NOT cap the command's length: several commands legitimately
 carry mode dispatch above the skill they call, and enforcing a router shape on
 them would be a refactor nobody asked for.
@@ -47,6 +50,12 @@ def _body(text: str) -> str:
     return (match.group(1) if match else text).strip()
 
 
+ROUTE = re.compile(
+    r"this plugin's skill file `skills/([\w-]+)/SKILL\.md`, then its reference "
+    r"`skills/\1/references/([\w-]+\.md)`"
+)
+
+
 def test_commands_were_found() -> None:
     """Guard the glob itself - an empty sweep would make every test below vacuous."""
     assert len(COMMANDS) > 30, f"only {len(COMMANDS)} commands found; the glob is wrong"
@@ -56,10 +65,16 @@ def test_commands_were_found() -> None:
 def test_command_has_a_same_named_skill(command: Path) -> None:
     plugin = command.parents[1]
     skill = plugin / "skills" / command.stem / "SKILL.md"
-    assert skill.is_file(), (
+    if skill.is_file():
+        return
+    route = ROUTE.search(_body(command.read_text()))
+    assert route, (
         f"{plugin.name}:{command.stem} is a command with no skill at "
-        f"{skill.relative_to(ROOT)} - an agent cannot invoke it"
+        f"{skill.relative_to(ROOT)} and names no other skill's file and reference"
     )
+    name, reference = route.groups()
+    for path in (plugin / "skills" / name / "SKILL.md", plugin / "skills" / name / "references" / reference):
+        assert path.is_file(), f"{plugin.name}:{command.stem} routes into {path.relative_to(ROOT)}, which does not exist"
 
 
 @pytest.mark.parametrize("command", COMMANDS, ids=_ids(COMMANDS))
@@ -71,6 +86,8 @@ def test_command_points_at_its_skill(command: Path) -> None:
     The command names the skill's file instead, which one Read opens from either
     entry point."""
     plugin = command.parents[1]
+    if not (plugin / "skills" / command.stem / "SKILL.md").is_file():
+        pytest.skip("routes into another skill; covered by test_command_has_a_same_named_skill")
     body = _body(command.read_text())
     path = f"this plugin's skill file `skills/{command.stem}/SKILL.md`"
     assert path in body, f"{plugin.name}:{command.stem} does not name {path}"
@@ -107,7 +124,7 @@ def test_no_frontmatter_description_carries_angle_brackets() -> None:
     their description with their skill verbatim, and a divergence here would put
     the pair on opposite sides of the gate."""
     fronts = sorted(PLUGIN_ROOT.glob("*/skills/*/SKILL.md")) + COMMANDS
-    assert len(fronts) > 80, f"only {len(fronts)} files swept; the glob is wrong"
+    assert len(fronts) > 60, f"only {len(fronts)} files swept; the glob is wrong"
     offenders = []
     for path in fronts:
         for line in path.read_text(encoding="utf-8").splitlines():

@@ -48,10 +48,10 @@
   <text x="176" y="96" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600" class="fg-2" text-anchor="middle">RICH</text>
 
   <text x="20" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="9" class="fg-4">Standardised notebook</text>
-  <text x="20" y="135" font-family="Segoe UI, Arial, sans-serif" font-size="9" class="fg-4">structure + destructive</text>
-  <text x="20" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="9" class="fg-4">style fix commands</text>
+  <text x="20" y="135" font-family="Segoe UI, Arial, sans-serif" font-size="9" class="fg-4">structure: create, fix</text>
+  <text x="20" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="9" class="fg-4">and review modes</text>
 
-  <text x="20" y="178" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="600" class="accent-2" letter-spacing="1">/DATASCIENCE:NEW-PROJECT</text>
+  <text x="20" y="178" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="600" class="accent-2" letter-spacing="1">/DATASCIENCE:PROJECT</text>
 
   <line x1="250" y1="35" x2="250" y2="180" class="stroke-2" stroke-width="0.5" opacity="0.3"/>
 
@@ -120,5 +120,5 @@
   <text x="837" y="158" font-family="Segoe UI, Arial, sans-serif" font-size="6" class="fg-4" text-anchor="middle">metrics</text>
 
   <!-- bottom annotation -->
-  <text x="566" y="180" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4" text-anchor="middle">enforced by /datascience:fix-notebook  -  rich semantic colours throughout</text>
+  <text x="566" y="180" font-family="Segoe UI, Arial, sans-serif" font-size="7" class="fg-4" text-anchor="middle">enforced by /datascience:notebook  -  rich semantic colours throughout</text>
 </svg>

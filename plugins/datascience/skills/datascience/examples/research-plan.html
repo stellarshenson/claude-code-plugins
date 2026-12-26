@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Research plan - rare bird calls</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<style>
+:root { --bg:#f6f7f8; --card:#fff; --ink:#1f2429; --muted:#5c656d; --line:#c9d0d6;
+  --ok:#2e7d32; --ok-bg:#e6f3e7; --now:#1f66b3; --now-bg:#e3eefa; --dead:#c62828; --dead-bg:#fbe5e5;
+  --later:#8a949c; --you:#f4e3b0; --goal-bg:#e6f3e7; }
+@media (prefers-color-scheme: dark) { :root { --bg:#15181b; --card:#1d2125; --ink:#e7eaed; --muted:#9aa4ad;
+  --line:#3a4148; --ok:#7fce8e; --ok-bg:#1f3324; --now:#7fb2ec; --now-bg:#1d2c3e; --dead:#ef8a8a;
+  --dead-bg:#3b2123; --later:#7d8790; --you:#5a4a1c; --goal-bg:#1f3324; } }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui, sans-serif; }
+main { max-width:1000px; margin:0 auto; padding:20px; }
+h1 { font-size:24px; margin:0; } .sub { color:var(--muted); margin:2px 0 14px; }
+button { font:inherit; color:inherit; }
+.aim { display:block; width:100%; text-align:left; background:var(--ok-bg); border:1px solid var(--ok);
+  border-radius:4px; padding:12px 16px; cursor:pointer; }
+.aim table { border-collapse:collapse; margin:8px 0; }
+.aim th, .aim td { text-align:left; padding:2px 22px 2px 0; } .aim th { font-weight:400; color:var(--muted); font-size:13px; }
+.aim td b { font-size:19px; } .aim .cav { font-size:13px; color:var(--muted); }
+.row { display:flex; flex-wrap:wrap; gap:6px 22px; align-items:center; margin:10px 0; font-size:14px; }
+.row > b { background:var(--you); padding:1px 8px; border-radius:3px; }
+.plan span b { font-weight:600; }
+.key i { display:inline-block; width:22px; height:13px; border:1.5px solid; border-radius:2px; vertical-align:-2px; margin-right:6px; }
+.key .now { border-color:var(--now); background:var(--now-bg); } .key .ok { border-color:var(--ok); background:var(--ok-bg); }
+.key .later { border-color:var(--later); background:var(--card); } .key .ifno { border-color:var(--dead); border-style:dashed; background:var(--card); } .key .dead { border-color:var(--dead); background:var(--dead-bg); }
+svg.p { width:100%; height:auto; display:block; margin-top:8px; overflow:visible; }
+.e { fill:none; stroke-width:2.4; } .e.y { stroke:var(--ok); } .e.b { stroke:var(--now); }
+.e.s { stroke:var(--later); } .e.x { stroke:var(--dead); } .e.back { stroke:var(--dead); stroke-dasharray:6 4; }
+.e.go { stroke-width:4; }
+.mk.y { fill:var(--ok); } .mk.b { fill:var(--now); } .mk.s { fill:var(--later); } .mk.x, .mk.back { fill:var(--dead); }
+.el { font:600 14px system-ui; text-anchor:middle; } .el.y { fill:var(--ok); } .el.x { fill:var(--dead); }
+.stop { fill:var(--dead); }
+.moon { width:14px; height:14px; fill:#7b7fd0; vertical-align:-2px; margin-right:5px; }
+.nd { position:relative; } .nd .moon { position:absolute; top:5px; right:6px; margin:0; }
+.nd, .stage { width:100%; height:100%; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center;
+  align-items:center; text-align:center; gap:1px; padding:4px 8px; cursor:pointer; border:1.5px solid var(--later);
+  border-radius:3px; background:var(--card); }
+.stage { border:0; background:none; } .stage b { font-size:18px; } .stage small { color:var(--muted); }
+.stage.root { border:1.5px solid var(--line); background:var(--card); }
+.nd span { font-weight:700; font-size:14px; line-height:1.2; } .nd small { font-size:12px; color:var(--muted); }
+.nd em { font-style:normal; font-size:12px; font-weight:600; }
+.nd.ok { border-color:var(--ok); background:var(--ok-bg); } .nd.ok em { color:var(--ok); }
+.nd.now { border-color:var(--now); background:var(--now-bg); } .nd.now em { color:var(--now); }
+.nd.dead { border-color:var(--dead); background:var(--dead-bg); } .nd.dead em, .nd.dead span { color:var(--dead); }
+.nd.big span { font-size:16px; } .nd.if { border-style:dashed; }
+.nd.ifno { border:1.5px dashed var(--dead); background:var(--card); padding:0 4px; } .nd.ifno span { color:var(--dead); font-size:12px; font-weight:600; }
+.nd.closed { border-color:var(--dead); background:var(--dead-bg); } .nd.closed span { color:var(--dead); }
+.nd.goal { border:2.5px solid var(--ok); background:var(--goal-bg); } .nd.goal span { font-size:19px; }
+.nd:hover, .nd:focus-visible, .stage:hover, .aim:hover { outline:2px solid var(--now); outline-offset:1px; }
+.side { text-align:center; font-weight:700; font-size:17px; padding-top:8px; }
+#panel { position:fixed; top:0; right:0; width:min(360px, 92vw); height:100%; overflow:auto; box-sizing:border-box;
+  padding:16px 18px; background:var(--card); border-left:1px solid var(--line); box-shadow:-6px 0 18px #0003; }
+#panel h2 { font-size:19px; margin:0 0 10px; display:flex; justify-content:space-between; gap:10px; }
+#panel dt { font-size:13px; font-weight:600; color:var(--muted); margin-top:10px; } #panel dd { margin:2px 0 0; }
+#panel button { border:1px solid var(--line); background:var(--bg); border-radius:3px; padding:2px 10px; cursor:pointer; font-size:14px; }
+#store { display:none; }
+</style>
+</head>
+<body>
+<main>
+<h1>Research plan: rare bird calls</h1>
+<p class="sub">State on Wednesday 09:00. Read from the top down; click any box to open its details.</p>
+
+<button type="button" class="aim" data-node="aim"><b>Aim:</b> the reserve's audio monitor finds the calls of rare
+bird species as well as it finds common ones.
+<table><tr><th>Measure</th><th>Recall, 14 rare species</th><th>False alarms per 100 clips</th><th>Seconds per clip</th></tr>
+<tr><th>Today → target</th><td>0.67 → <b>0.80</b></td><td>4.0 → <b>≤ 4.0</b></td><td>0.18 → <b>≤ 0.30</b></td></tr></table>
+<span class="cav">Measured on 900 spring validation clips. Spring has little rain and no winter species, so the target
+counts only on the 1,200 held-out clips from all seasons.</span></button>
+
+<div class="row"><b>For you to do</b><span>200 EUR for expert labels: your word by Wed 13:00</span>
+<span>Upload the north station's winter clips by Thu 09:00 (used only if the season check says no)</span>
+<span>Release to the live monitor with me: Thu 14:00-16:00</span></div>
+<div class="row plan"><span><b>Window</b> Wed 09:00 to Thu 18:00; the GPU is free tonight 22:00-05:00</span>
+<span><b>Critical path</b> 1.3 → 2.1 → 2.2 retraining → combine → seasons → final → 4.2 → release
+= 6 + 7 + 3 + 2 + 1 + 1 + 1 + 2 = 23 h, ends Thu 16:00</span><span><b>Waiting on it</b> 8 h: Wed 15:00-22:00 (the GPU runs the reserve's weekly
+processing), Thu 08:00-09:00 (the combination needs me, and my working day starts at 09:00)</span><span><b>Cost</b> 200 EUR; the two repair steps and the combinations they repeat add 9 h of GPU</span>
+<span><b>With both repairs</b> combine → drop the part → combine → seasons → winter clips → combine → seasons → final
+= 2 + 2 + 2 + 1 + 3 + 2 + 1 + 1 = 14 h from Thu 09:00, goal Thu 23:00: this misses the aim's deadline and the
+window (Thu 18:00) by 5 h; 4.2 runs Thu 23:00-24:00 and the release Fri 09:00-11:00</span><span><b>Clash</b> one GPU for 1.3, the weekly processing, 2.1, 2.2
+and the combination, in that order</span></div>
+<div class="row key"><span><svg class="moon" viewBox="0 0 16 16" aria-label="tonight"><path d="M11 1.5A7 7 0 1 0 14.5 11.5A6 6 0 0 1 11 1.5z"/></svg>runs in the night window, 22:00-05:00</span><span><i class="now"></i>runs now</span>
+<span><i class="ok"></i>✓ successful</span><span><i class="later"></i>not reached yet</span>
+<span><i class="dead"></i>✗ failed</span><span><i class="ifno"></i>closed if the answer is no</span><span><svg width="16" height="16" viewBox="0 0 18 18" style="vertical-align:-3px;margin-right:6px"><circle cx="9" cy="9" r="9" class="stop"/><rect x="4" y="7.2" width="10" height="3.6" fill="#fff"/></svg>dead end, branch closed; its red dashed arrow leads back onto the route</span></div>
+
+<svg class="p" viewBox="0 0 1000 1800" role="img" aria-label="Research plan flow, top to bottom">
+<defs><marker id="my" viewBox="0 0 9 8" markerWidth="4.4" markerHeight="4.4" refX="7.5" refY="4" orient="auto"><path d="M0 0L9 4L0 8z" class="mk y"/></marker><marker id="mb" viewBox="0 0 9 8" markerWidth="4.4" markerHeight="4.4" refX="7.5" refY="4" orient="auto"><path d="M0 0L9 4L0 8z" class="mk b"/></marker><marker id="ms" viewBox="0 0 9 8" markerWidth="4.4" markerHeight="4.4" refX="7.5" refY="4" orient="auto"><path d="M0 0L9 4L0 8z" class="mk s"/></marker><marker id="mx" viewBox="0 0 9 8" markerWidth="4.4" markerHeight="4.4" refX="7.5" refY="4" orient="auto"><path d="M0 0L9 4L0 8z" class="mk x"/></marker><marker id="mback" viewBox="0 0 9 8" markerWidth="4.4" markerHeight="4.4" refX="7.5" refY="4" orient="auto"><path d="M0 0L9 4L0 8z" class="mk back"/></marker></defs>
+<foreignObject x="270" y="0" width="460" height="58"><button type="button" class="stage root" data-node="start"><b>Start, Tuesday 09:00: recall 0.62</b><small>false alarms 4.0 per 100 clips; 0.30 s per clip</small></button></foreignObject>
+<path d="M500 58 V86" class="e s go" marker-end="url(#ms)"/>
+<foreignObject x="260" y="90" width="480" height="52"><button type="button" class="stage" data-node="q1"><b>1. Why are rare calls missed?</b><small>most misses are short, faint calls</small></button></foreignObject>
+<path d="M500 142 V164 H250 V186" class="e x" marker-end="url(#mx)"/>
+<foreignObject x="145" y="186" width="210" height="92"><button type="button" class="nd dead" data-node="e11"><em>✗ failed</em><span>1.1 Sample every species equally</span><small>0.62 → 0.63, 0.68 needed</small></button></foreignObject>
+<g transform="translate(241 284)"><circle cx="9" cy="9" r="9" class="stop"/><rect x="4" y="7.2" width="10" height="3.6" fill="#fff"/></g>
+<path d="M250 302 V326" class="e back" marker-end="url(#mback)"/>
+<path d="M500 142 V164 H500 V186" class="e y" marker-end="url(#my)"/>
+<foreignObject x="395" y="186" width="210" height="92"><button type="button" class="nd ok" data-node="e12"><em>✓ successful</em><span>1.2 Mix rain and wind into training</span><small>0.62 → 0.67, alarms 4.0</small></button></foreignObject>
+<path d="M500 278 V326" class="e y"/>
+<path d="M500 142 V164 H750 V186" class="e b" marker-end="url(#mb)"/>
+<foreignObject x="645" y="186" width="210" height="92"><button type="button" class="nd now" data-node="e13"><em>▶ runs now</em><span>1.3 Make short, faint calls louder</span><small>check: +0.03, no more alarms?</small><small>6 h · GPU · until 15:00</small></button></foreignObject>
+<path d="M700 278 V326" class="e b"/>
+<foreignObject x="742" y="286" width="108" height="24"><button type="button" class="nd ifno" data-node="e13n"><span>if no: closed</span></button></foreignObject>
+<path d="M796 310 V326" class="e back" marker-end="url(#mback)"/>
+<path d="M250 326 H796" class="e s"/>
+<path d="M500 326 V358" class="e s go" marker-end="url(#ms)"/>
+<foreignObject x="260" y="362" width="480" height="52"><button type="button" class="stage" data-node="q2"><b>2. Can the model tell similar calls apart?</b><small>a third of misses: one common look-alike</small></button></foreignObject>
+<path d="M500 414 V436 H250 V458" class="e s" marker-end="url(#ms)"/>
+<foreignObject x="145" y="458" width="210" height="92"><button type="button" class="nd later" data-node="e21"><svg class="moon" viewBox="0 0 16 16" aria-label="tonight"><path d="M11 1.5A7 7 0 1 0 14.5 11.5A6 6 0 0 1 11 1.5z"/></svg><span>2.1 A larger audio encoder</span><small>check: recall ≥ 0.74?</small><small>7 h · GPU · 22:00-05:00</small></button></foreignObject>
+<path d="M200 550 V598" class="e s"/>
+<foreignObject x="242" y="558" width="108" height="24"><button type="button" class="nd ifno" data-node="e21n"><span>if no: closed</span></button></foreignObject>
+<path d="M296 582 V598" class="e back" marker-end="url(#mback)"/>
+<path d="M500 414 V436 H500 V458" class="e s" marker-end="url(#ms)"/>
+<foreignObject x="395" y="458" width="210" height="92"><button type="button" class="nd later" data-node="e22"><span>2.2 Expert labels for 300 clips</span><small>check: +0.03 recall?</small><small>9 h · 200 EUR · your word</small></button></foreignObject>
+<path d="M450 550 V598" class="e s"/>
+<foreignObject x="492" y="558" width="108" height="24"><button type="button" class="nd ifno" data-node="e22n"><span>if no: closed</span></button></foreignObject>
+<path d="M546 582 V598" class="e back" marker-end="url(#mback)"/>
+<path d="M500 414 V436 H750 V458" class="e x" marker-end="url(#mx)"/>
+<foreignObject x="645" y="458" width="210" height="92"><button type="button" class="nd dead" data-node="e23"><em>✗ failed</em><span>2.3 Train on look-alike pairs</span><small>alarms 4.0 → 6.1</small></button></foreignObject>
+<g transform="translate(741 556)"><circle cx="9" cy="9" r="9" class="stop"/><rect x="4" y="7.2" width="10" height="3.6" fill="#fff"/></g>
+<path d="M750 574 V598" class="e back" marker-end="url(#mback)"/>
+<path d="M200 598 H750" class="e s"/>
+<path d="M500 598 V630" class="e s go" marker-end="url(#ms)"/>
+<foreignObject x="260" y="634" width="480" height="52"><button type="button" class="stage" data-node="q3"><b>3. Does it stay fast enough?</b><small>today 0.18 s per clip, limit 0.30 s</small></button></foreignObject>
+<path d="M500 686 V708 H375 V730" class="e y" marker-end="url(#my)"/>
+<foreignObject x="270" y="730" width="210" height="92"><button type="button" class="nd ok" data-node="e31"><em>✓ successful</em><span>3.1 Half-precision numbers</span><small>0.30 → 0.18 s, recall same</small></button></foreignObject>
+<path d="M375 822 V870" class="e y"/>
+<path d="M500 686 V708 H625 V730" class="e x" marker-end="url(#mx)"/>
+<foreignObject x="520" y="730" width="210" height="92"><button type="button" class="nd dead" data-node="e32"><em>✗ failed</em><span>3.2 Skip every second frame</span><small>0.15 s, recall 0.67 → 0.60</small></button></foreignObject>
+<g transform="translate(616 828)"><circle cx="9" cy="9" r="9" class="stop"/><rect x="4" y="7.2" width="10" height="3.6" fill="#fff"/></g>
+<path d="M625 846 V870" class="e back" marker-end="url(#mback)"/>
+<path d="M375 870 H625" class="e s"/>
+<path d="M500 870 V902" class="e s go" marker-end="url(#ms)"/>
+<foreignObject x="330" y="926" width="340" height="84"><button type="button" class="nd later big" data-node="c1"><span>Combine what passed</span><small>check: recall up, no measure worse?</small><small>2 h · GPU · Thu 09:00-11:00</small></button></foreignObject>
+<path d="M670 968 H720" class="e x" marker-end="url(#mx)"/>
+<text x="695" y="960" class="el x">no</text>
+<foreignObject x="720" y="936" width="240" height="64"><button type="button" class="nd if" data-node="r1"><span>Drop the part that hurts</span><small>2 h · then the combination again</small></button></foreignObject>
+<path d="M840 936 V914 H600 V926" class="e back" marker-end="url(#mback)"/>
+<path d="M500 1010 V1048" class="e y go" marker-end="url(#my)"/>
+<text x="524" y="1034" class="el y">yes</text>
+<foreignObject x="330" y="1052" width="340" height="84"><button type="button" class="nd later big" data-node="c2"><span>Check every season</span><small>check: recall ≥ 0.78 on all seasons?</small><small>1 h · CPU · Thu 11:00-12:00</small></button></foreignObject>
+<path d="M670 1094 H720" class="e x" marker-end="url(#mx)"/>
+<text x="695" y="1086" class="el x">no</text>
+<foreignObject x="720" y="1062" width="240" height="64"><button type="button" class="nd if" data-node="r2"><span>Add the winter clips</span><small>3 h · then the combination again</small></button></foreignObject>
+<path d="M960 1094 H976 V904 H560 V926" class="e back" marker-end="url(#mback)"/>
+<path d="M500 1136 V1174" class="e y go" marker-end="url(#my)"/>
+<text x="524" y="1160" class="el y">yes</text>
+<foreignObject x="330" y="1178" width="340" height="84"><button type="button" class="nd later big" data-node="c3"><span>Final test, 1,200 held-out clips</span><small>check: recall ≥ 0.80, alarms ≤ 4.0?</small><small>1 h · CPU · Thu 12:00-13:00</small></button></foreignObject>
+<path d="M670 1220 H720" class="e x" marker-end="url(#mx)"/>
+<text x="695" y="1212" class="el x">no</text>
+<foreignObject x="720" y="1188" width="240" height="64"><button type="button" class="nd if closed" data-node="r3"><span>Close this plan</span><small>why it fell short, one new idea</small></button></foreignObject>
+<path d="M840 1252 V1290" class="e back" marker-end="url(#mback)"/>
+<text x="840" y="1306" class="el x">→ next plan, same aim</text>
+<path d="M500 1262 V1300" class="e y go" marker-end="url(#my)"/>
+<text x="524" y="1286" class="el y">yes</text>
+<foreignObject x="270" y="1304" width="460" height="70"><button type="button" class="nd goal" data-node="goal"><span>GOAL: rare species recall 0.80</span><small>no more false alarms, within 0.30 s</small></button></foreignObject>
+<foreignObject x="260" y="1414" width="480" height="40"><div class="side">Side road: night recordings</div></foreignObject>
+<foreignObject x="260" y="1458" width="480" height="52"><button type="button" class="stage" data-node="q4"><b>4. Does the day model hear owls?</b><small>night clips, 5 rare owl species</small></button></foreignObject>
+<path d="M500 1510 V1532 H375 V1554" class="e y" marker-end="url(#my)"/>
+<foreignObject x="270" y="1554" width="210" height="92"><button type="button" class="nd ok" data-node="s1"><em>✓ successful</em><span>4.1 Day model on 200 night clips</span><small>recall 0.58, night model 0.57</small></button></foreignObject>
+<path d="M375 1646 V1694" class="e y"/>
+<path d="M500 1510 V1532 H625 V1554" class="e s" marker-end="url(#ms)"/>
+<foreignObject x="520" y="1554" width="210" height="92"><button type="button" class="nd later" data-node="s2"><span>4.2 Repeat with the combined model</span><small>check: no loss at night?</small><small>1 h · CPU · Thu 13:00-14:00</small></button></foreignObject>
+<path d="M575 1646 V1694" class="e s"/>
+<foreignObject x="617" y="1654" width="108" height="24"><button type="button" class="nd ifno" data-node="s2n"><span>if no: closed</span></button></foreignObject>
+<path d="M671 1678 V1694" class="e back" marker-end="url(#mback)"/>
+<path d="M375 1694 H671" class="e s"/>
+<path d="M500 1694 V1726" class="e s go" marker-end="url(#ms)"/>
+<foreignObject x="350" y="1730" width="300" height="60"><button type="button" class="nd later" data-node="live"><span>Release to the live monitor</span><small>when the goal and 4. pass</small></button></foreignObject>
+</svg>
+</main>
+
+<aside id="panel" hidden aria-live="polite"><h2><span id="pt"></span><button type="button" id="px">Close</button></h2><div id="pb"></div></aside>
+<div id="store">
+<section data-for="start" data-title="Start, Tuesday 09:00"><dl><dt>Recall</dt><dd>0.62 on the 14 rare species, on the spring validation clips.</dd><dt>False alarms</dt><dd>4.0 per 100 clips: the monitor names a rare species that is not there.</dd><dt>Speed</dt><dd>0.30 s of computing per clip of audio.</dd></dl></section>
+<section data-for="q1" data-title="1. Why are rare calls missed?"><dl><dt>Finding</dt><dd>In 120 missed calls, 74 were shorter than half a second and quieter than the background.</dd><dt>Experiments</dt><dd>Three levers on the training data. A part that passes enters the combination at the end.</dd></dl></section>
+<section data-for="e11" data-title="1.1 Sample every species equally"><dl><dt>Result</dt><dd>Recall 0.62 → 0.63. The gate was 0.68. Failed.</dd><dt>Closing it means</dt><dd>Learned: the small share of rare clips is not why they are missed. No longer tried: loss weights and oversampling.</dd><dt>Next</dt><dd>The route goes on with the other parts of question 1.</dd><dt>Time and resources</dt><dd>Took 3 h on the GPU, Tuesday 09:00-12:00.</dd></dl></section>
+<section data-for="e12" data-title="1.2 Mix rain and wind into training"><dl><dt>Result</dt><dd>Recall 0.62 → 0.67, false alarms unchanged at 4.0. Successful.</dd><dt>What it means</dt><dd>Rare species call more often in bad weather; the model had never heard rain.</dd><dt>Next</dt><dd>Enters the combination.</dd><dt>Time and resources</dt><dd>Took 4 h: mixing on the CPU, training on the GPU 12:00-14:00 Tuesday.</dd></dl></section>
+<section data-for="e13" data-title="1.3 Make short, faint calls louder"><dl><dt>Check</dt><dd>Does recall rise by +0.03 or more, with false alarms still 4.0 or fewer per 100 clips?</dd><dt>Yes</dt><dd>Enters the combination, and the larger encoder (2.1) trains with it tonight.</dd><dt>No</dt><dd>Closed: faint calls need more than loudness. No longer tried: gain on short segments. Next: 2.1 trains without it.</dd><dt>Time and resources</dt><dd>6 h, Wednesday 09:00-15:00. The GPU and me.</dd><dt>Waits for</dt><dd>Nothing. It runs now.</dd></dl></section>
+<section data-for="q2" data-title="2. Can the model tell similar calls apart?"><dl><dt>Finding</dt><dd>38 of the 120 missed calls were named as the same common species.</dd></dl></section>
+<section data-for="e21" data-title="2.1 A larger audio encoder"><dl><dt>Check</dt><dd>Recall ≥ 0.74 on the validation clips?</dd><dt>Yes</dt><dd>Enters the combination.</dd><dt>No</dt><dd>Closed: model size is not the limit. No longer tried: larger encoders. Next: 2.2 retrains the current encoder.</dd><dt>Time and resources</dt><dd>7 h, Wednesday 22:00-Thursday 05:00, unattended. The GPU. No cost.</dd><dt>Waits for</dt><dd>1.3, for the louder clips, and the GPU: the reserve&#x27;s weekly processing holds it Wednesday 15:00-22:00.</dd></dl></section>
+<section data-for="e22" data-title="2.2 Expert labels for 300 clips"><dl><dt>Check</dt><dd>Do 300 expert-labelled clips of the look-alike species add +0.03 recall?</dd><dt>Yes</dt><dd>Enters the combination.</dd><dt>No</dt><dd>Closed: more labels do not separate the look-alikes. No longer tried: buying labels. Next: the combination without them.</dd><dt>Time and resources</dt><dd>9 h: the labelling service 6 h (Wednesday 13:00-19:00), retraining 3 h on the GPU (Thursday 05:00-08:00).</dd><dt>Cost</dt><dd>200 EUR. Needs your word by Wednesday 13:00, or the labels are not back before the GPU is free.</dd><dt>Waits for</dt><dd>Your word, for the labelling. The retraining waits for the labels (Wednesday 19:00) and for 2.1, which holds the GPU until Thursday 05:00.</dd></dl></section>
+<section data-for="e23" data-title="2.3 Train on look-alike pairs"><dl><dt>Result</dt><dd>Recall 0.67 → 0.69, but false alarms 4.0 → 6.1 per 100 clips. Failed: a measure got worse.</dd><dt>Closing it means</dt><dd>Learned: pushing the pairs apart makes the model name rare species too often. No longer tried: pair losses.</dd><dt>Next</dt><dd>The route goes on with 2.1 and 2.2.</dd><dt>Time and resources</dt><dd>Took 5 h on the GPU, Tuesday 14:00-19:00.</dd></dl></section>
+<section data-for="q3" data-title="3. Does it stay fast enough?"><dl><dt>Finding</dt><dd>A larger encoder would cost time; half precision gives that time back.</dd></dl></section>
+<section data-for="e31" data-title="3.1 Half-precision numbers"><dl><dt>Result</dt><dd>0.30 → 0.18 s per clip, recall unchanged. Successful.</dd><dt>Next</dt><dd>Enters the combination, so that the larger encoder stays within 0.30 s.</dd></dl></section>
+<section data-for="e32" data-title="3.2 Skip every second frame"><dl><dt>Result</dt><dd>0.15 s per clip, but recall 0.67 → 0.60. Failed.</dd><dt>Closing it means</dt><dd>Learned: short calls need every frame. No longer tried: frame skipping.</dd><dt>Next</dt><dd>The route goes on with half precision alone.</dd></dl></section>
+<section data-for="c1" data-title="Combine what passed"><dl><dt>What</dt><dd>The parts that passed (1.2, 1.3 or not, 2.1 or not, 2.2 or not, 3.1) go into one model.</dd><dt>Check</dt><dd>Does recall rise over every single part, with no measure worse?</dd><dt>Yes</dt><dd>2. check every season.</dd><dt>No</dt><dd>Find the part that hurts and drop it (2 h), then combine once more.</dd><dt>Time and resources</dt><dd>2 h, Thursday 09:00-11:00. The GPU and me.</dd><dt>Waits for</dt><dd>2.2, the last step that uses the GPU, which ends Thursday 08:00, and me: my working day starts at 09:00.</dd></dl></section>
+<section data-for="c2" data-title="Check every season"><dl><dt>Check</dt><dd>Recall ≥ 0.78 on the validation clips of all four seasons, not only spring?</dd><dt>Yes</dt><dd>The final test.</dd><dt>No</dt><dd>Add the winter clips of the north station (3 h, GPU), then combine once more.</dd><dt>Time and resources</dt><dd>1 h, Thursday 11:00-12:00. The CPU.</dd><dt>Waits for</dt><dd>The combination.</dd></dl></section>
+<section data-for="c3" data-title="Final test on 1,200 held-out clips"><dl><dt>Check</dt><dd>Recall ≥ 0.80 on the 14 rare species and false alarms ≤ 4.0 per 100 clips, on the 1,200 held-out clips of all seasons that no step has seen?</dd><dt>Yes</dt><dd>The goal.</dd><dt>No</dt><dd>Close this plan.</dd><dt>Time and resources</dt><dd>1 h, Thursday 12:00-13:00. The CPU and me.</dd><dt>Waits for</dt><dd>The season check.</dd></dl></section>
+<section data-for="r1" data-title="Drop the part that hurts"><dl><dt>What</dt><dd>Leave out one part at a time and measure again; the part without which recall rises goes.</dd><dt>Next</dt><dd>Combine once more. The route goes back through the combination (2 h) and the season check (1 h); their time is counted in those boxes, not in this step.</dd><dt>Time and resources</dt><dd>2 h on the GPU. Runs only on a no.</dd><dt>Waits for</dt><dd>A no from the combination.</dd></dl></section>
+<section data-for="r2" data-title="Add the winter clips"><dl><dt>What</dt><dd>The model has heard little winter audio. The north station&#x27;s winter clips go into training.</dd><dt>Next</dt><dd>Combine once more. The route goes back through the combination (2 h) and the season check (1 h); their time is counted in those boxes, not in this step.</dd><dt>Time and resources</dt><dd>3 h on the GPU. Runs only on a no. Needs the upload of the winter clips by Thursday 09:00.</dd><dt>Waits for</dt><dd>A no from the season check, and the upload of the winter clips.</dd></dl></section>
+<section data-for="r3" data-title="Close this plan"><dl><dt>Closing it means</dt><dd>Learned: the gap left per species after every part of this plan. No longer tried: the parts of this plan.</dd><dt>Next</dt><dd>Why it fell short and one new idea go into the next plan, toward the same aim, with you.</dd><dt>Time and resources</dt><dd>1 h, you and me.</dd><dt>Waits for</dt><dd>A no from the final test.</dd></dl></section>
+<section data-for="goal" data-title="Goal"><dl><dt>Aim</dt><dd>Recall ≥ 0.80 on the 14 rare species, false alarms ≤ 4.0 per 100 clips, ≤ 0.30 s per clip, on the 1,200 held-out clips, by Thursday 18:00.</dd></dl></section>
+<section data-for="q4" data-title="4. Does the day model hear owls?"><dl><dt>Finding</dt><dd>One model for day and night would halve the upkeep.</dd></dl></section>
+<section data-for="s1" data-title="4.1 Day model on 200 night clips"><dl><dt>Result</dt><dd>Recall 0.58, the separate night model 0.57. Successful: no loss.</dd></dl></section>
+<section data-for="s2" data-title="4.2 Repeat with the combined model"><dl><dt>Check</dt><dd>Is night recall still ≥ 0.57 with the combined model?</dd><dt>Yes</dt><dd>The live monitor uses one model.</dd><dt>No</dt><dd>Closed: the night keeps its own model. No longer tried: one model for both. Next: the live monitor with two models.</dd><dt>Time and resources</dt><dd>1 h, Thursday 13:00-14:00. The CPU.</dd><dt>Waits for</dt><dd>The final test.</dd></dl></section>
+<section data-for="live" data-title="Release to the live monitor"><dl><dt>When</dt><dd>The goal is met and question 4 is answered.</dd><dt>Time and resources</dt><dd>2 h, Thursday 14:00-16:00. Me, and you for the release.</dd><dt>Waits for</dt><dd>4.2 and the goal.</dd></dl></section>
+<section data-for="aim" data-title="Aim and measures"><dl><dt>Aim</dt><dd>The reserve&#x27;s audio monitor finds the calls of rare bird species as well as it finds common ones.</dd><dt>Recall</dt><dd>The share of real calls of the 14 rare species that the monitor names: 0.62 → 0.80.</dd><dt>False alarms</dt><dd>Rare species named where there is none, per 100 clips: 4.0 → 4.0 or fewer.</dd><dt>Speed</dt><dd>Seconds of computing per clip: 0.30 → 0.30 or fewer, so that the station keeps up.</dd><dt>Data</dt><dd>Validation: 900 spring clips. Target: 1,200 held-out clips from all seasons, which no step trains on.</dd></dl></section>
+<section data-for="e13n" data-title="If 1.3 says no"><dl><dt>Closed</dt><dd>Closed: faint calls need more than loudness. No longer tried: gain on short segments. Next: 2.1 trains without it.</dd></dl></section>
+<section data-for="e21n" data-title="If 2.1 says no"><dl><dt>Closed</dt><dd>Closed: model size is not the limit. No longer tried: larger encoders. Next: 2.2 retrains the current encoder.</dd></dl></section>
+<section data-for="e22n" data-title="If 2.2 says no"><dl><dt>Closed</dt><dd>Closed: more labels do not separate the look-alikes. No longer tried: buying labels. Next: the combination without them.</dd></dl></section>
+<section data-for="s2n" data-title="If 4.2 says no"><dl><dt>Closed</dt><dd>Closed: the night keeps its own model. No longer tried: one model for both. Next: the live monitor with two models.</dd></dl></section>
+</div>
+<script>
+var panel = document.getElementById('panel');
+document.querySelectorAll('[data-node]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var s = document.querySelector('#store [data-for="' + b.dataset.node + '"]');
+    if (!s) return;
+    document.getElementById('pt').textContent = s.dataset.title;
+    document.getElementById('pb').innerHTML = s.innerHTML;
+    panel.hidden = false;
+  });
+});
+document.getElementById('px').addEventListener('click', function () { panel.hidden = true; });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') panel.hidden = true; });
+</script>
+</body>
+</html>

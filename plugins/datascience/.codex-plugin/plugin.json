@@ -1,7 +1,7 @@
 {
   "name": "datascience",
   "version": "1.8.35",
-  "description": "Data science project standards, notebook scaffolding, rich output styling, project creation, and compliance review.",
+  "description": "Data science project standards - project creation and adoption via copier, notebook writing, repair and review, prompt writing with DSPy optimisation, dataset and paper records, research plans, experiments logs, popular-science explainers and adversarial review.",
   "author": { "name": "Stellars Henson", "email": "konrad.jelen+github@gmail.com" },
   "repository": "https://github.com/stellarshenson/claude-code-plugins",
   "license": "MIT",

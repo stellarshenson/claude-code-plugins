@@ -1,9 +1,19 @@
 ---
 name: datascience
-description: Use when a data science project needs a name or a place for one of its own things - the next numbered notebook, a PyTorch model and its earlier versions, a dataframe, a raw or processed table - or a house rule for Polars, sklearn and PyTorch code, for kept or cleared notebook outputs, or for the first look at a new table before modelling. For rules inside a notebook use datascience:notebook-standards, for a downloaded dataset datascience:dataset, for a new repository datascience:new-project.
+description: Use when a data science project needs a name or a place for one of its own things - the next numbered notebook, a PyTorch model and its earlier versions, a dataframe, a raw or processed table - or a house rule for Polars, sklearn, PyTorch or notebook outputs; when outside data or its licence enters the project; when a published source goes into references/papers/; or when a research plan with hypotheses, gates and costs is wanted. For notebook rules use datascience:notebook.
 ---
 
 # Data Science Standards
+
+## Read the reference first
+
+Some requests have their own reference file in this skill's folder. Read it before you answer: the rules for that request are there, not in this file. Paths in the references are relative to this skill's folder.
+
+| The request | Read |
+|---|---|
+| Outside data - a dataset, corpus or benchmark is fetched, copied in or received; its source, size or licence; what `data/external/` holds; whether a product may be trained on it | `references/dataset.md` |
+| A published source - paper, arXiv id, DOI, article, vendor post, book, course, slides - goes into `references/papers/`, or a digest there is wrong | `references/papers.md` |
+| A research plan - hypotheses, the experiments that test them, yes/no gates, dead avenues, a schedule with costs, a plan page for the team | `references/research-plan.md`, then `examples/research-plan.html` |
 
 ## Notebook Naming
 
@@ -47,12 +57,11 @@ Folder rolling: current → `-1` → `-2`, up to 5 versions.
 - **Imports**: never into `__init__.py`. Always explicit module imports
 - **Docstrings**: Google format, type hints for params and returns
 - **DataFrames**: `purpose_df` for DataFrames, `purpose_lf` for LazyFrames
-- **Rich output**: `from rich import print as rprint` - the form every notebook-standards template uses
+- **Rich output**: `from rich import print as rprint` - the form every notebook template uses
 - **Polars**: lazy (`pl.LazyFrame` + `collect()`) for large datasets
 - **Prefer builtins**: `sklearn.model_selection.train_test_split` over manual
-- **Plots**: matplotlib + seaborn; sizes per purpose in the notebook-standards `references/matplotlib.md`
+- **Plots**: matplotlib + seaborn; sizes per purpose in the notebook skill's `references/matplotlib.md`
 
 ## EDA First
 
 Start thorough: data types, missing values, basic statistics, visual exploration (histograms, scatter, box plots), testable hypotheses. High-dimensional: try UMAP/t-SNE.
-<!-- improved 2026-12-21 | body 290→293w / 55→53L | quality 25/25 assertions, 1 blinded grader (n=5/cell, uncalibrated) | trigger 6/8 held-out | on haiku | via improve-skill -->

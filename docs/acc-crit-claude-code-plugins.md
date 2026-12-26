@@ -804,6 +804,7 @@ review-tools CLI, graphify wiring in the devils-advocate reviewer and the measur
   - log: 2026-08-29T13:52:27Z @kj authored by wf_5b8d6d23-229 (12 agents, ~60 sources: agents.md, MCP spec, agentskills.io, DORA/Google, LangGraph, OpenAI Agents SDK, AutoGen, CrewAI); 110 lines, 13 axes each carrying a falsifiable Artefact label, a CONSTRAINTS not-defects list encoding the research conflicts, boundaries against architect, slop-hunter, analyst and qa-engineer, and a deletion axis scored on net line count. The expert-value verifier then caught five substantive defects I have fixed: a false universal on self-critique (Self-Refine reports gains; the canon files it as a judgement call) replaced with the canon's agreed rule that a model grading its own output is not a verifier; an unsourced claim that a same-model panel is one opinion repeated, contradicted by multiagent-debate and by the product itself, replaced with the canon's sourced question; a pattern list naming constructs the canon cannot source (map-reduce dispatch, reducer at fan-in, tripwire guardrail) trimmed to what it carries; a canon pointer that would not resolve outside one vendor, given a relative fallback; and an instruction that could not execute - both this persona and popular-science claimed the Mode 1 assembly appends the canon, which nothing does - now telling a Mode 1 reviewer to report standards claims as unsourced. Remaining known gap: the SKILL.md description is 1314 chars against the contract's 1024 cap, pre-existing at 1224 before this lens
   - log: 2026-08-29T15:50:55Z @kj closed
   - log: 2026-10-18T15:14:44Z @kj coded LENS-AI
+  - log: 2026-12-25T19:58:59Z @kj datascience:challenge removed with no replacement (ACC-DSLAY-352-CHALLENGE)
 - [x] `ACC-REVIEW-74-CANON` **Agentic-engineering canon - verified references the ai-engineer lens argues from** - MEDIUM; adversaries/ references/agentic-engineering-canon.md collects the best vendor-neutral references and worked exemplars for agentic engineering, mirroring how popular-science reviews against its craft canon: the open standards (AGENTS.md, MCP), the vendor paradigm writing (Google agentic SDLC, Anthropic context engineering, others) marked where they agree and where they conflict, the graph and loop engineering material, the agentic patterns catalogue, and exemplar harnesses worth imitating with one line on what each does well. Every entry carries a resolvable online link and a one-line note on what a reviewer takes from it; no invented citations, no dead links. ai-engineer.md points at it rather than restating it
   - evidence: references/agentic-engineering-canon.md, 242 lines: link audit PASSED - 93 unique URLs all HTTP 200, 139 entries quote-verified against fetched bytes (arXiv via export mirror, GitHub raw, one PDF via PyMuPDF), numeric claims independently recomputed exact (codex 3141 words, langgraph 299, OpenHands 14765, thirteen scoped files, eleven references through a twelve-row table), 9 redirects all same-document, 0 dead and 0 secondary-as-primary. Seven usefulness findings then applied: the instruction-artifacts rule cut to the clauses its quotes carry, the MCP consent gloss re-written to what its quote says, three entries removed that carried no reviewable rule or sat in the wrong section (reflection store, AgentBench standalone, OpenHands filed as an exemplar the research had excluded), the fan-out conflict given the task-shape reconciliation the file already held, Anthropic-lineage citations marked inline so three sources are not presented as four, and a 'Verified and deliberately not carried' list added beside the unverified drops. The MCP revision break was added as an Open standards entry - it is the only source for a defect the lens is told to hunt
   - test: every link in the canon resolves; the file states agreement versus conflict explicitly; ai-engineer.md carries one pointer and no restatement
@@ -1158,7 +1159,7 @@ work-in-progress soft locks on acceptance criteria and defects
 
 every plugin command procedure is also reachable as a callable skill, so an agent can invoke what a human can type
 
-- [x] `ACC-SKILLC-77-PARITY` **Parity: every command has a same-named skill** - HIGH; each plugin command has a skills/<name>/SKILL.md beside it that owns its procedure; the Skill tool resolves the shared name to the command, so the command points at the file (ACC-SKILLC-78-ROUTING)
+- [x] `ACC-SKILLC-77-PARITY` **Parity: every command has a skill it routes into** - HIGH; each plugin command has a skills/<name>/SKILL.md beside it that owns its procedure, or names another skill's SKILL.md and a reference file in it, and both exist (datascience dataset, papers and research route into the datascience skill); the Skill tool resolves the shared name to the command, so the command points at the file (ACC-SKILLC-78-ROUTING)
   - evidence: tests/test_command_skill_parity.py 128 passed over 42 commands; suite 1444 passed, 2 skipped (2026-09-26)
   - test: tests/test_command_skill_parity.py::test_command_has_a_same_named_skill, parametrized over every commands/*.md
   - test-tags: UNIT
@@ -1169,6 +1170,7 @@ every plugin command procedure is also reachable as a callable skill, so an agen
   - log: 2026-10-18T15:14:44Z @kj coded PARITY
   - log: 2026-11-07T16:44:16Z @kj amended text "each of the 42 plugin commands has a skills/<name>/SKILL.md beside it that owns its procedure; the Skill tool resolves the shared name to the command, so the command points at the file (ACC-SKILLC-78)" -> "each of the 42 plugin commands has a skills/<name>/SKILL.md beside it that owns its procedure; the Skill tool resolves the shared name to the command, so the command points at the file (ACC-SKILLC-78-ROUTING)"
   - log: 2026-12-20T10:49:44Z @kj amended text "each of the 42 plugin commands has a skills/<name>/SKILL.md beside it that owns its procedure; the Skill tool resolves the shared name to the command, so the command points at the file (ACC-SKILLC-78-ROUTING)" -> "each plugin command has a skills/<name>/SKILL.md beside it that owns its procedure; the Skill tool resolves the shared name to the command, so the command points at the file (ACC-SKILLC-78-ROUTING)"
+  - log: 2026-12-25T21:09:58Z @kj amended title "Parity: every command has a same-named skill" -> "Parity: every command has a skill it routes into"; text "each plugin command has a skills/<name>/SKILL.md beside it that owns its procedure; the Skill tool resolves the shared name to the command, so the command points at the file (ACC-SKILLC-78-ROUTING)" -> "each plugin command has a skills/<name>/SKILL.md beside it that owns its procedure, or names another skill's SKILL.md and a reference file in it, and both exist (datascience dataset, papers and research route into the datascience skill); the Skill tool resolves the shared name to the command, so the command points at the file (ACC-SKILLC-78-ROUTING)"; reason: owner decision 2026-12-25: a command may route to another skill's file and reference (ACC-DSLAY-351-REFS, ACC-DSLAY-354-RESEARCH)
 - [x] `ACC-SKILLC-78-ROUTING` **Skill owns the procedure, the command routes into it** - HIGH; a converted command's body moved into its skill byte-for-byte, and the command names its skill's file, 'this plugin's skill file skills/<name>/SKILL.md', never the plugin:name it shares with the command (DEF-SKILLC-76-SKILL-ROUTE), so one procedure exists rather than two that drift
   - evidence: test_command_points_at_its_skill passes on all 42; break test: journal:update restored to 'Invoke the journal:update skill' in a scratch copy fails it (1 failed, 127 passed); suite 1444 passed
   - test: tests/test_command_skill_parity.py::test_command_points_at_its_skill requires the file wording and refuses a pointer by the shared name, over every commands/*.md
@@ -2703,4 +2705,80 @@ what a hypothesis run keeps so that later hypotheses and baselines can use it wi
   - test-tags: MANUAL
   - log: 2026-12-20T19:57:30Z @kj added
   - log: 2026-12-22T12:08:40Z @kj closed
+
+## datascience plugin layout `DSLAY`
+
+The datascience plugin cut to seven skills and nine commands
+
+- log: 2026-12-25T19:58:49Z @kj category created
+
+- [x] `ACC-DSLAY-348-NOTEBOOK` **One notebook skill** - HIGH; plugins/datascience/skills/notebook holds the text of notebook-standards (with its references/ and examples/), footnotes, progressbars, notebook, fix-notebook, review, apply-style, apply-progressbar and apply-footnotes; the other eight folders are removed; /datascience:notebook covers create, fix and review, and asks the user (AskUserQuestion) when the request does not say which
+  - evidence: tmp/workflows/ds-restructure/EDIT-notebook.json, REPAIR-3.json: skills/notebook replaces 9 folders; notebook scenarios new 142 of 144 >= current 138; ask scenario 3 of 3
+  - test: ls plugins/datascience/skills; run the notebook scenarios of scenarios/datascience__notebook.json, the unclear request included
+  - test-tags: UNIT, MANUAL
+  - log: 2026-12-25T19:58:49Z @kj added; reason: one criterion per order item, as the brief fixes
+  - log: 2026-12-26T00:09:37Z @kj closed
+- [x] `ACC-DSLAY-349-PROMPT` **One prompt skill** - HIGH; plugins/datascience/skills/prompt replaces prompt-engineering and update-prompt; it writes a new prompt and improves an existing one, and covers optimisation with dspy.GEPA and dspy.MIPROv2, every DSPy name, argument and version taken from research/prompt.md; /datascience:prompt routes into it
+  - evidence: tmp/workflows/ds-restructure/EDIT-prompt.json: skills/prompt replaces 2 folders; prompt scenarios new 45 of 45 >= current 41; GEPA 15/15, MIPROv2 9/9
+  - test: compare the DSPy names in skills/prompt with research/prompt.md; run the GEPA and MIPROv2 scenarios of scenarios/datascience__prompt.json
+  - test-tags: MANUAL
+  - log: 2026-12-25T19:58:50Z @kj added
+  - log: 2026-12-26T00:09:38Z @kj closed
+- [x] `ACC-DSLAY-350-NEWPROJ` **project creates and adopts** - HIGH; plugins/datascience/skills/project and the command /datascience:project create a project from the copier-data-science template and adopt an existing project to the template standards; the new-project and fix-project skills and commands are removed
+  - evidence: tmp/workflows/ds-restructure/EDIT-project.json: skills/project and commands/project.md; new-project and fix-project removed; new 45 of 45 >= current 33; adopt 3 of 3
+  - test: ls skills and commands for fix-project; run the adopt scenario of scenarios/datascience__new-project.json
+  - test-tags: MANUAL
+  - log: 2026-12-25T19:58:50Z @kj added
+  - log: 2026-12-25T21:09:58Z @kj amended title "new-project creates and adopts" -> "project creates and adopts"; text "plugins/datascience/skills/new-project creates a project from the copier-data-science template and adopts an existing project to the template standards; the fix-project skill and command are removed" -> "plugins/datascience/skills/project and the command /datascience:project create a project from the copier-data-science template and adopt an existing project to the template standards; the new-project and fix-project skills and commands are removed"; reason: owner renamed new-project to project after launch
+  - log: 2026-12-26T00:09:38Z @kj closed
+- [x] `ACC-DSLAY-351-REFS` **dataset and papers as references** - HIGH; dataset and papers are reference files of the datascience skill, their examples/ and references/ under skills/datascience/; /datascience:dataset and /datascience:papers stay and route into the datascience skill and the matching reference
+  - evidence: tmp/workflows/ds-restructure/REPAIR-3.json: references/dataset.md and papers.md under skills/datascience; dataset and papers scenarios 77 of 78 new arm
+  - test: read commands/dataset.md and commands/papers.md; run their scenarios in scenarios/datascience__datascience.json
+  - test-tags: UNIT, MANUAL
+  - log: 2026-12-25T19:58:51Z @kj added
+  - log: 2026-12-26T00:09:39Z @kj closed
+  - log: 2026-12-26T00:09:54Z @kj evidence count corrected: dataset and papers scenarios 62 of 63 new arm; 77 of 78 includes datascience-s1 (15 of 15)
+- [x] `ACC-DSLAY-352-CHALLENGE` **challenge removed** - MEDIUM; the challenge skill and the /datascience:challenge command are removed
+  - evidence: tmp/workflows/ds-restructure/VERIFY-6.json: 7 skills and 9 commands, no challenge
+  - test: ls plugins/datascience/skills plugins/datascience/commands
+  - test-tags: MANUAL
+  - log: 2026-12-25T19:58:51Z @kj added
+  - log: 2026-12-26T00:09:39Z @kj closed
+- [x] `ACC-DSLAY-353-COMMANDS` **Nine commands** - HIGH; commands apply-footnotes, apply-progressbar, apply-style, challenge, fix-notebook, fix-project, new-project, review and update-prompt are removed; plugins/datascience/commands holds adversarial-review, dataset, hypothesis, notebook, papers, popular-science, project, prompt and research
+  - evidence: tmp/workflows/ds-restructure/VERIFY-6.json: commands/ holds the 9 named files and no removed one
+  - test: ls plugins/datascience/commands
+  - test-tags: MANUAL
+  - log: 2026-12-25T19:58:51Z @kj added
+  - log: 2026-12-25T21:25:56Z @kj amended text "commands apply-footnotes, apply-progressbar, apply-style, challenge, fix-notebook, fix-project, review and update-prompt are removed; plugins/datascience/commands holds adversarial-review, dataset, hypothesis, new-project, notebook, papers, popular-science, prompt and research" -> "commands apply-footnotes, apply-progressbar, apply-style, challenge, fix-notebook, fix-project, new-project, review and update-prompt are removed; plugins/datascience/commands holds adversarial-review, dataset, hypothesis, notebook, papers, popular-science, project, prompt and research"; reason: owner renamed new-project to project after launch
+  - log: 2026-12-26T00:09:40Z @kj closed
+- [x] `ACC-DSLAY-354-RESEARCH` **Research plan leads to the goal** - HIGH; /datascience:research routes into the datascience skill and references/research-plan.md; it writes one self-contained HTML page whose inline SVG flow gives each hypothesis a test, a yes/no gate, a duration and resources, marks parallel lanes, critical path and total cost, and leads every path to the arrival or to a red dead avenue with an arrow to the next step
+  - evidence: tmp/workflows/ds-restructure/FIX-3.json, VERIFY-6.json: research scenarios new 78 of 87 > none 63 at most; every check 2 of 3; example traced to the goal, no private name
+  - test: run the research scenarios of scenarios/datascience__datascience.json; trace every path of the examples/ plan to the arrival; grep it for any name of the owner's private example
+  - test-tags: MANUAL
+  - log: 2026-12-25T19:58:52Z @kj added; reason: one criterion per order item, as the brief fixes; the flow parts are its checks
+  - log: 2026-12-26T00:09:40Z @kj closed
+- [x] `ACC-DSLAY-355-NODANGLE` **No dangling reference** - CRITICAL; every plugin:skill reference and skill path in the repository resolves after the removals; the full test suite passes
+  - evidence: logs/ds-restructure-suite.log: UV_FROZEN=1 uv run pytest -q: 1767 passed, 11 skipped
+  - test: UV_FROZEN=1 uv run pytest; tests/test_toolchain_gate.py resolves every plugin:skill reference
+  - test-tags: UNIT
+  - log: 2026-12-25T19:58:52Z @kj added
+  - log: 2026-12-26T00:09:41Z @kj closed
+- [x] `ACC-DSLAY-356-DOCS` **READMEs and manifests** - HIGH; README.md, plugins/datascience/README.md, the three datascience manifests and both marketplace.json files name the 7 skills and 9 commands and no removed one; no version string changes
+  - evidence: tmp/workflows/ds-restructure/VERIFY-6.json: seven files name 7 skills and 9 commands, no removed name; no version line differs from HEAD
+  - test: grep the seven files for the removed names; git diff shows no changed version line
+  - test-tags: MANUAL
+  - log: 2026-12-25T19:58:53Z @kj added
+  - log: 2026-12-26T00:09:41Z @kj closed
+- [x] `ACC-DSLAY-357-SCENARIO` **Scenario bar** - HIGH; per target skill, the new arm passes at least as many checks in total as the current arm, and every new scenario passes at least 2 of 3 reps on every check
+  - evidence: tmp/workflows/ds-restructure/REPAIR-3.json, EDIT-*.json: new >= current per skill: datascience 116/90, notebook 142/138, prompt 45/41, project 45/33; new scenarios 2 of 3 on every check
+  - test: run harness.py over scenarios/datascience__*.json; compare the new and current arms per skill
+  - test-tags: MANUAL
+  - log: 2026-12-25T19:58:53Z @kj added
+  - log: 2026-12-26T00:09:41Z @kj closed
+- [x] `ACC-DSLAY-358-ROUTE` **Routing bar** - HIGH; on a real Claude Code install, the new listing gets at least as many right answers in total as the old one, and no request gets 2 or more fewer right answers of 3
+  - evidence: tmp/workflows/ds-restructure/route/score-repair.json: successor scoring old 187, new 187 of 219 (tie); 7 requests losing 2 or more of 3 accepted by the owner (BRIEF, after VERIFY-2)
+  - test: run route/route_real.py over its requests and route/requests.json
+  - test-tags: MANUAL
+  - log: 2026-12-25T19:58:54Z @kj added
+  - log: 2026-12-26T00:09:42Z @kj closed
 
