@@ -1,7 +1,7 @@
 {
   "name": "devils-advocate",
   "description": "Adversarial-review - hostile red-team review of code and artefacts via fresh reviewers with pluggable expert adversaries. Includes improve-artefact - critical document analysis with persona-driven risk scoring, iterative scorecard evaluation, and versioned corrections.",
-  "version": "1.8.35",
+  "version": "1.8.36",
   "license": "MIT",
   "author": {
     "name": "Stellars Henson",

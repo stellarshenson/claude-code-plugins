@@ -1,6 +1,6 @@
 {
   "name": "devils-advocate",
-  "version": "1.8.35",
+  "version": "1.8.36",
   "description": "Hostile red-team review with expert adversaries (adversarial-review), and critical document analysis with persona-driven risk scoring and iterative scorecards (improve-artefact).",
   "author": { "name": "Stellars Henson", "email": "konrad.jelen+github@gmail.com" },
   "repository": "https://github.com/stellarshenson/claude-code-plugins",

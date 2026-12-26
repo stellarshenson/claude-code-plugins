@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Claude Code plugins for critical analysis, data science standards, SVG infographics, document processing, and project journaling",
-    "version": "1.8.35",
+    "version": "1.8.36",
     "author": "stellarshenson"
   },
   "plugins": [
     {
       "name": "devils-advocate",
       "source": "./plugins/devils-advocate",
-      "version": "1.8.35",
+      "version": "1.8.36",
       "description": "Adversarial-review - hostile red-team review of code and artefacts with pluggable expert adversaries - plus improve-artefact, critical document analysis with persona-driven risk scoring, iterative scorecard evaluation, and versioned corrections",
       "keywords": [
         "adversarial-review",
@@ -38,7 +38,7 @@
     {
       "name": "datascience",
       "source": "./plugins/datascience",
-      "version": "1.8.35",
+      "version": "1.8.36",
       "description": "Data science project standards - copier project creation and adoption, notebook writing, repair and review, prompts with DSPy optimisation, datasets, papers, research plans, experiments logs and explainers",
       "keywords": [
         "datascience",
@@ -60,7 +60,7 @@
     {
       "name": "svg-infographics",
       "source": "./plugins/svg-infographics",
-      "version": "1.8.35",
+      "version": "1.8.36",
       "description": "SVG infographic creation with grid-first design, CSS theme classes, dark/light mode, validation tools, and 60+ reference examples",
       "keywords": [
         "svg",
@@ -83,7 +83,7 @@
     {
       "name": "journal",
       "source": "./plugins/journal",
-      "version": "1.8.35",
+      "version": "1.8.36",
       "description": "Project journal management - append-only entries, continuous numbering, verification, and archiving",
       "keywords": [
         "journal",
@@ -102,7 +102,7 @@
     {
       "name": "document-processing",
       "source": "./plugins/document-processing",
-      "version": "1.8.35",
+      "version": "1.8.36",
       "description": "Structured document processing with source grounding (lexical-mode default: CPU-only frozen logistic with 3 effort tiers; optional semantic + NLI entailment), uniformization, PDF manipulation, and validation",
       "keywords": [
         "document",
@@ -123,7 +123,7 @@
     {
       "name": "project-management",
       "source": "./plugins/project-management",
-      "version": "1.8.35",
+      "version": "1.8.36",
       "description": "Micro project management - acceptance criteria and defects as markdown checklists with permanent ids, author handles, severity triage, and computed reports",
       "keywords": [
         "acceptance-criteria",
