@@ -1,6 +1,6 @@
 {
   "name": "datascience",
-  "version": "1.8.36",
+  "version": "1.8.37",
   "description": "Data science project standards - project creation and adoption via copier, notebook writing, repair and review, prompt writing with DSPy optimisation, dataset and paper records, research plans, experiments logs, popular-science explainers and adversarial review.",
   "license": "MIT",
   "author": "Stellars Henson",
